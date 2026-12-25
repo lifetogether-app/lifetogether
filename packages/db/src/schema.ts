@@ -2,12 +2,14 @@ import { sql } from "drizzle-orm"
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   pgTable,
   primaryKey,
   text,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core"
 
@@ -141,5 +143,51 @@ export const planPassages = pgTable(
       "plan_passages_end_check",
       sql`${t.endVerse} >= 1 and (${t.endChapter} > ${t.startChapter} or (${t.endChapter} = ${t.startChapter} and (${t.startVerse} is null or ${t.endVerse} is null or ${t.endVerse} >= ${t.startVerse})))`,
     ),
+  ],
+)
+
+/** One time through a plan, by one person or several together. */
+export const planRuns = pgTable("plan_runs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  planId: uuid("plan_id")
+    .notNull()
+    .references(() => plans.id),
+  createdAt,
+})
+
+/** The date of each day of the plan in one run. */
+export const planRunDays = pgTable(
+  "plan_run_days",
+  {
+    planRunId: uuid("plan_run_id")
+      .notNull()
+      .references(() => planRuns.id, { onDelete: "cascade" }),
+    /** Matches the day in plan_passages. */
+    day: integer("day").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.planRunId, t.day] }),
+    unique("plan_run_days_date_unique").on(t.planRunId, t.date),
+  ],
+)
+
+/** The people following a run. */
+export const planRunParticipants = pgTable(
+  "plan_run_participants",
+  {
+    planRunId: uuid("plan_run_id")
+      .notNull()
+      .references(() => planRuns.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    joinedAt: timestamp("joined_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.planRunId, t.userId] }),
+    index().on(t.userId),
   ],
 )
