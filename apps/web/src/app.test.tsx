@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { App } from "@/app"
-import { getPlans } from "@/lib/api"
+import { getPlanRuns, getPlans } from "@/lib/api"
 import { authClient } from "@/lib/auth"
 
 vi.mock("@/lib/auth", () => ({
@@ -33,6 +33,7 @@ const renderApp = () =>
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(getPlanRuns).mockResolvedValue([])
   vi.mocked(getPlans).mockResolvedValue([])
   window.history.replaceState(null, "", "/")
 })

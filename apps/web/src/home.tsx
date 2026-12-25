@@ -1,46 +1,78 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router"
-import { getPlans, type Plan } from "@/lib/api"
+import { ChoosePlan } from "@/choose-plan"
+import { getPlanRuns, type PlanRun } from "@/lib/api"
+import { formatDate } from "@/lib/dates"
+import { useToday } from "@/lib/use-today"
+import { PageTitle } from "@/page-title"
 import { PlanCover } from "@/plan-cover"
 
 export function Home() {
-  const [plans, setPlans] = useState<Plan[]>([])
+  const today = useToday()
+  const [runs, setRuns] = useState<PlanRun[]>()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    getPlans().then(setPlans, () => setFailed(true))
-  }, [])
+    setFailed(false)
+    getPlanRuns(today).then(setRuns, () => setFailed(true))
+  }, [today])
+
+  if (failed) {
+    return <p role="alert">Couldn't load your plans. Please try again.</p>
+  }
+  if (!runs) return null
+  if (runs.length === 0) return <ChoosePlan />
 
   return (
     <>
-      <h1 className="font-heading text-[34px] leading-tight tracking-[-0.025em] md:text-5xl">
-        Choose a plan
-      </h1>
-      {failed && (
-        <p role="alert" className="mt-5">
-          Couldn't load the plans. Please try again.
-        </p>
-      )}
+      <div className="flex items-center justify-between gap-3">
+        <PageTitle>Your plans</PageTitle>
+        <Link
+          to="/plans"
+          className="inline-flex min-h-11 items-center gap-2 font-medium text-navy"
+        >
+          <PlusIcon />
+          Add a plan
+        </Link>
+      </div>
       <ul className="mt-5 grid gap-4 md:mt-7">
-        {plans.map((plan) => (
-          <li key={plan.id}>
-            <Link
-              to={`/plans/${plan.id}`}
-              className="flex gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
-            >
-              <PlanCover name={plan.name} />
-              <div>
-                <h2 className="font-heading text-[25px] leading-tight tracking-[-0.02em] md:text-[34px]">
-                  {plan.name}
-                </h2>
-                <p className="mt-2 text-muted-foreground">
-                  {plan.days} readings
-                </p>
-              </div>
-            </Link>
+        {runs.map((run) => (
+          <li
+            key={run.id}
+            className="flex gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
+          >
+            <PlanCover name={run.planName} />
+            <div>
+              <h2 className="font-semibold">{run.planName}</h2>
+              <p className="mt-2.5 text-muted-foreground md:mt-4">
+                {describe(run, today)}
+              </p>
+              <p className="font-heading text-[30px] leading-tight tracking-[-0.02em] md:text-[40px]">
+                {run.next?.references.join(", ")}
+              </p>
+            </div>
           </li>
         ))}
       </ul>
     </>
+  )
+}
+
+function describe({ next, hasStarted }: PlanRun, today: string) {
+  if (!next) return "You've reached the end of this plan."
+  if (next.date === today) return "Today"
+  return `${hasStarted ? "Next reading" : "Starts"} ${formatDate(next.date)}`
+}
+
+function PlusIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      className="size-5 stroke-[1.7] stroke-current"
+      strokeLinecap="round"
+    >
+      <path d="M10 4v12M4 10h12" />
+    </svg>
   )
 }

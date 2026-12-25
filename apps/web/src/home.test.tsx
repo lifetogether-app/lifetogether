@@ -1,28 +1,77 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
-import { afterEach, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { Home } from "@/home"
-import { getPlans } from "@/lib/api"
+import { getPlanRuns, getPlans } from "@/lib/api"
 
 vi.mock("@/lib/api")
-afterEach(cleanup)
 
-it("lists the plans to choose from", async () => {
-  vi.mocked(getPlans).mockResolvedValue([
-    { id: "nt", name: "New Testament", days: 260 },
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2027, 0, 5, 7) })
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+const run = {
+  id: "run",
+  planName: "New Testament",
+  hasStarted: true,
+  next: { date: "2027-01-05", references: ["Matthew 3"] },
+}
+const renderHome = () => render(<Home />, { wrapper: MemoryRouter })
+
+it.each([
+  ["Today", run],
+  [
+    "Starts Friday 8 January",
+    { ...run, hasStarted: false, next: { ...run.next, date: "2027-01-08" } },
+  ],
+  [
+    "Next reading Wednesday 6 January",
+    { ...run, next: { ...run.next, date: "2027-01-06" } },
+  ],
+  ["You've reached the end of this plan.", { ...run, next: null }],
+])("says when the next reading is: %s", async (text, planRun) => {
+  vi.mocked(getPlanRuns).mockResolvedValue([planRun])
+  renderHome()
+
+  expect(await screen.findByText(text)).toBeDefined()
+  expect(getPlanRuns).toHaveBeenCalledWith("2027-01-05")
+})
+
+it("moves on to the new day when the app is reopened", async () => {
+  vi.mocked(getPlanRuns).mockResolvedValueOnce([run])
+  renderHome()
+  await screen.findByText("Matthew 3")
+
+  vi.mocked(getPlanRuns).mockResolvedValueOnce([
+    { ...run, next: { date: "2027-01-06", references: ["Matthew 4"] } },
   ])
-  render(<Home />, { wrapper: MemoryRouter })
+  vi.setSystemTime(new Date(2027, 0, 6, 7))
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"))
+  })
+
+  expect(await screen.findByText("Matthew 4")).toBeDefined()
+  expect(getPlanRuns).toHaveBeenLastCalledWith("2027-01-06")
+})
+
+it("offers the plans to someone without one", async () => {
+  vi.mocked(getPlanRuns).mockResolvedValue([])
+  vi.mocked(getPlans).mockResolvedValue([])
+  renderHome()
 
   expect(
-    await screen.findByRole("heading", { name: "New Testament" }),
+    await screen.findByRole("heading", { name: "Choose a plan" }),
   ).toBeDefined()
-  expect(screen.getByText("260 readings")).toBeDefined()
-  expect(screen.getByRole("link").getAttribute("href")).toBe("/plans/nt")
 })
 
 it("says so when the plans cannot be loaded", async () => {
-  vi.mocked(getPlans).mockRejectedValue(new Error("503"))
-  render(<Home />, { wrapper: MemoryRouter })
+  vi.mocked(getPlanRuns).mockRejectedValue(new Error("503"))
+  renderHome()
 
   expect((await screen.findByRole("alert")).textContent).toMatch(
     /Couldn't load/,

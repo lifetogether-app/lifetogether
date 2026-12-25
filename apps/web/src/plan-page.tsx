@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { Link, useParams } from "react-router"
+import { useParams } from "react-router"
+import { BackLink } from "@/back-link"
 import { getPlan, type PlanDetails } from "@/lib/api"
 import { PlanCover } from "@/plan-cover"
 
@@ -14,13 +15,7 @@ export function PlanPage() {
 
   return (
     <>
-      <Link
-        to="/"
-        className="-ml-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-navy"
-      >
-        <BackArrow />
-        Plans
-      </Link>
+      <BackLink to="/plans">Plans</BackLink>
       {failed && (
         <p role="alert" className="mt-4">
           Couldn't load this plan. Please try again.
@@ -61,19 +56,5 @@ function Details({ name, days, description, sections }: PlanDetails) {
         </ul>
       </div>
     </article>
-  )
-}
-
-function BackArrow() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className="size-5 fill-none stroke-current stroke-[1.7]"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 4 6 10l6 6" />
-    </svg>
   )
 }
