@@ -1,5 +1,6 @@
 import {
   type Db,
+  planPassages,
   planRunDays,
   planRunParticipants,
   planRuns,
@@ -7,17 +8,25 @@ import {
   users,
 } from "@lifetogether/db"
 import { startTestDatabase } from "@lifetogether/db/testing"
-import { asc } from "drizzle-orm"
+import { asc, eq } from "drizzle-orm"
 import {
   afterAll,
   afterEach,
   beforeAll,
   beforeEach,
+  describe,
   expect,
   it,
+  onTestFinished,
   vi,
 } from "vitest"
 import { cookiesFrom, createTestApp, type TestApp } from "./test/app.ts"
+
+const esv = {
+  getPassageText: vi.fn(
+    async (reference: string): Promise<string | null> => `Text of ${reference}`,
+  ),
+}
 
 let db: Db
 let get: TestApp["get"]
@@ -30,7 +39,7 @@ beforeAll(async () => {
   const database = await startTestDatabase()
   db = database.db
   stop = database.stop
-  ;({ get, post, signIn } = createTestApp(db))
+  ;({ get, post, signIn } = createTestApp(db, esv))
 }, 120_000)
 
 afterAll(() => stop?.())
@@ -41,6 +50,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.unstubAllGlobals()
+  esv.getPassageText.mockClear()
   await db.delete(planRuns)
   await db.delete(users)
 })
@@ -126,6 +136,85 @@ it("lists only the person's own plans", async () => {
 it("needs a real date to list the plans", async () => {
   expect((await get("/api/plan-runs", joshua)).status).toBe(400)
   expect((await get("/api/plan-runs?today=soon", joshua)).status).toBe(400)
+})
+
+describe("the reading", () => {
+  const readingOn = async (today: string, cookie = joshua) => {
+    const [run] = await db.select().from(planRuns)
+    const res = await get(
+      `/api/plan-runs/${run?.id}/reading?today=${today}`,
+      cookie,
+    )
+    expect(res.status).toBe(200)
+    return res.json()
+  }
+
+  it("is today's passage, with its text", async () => {
+    await startPlan()
+
+    expect(await readingOn("2027-01-05")).toEqual({
+      passages: [
+        {
+          reference: "Matthew 3",
+          url: "https://www.esv.org/Matthew+3/",
+          text: "Text of Matthew 3",
+        },
+      ],
+    })
+  })
+
+  it("still names the passage when its text cannot be had", async () => {
+    await startPlan()
+    esv.getPassageText.mockResolvedValueOnce(null)
+
+    expect(await readingOn("2027-01-05")).toMatchObject({
+      passages: [{ reference: "Matthew 3", text: null }],
+    })
+  })
+
+  it("has every passage of the day, in order", async () => {
+    const [plan] = await db
+      .insert(plans)
+      .values({ name: "Mixed", description: "Two passages in a day" })
+      .returning()
+    const planId = plan?.id ?? ""
+    onTestFinished(async () => {
+      await db.delete(planRuns)
+      await db.delete(plans).where(eq(plans.id, planId))
+    })
+    const passage = { planId, day: 1, startChapter: 1, endChapter: 1 }
+    await db.insert(planPassages).values([
+      { ...passage, orderInDay: 2, book: "JUD" },
+      { ...passage, orderInDay: 1, book: "GEN", endChapter: 2 },
+    ])
+    await startPlan({ planId })
+
+    expect(await readingOn("2027-01-01")).toMatchObject({
+      passages: [{ reference: "Genesis 1–2" }, { reference: "Jude" }],
+    })
+  })
+
+  it("is nothing on a day without one", async () => {
+    await startPlan()
+
+    expect(await readingOn("2027-01-02")).toBeNull()
+  })
+
+  it("is nothing for someone who is not following the plan", async () => {
+    await startPlan()
+
+    expect(await readingOn("2027-01-05", await signInAs("Grace"))).toBeNull()
+    expect(esv.getPassageText).not.toHaveBeenCalled()
+  })
+
+  it("needs a real ID and date", async () => {
+    const id = "00000000-0000-4000-8000-000000000000"
+    const statusOf = async (path: string) =>
+      (await get(`/api/plan-runs/${path}`, joshua)).status
+
+    expect(await statusOf("nonsense/reading?today=2027-01-05")).toBe(400)
+    expect(await statusOf(`${id}/reading`)).toBe(400)
+  })
 })
 
 it.each([

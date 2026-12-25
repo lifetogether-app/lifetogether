@@ -3,6 +3,7 @@ import { createDb } from "@lifetogether/db"
 import { createApp } from "./app.ts"
 import { createAuth } from "./auth.ts"
 import { parseEnv } from "./env.ts"
+import { createEsvClient } from "./esv.ts"
 
 const env = parseEnv(process.env)
 const db = createDb(env.DATABASE_URL)
@@ -14,7 +15,7 @@ const auth = createAuth(db, {
     clientSecret: env.GOOGLE_CLIENT_SECRET,
   },
 })
-const app = createApp({ db, auth })
+const app = createApp({ db, auth, esv: createEsvClient(env.ESV_API_KEY) })
 
 serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`LifeTogether API listening on port ${info.port}`)

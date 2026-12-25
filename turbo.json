@@ -13,6 +13,7 @@
         "APP_URL",
         "BETTER_AUTH_SECRET",
         "DATABASE_URL",
+        "ESV_API_KEY",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
         "PORT"
