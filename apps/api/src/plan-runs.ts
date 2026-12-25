@@ -1,12 +1,15 @@
 import {
+  bibleBooks,
   type Db,
   planPassages,
   planRunDays,
   planRunParticipants,
   planRuns,
+  plans,
 } from "@lifetogether/db"
-import { asc, eq } from "drizzle-orm"
+import { and, asc, desc, eq, gte } from "drizzle-orm"
 import { readingDates } from "./reading-dates.ts"
+import { formatReference } from "./reference.ts"
 
 type NewPlanRun = {
   userId: string
@@ -46,4 +49,58 @@ export function startPlanRun(db: Db, run: NewPlanRun) {
       .values({ planRunId, userId: run.userId })
     return created
   })
+}
+
+/**
+ * The plans this person is following, newest first. Each comes with its reading
+ * for `today`, or else the next one.
+ */
+export async function listPlanRuns(db: Db, userId: string, today: string) {
+  const runs = await db
+    .select({ id: planRuns.id, planId: plans.id, planName: plans.name })
+    .from(planRunParticipants)
+    .innerJoin(planRuns, eq(planRuns.id, planRunParticipants.planRunId))
+    .innerJoin(plans, eq(plans.id, planRuns.planId))
+    .where(eq(planRunParticipants.userId, userId))
+    .orderBy(desc(planRunParticipants.joinedAt))
+
+  return Promise.all(
+    runs.map(async ({ id, planId, planName }) => {
+      const [next] = await db
+        .select({ day: planRunDays.day, date: planRunDays.date })
+        .from(planRunDays)
+        .where(and(eq(planRunDays.planRunId, id), gte(planRunDays.date, today)))
+        .orderBy(asc(planRunDays.date))
+        .limit(1)
+      return {
+        id,
+        planName,
+        hasStarted: !next || next.day > 1 || next.date === today,
+        /** Null once the plan is over. */
+        next: next
+          ? {
+              date: next.date,
+              references: await findReferences(db, planId, next.day),
+            }
+          : null,
+      }
+    }),
+  )
+}
+
+async function findReferences(db: Db, planId: string, day: number) {
+  const passages = await db
+    .select({
+      book: bibleBooks.name,
+      bookChapters: bibleBooks.chapters,
+      startChapter: planPassages.startChapter,
+      startVerse: planPassages.startVerse,
+      endChapter: planPassages.endChapter,
+      endVerse: planPassages.endVerse,
+    })
+    .from(planPassages)
+    .innerJoin(bibleBooks, eq(bibleBooks.code, planPassages.book))
+    .where(and(eq(planPassages.planId, planId), eq(planPassages.day, day)))
+    .orderBy(asc(planPassages.orderInDay))
+  return passages.map(formatReference)
 }

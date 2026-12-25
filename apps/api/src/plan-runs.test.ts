@@ -20,6 +20,7 @@ import {
 import { cookiesFrom, createTestApp, type TestApp } from "./test/app.ts"
 
 let db: Db
+let get: TestApp["get"]
 let post: TestApp["post"]
 let signIn: TestApp["signIn"]
 let stop: (() => Promise<void>) | undefined
@@ -29,19 +30,13 @@ beforeAll(async () => {
   const database = await startTestDatabase()
   db = database.db
   stop = database.stop
-  ;({ post, signIn } = createTestApp(db))
+  ;({ get, post, signIn } = createTestApp(db))
 }, 120_000)
 
 afterAll(() => stop?.())
 
 beforeEach(async () => {
-  joshua = cookiesFrom(
-    await signIn({
-      sub: "google-joshua",
-      name: "Joshua",
-      email: "joshua@example.com",
-    }),
-  )
+  joshua = await signInAs("Joshua")
 })
 
 afterEach(async () => {
@@ -49,6 +44,18 @@ afterEach(async () => {
   await db.delete(planRuns)
   await db.delete(users)
 })
+
+const signInAs = async (name: string) =>
+  cookiesFrom(
+    await signIn({
+      sub: name,
+      name,
+      email: `${name.toLowerCase()}@example.com`,
+    }),
+  )
+
+const plansOn = async (today: string, cookie = joshua) =>
+  (await get(`/api/plan-runs?today=${today}`, cookie)).json()
 
 async function startPlan(change: object = {}, cookie = joshua) {
   const [newTestament] = await db.select().from(plans)
@@ -81,6 +88,44 @@ it("belongs to the person who started it", async () => {
   expect(await db.select().from(planRunParticipants)).toEqual([
     { planRunId: id, userId: person?.id, joinedAt: expect.any(Date) },
   ])
+})
+
+it.each([
+  ["before it starts", "2026-12-25", false, "2027-01-01", "Matthew 1"],
+  ["on its first day", "2027-01-01", true, "2027-01-01", "Matthew 1"],
+  ["on a weekend", "2027-01-02", true, "2027-01-04", "Matthew 2"],
+  ["on its last day", "2027-12-30", true, "2027-12-30", "Revelation 22"],
+])("shows the reading for today or the next one, %s", async (...row) => {
+  const [, today, hasStarted, date, reference] = row
+  await startPlan()
+
+  expect(await plansOn(today)).toEqual([
+    {
+      id: expect.any(String),
+      planName: "New Testament",
+      hasStarted,
+      next: { date, references: [reference] },
+    },
+  ])
+})
+
+it("has no reading left once it is over", async () => {
+  await startPlan()
+
+  expect(await plansOn("2027-12-31")).toMatchObject([
+    { hasStarted: true, next: null },
+  ])
+})
+
+it("lists only the person's own plans", async () => {
+  await startPlan()
+
+  expect(await plansOn("2027-01-01", await signInAs("Grace"))).toEqual([])
+})
+
+it("needs a real date to list the plans", async () => {
+  expect((await get("/api/plan-runs", joshua)).status).toBe(400)
+  expect((await get("/api/plan-runs?today=soon", joshua)).status).toBe(400)
 })
 
 it.each([
