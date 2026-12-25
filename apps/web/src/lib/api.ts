@@ -40,3 +40,17 @@ export const startPlan = (run: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(run),
   })
+
+export type Passage = {
+  reference: string
+  /** The passage on ESV.org. */
+  url: string
+  /** Null when the text could not be fetched. */
+  text: string | null
+}
+
+/** Null on a day without a reading. */
+export const getReading = (planRunId: string, today: string) =>
+  request<{ passages: Passage[] } | null>(
+    `/api/plan-runs/${encodeURIComponent(planRunId)}/reading?today=${today}`,
+  )

@@ -88,6 +88,32 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
   )
 }
 
+/**
+ * What this person reads in one run on `today`. Returns null if there is no
+ * reading that day or the run is not theirs.
+ */
+export async function findReferencesForDate(
+  db: Db,
+  run: { id: string; userId: string; today: string },
+) {
+  const [found] = await db
+    .select({ planId: planRuns.planId, day: planRunDays.day })
+    .from(planRunDays)
+    .innerJoin(planRuns, eq(planRuns.id, planRunDays.planRunId))
+    .innerJoin(
+      planRunParticipants,
+      eq(planRunParticipants.planRunId, planRunDays.planRunId),
+    )
+    .where(
+      and(
+        eq(planRunDays.planRunId, run.id),
+        eq(planRunDays.date, run.today),
+        eq(planRunParticipants.userId, run.userId),
+      ),
+    )
+  return found ? findReferences(db, found.planId, found.day) : null
+}
+
 async function findReferences(db: Db, planId: string, day: number) {
   const passages = await db
     .select({

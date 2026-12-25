@@ -2,8 +2,19 @@ import type { Db } from "@lifetogether/db"
 import { Hono } from "hono"
 import { z } from "zod"
 import type { Auth } from "./auth.ts"
-import { listPlanRuns, startPlanRun } from "./plan-runs.ts"
+import { type EsvClient, esvUrl } from "./esv.ts"
+import {
+  findReferencesForDate,
+  listPlanRuns,
+  startPlanRun,
+} from "./plan-runs.ts"
 import { findPlan, listPlans } from "./plans.ts"
+
+type Dependencies = {
+  db: Db
+  auth: Auth
+  esv: EsvClient
+}
 
 // The bounds only keep out nonsense, such as the year 9999.
 const calendarDate = z.iso
@@ -17,7 +28,7 @@ const newPlanRun = z.object({
   weekdays: z.array(z.int().min(0).max(6)).min(1),
 })
 
-export function createApp({ db, auth }: { db: Db; auth: Auth }) {
+export function createApp({ db, auth, esv }: Dependencies) {
   const app = new Hono<{ Variables: { userId: string } }>()
 
   app.get("/health", async (c) => {
@@ -54,6 +65,31 @@ export function createApp({ db, auth }: { db: Db; auth: Auth }) {
     const today = calendarDate.safeParse(c.req.query("today"))
     if (!today.success) return c.json({ error: "Invalid date" }, 400)
     return c.json(await listPlanRuns(db, c.get("userId"), today.data))
+  })
+
+  /** Today's passages with their text, or null on a day without a reading. */
+  app.get("/api/plan-runs/:id/reading", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const today = calendarDate.safeParse(c.req.query("today"))
+    if (!id.success || !today.success) {
+      return c.json({ error: "Invalid plan run or date" }, 400)
+    }
+
+    const references = await findReferencesForDate(db, {
+      id: id.data,
+      userId: c.get("userId"),
+      today: today.data,
+    })
+    if (!references) return c.json(null)
+
+    const passages = await Promise.all(
+      references.map(async (reference) => ({
+        reference,
+        url: esvUrl(reference),
+        text: await esv.getPassageText(reference),
+      })),
+    )
+    return c.json({ passages })
   })
 
   app.post("/api/plan-runs", async (c) => {

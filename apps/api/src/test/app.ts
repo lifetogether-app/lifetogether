@@ -1,5 +1,6 @@
 import type { Db } from "@lifetogether/db"
 import { createApp } from "../app.ts"
+import type { EsvClient } from "../esv.ts"
 import { APP_URL, createTestAuth } from "./auth.ts"
 import { stubGoogle } from "./fake-google.ts"
 
@@ -11,8 +12,11 @@ export const cookiesFrom = (res: Response) =>
     .join("; ")
 
 /** The app, with the requests a browser would make to it. */
-export function createTestApp(db: Db) {
-  const app = createApp({ db, auth: createTestAuth(db) })
+export function createTestApp(
+  db: Db,
+  esv: EsvClient = { getPassageText: async () => null },
+) {
+  const app = createApp({ db, auth: createTestAuth(db), esv })
 
   const get = (path: string, cookie = "") =>
     app.request(`${APP_URL}${path}`, { headers: { cookie } })

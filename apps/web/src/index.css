@@ -12,6 +12,8 @@
   --color-mist: var(--mist);
   --color-navy: var(--navy);
   --color-field: var(--field);
+  --color-ribbon: var(--ribbon);
+  --color-ribbon-shade: var(--ribbon-shade);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -45,6 +47,8 @@
   --navy: #1f3b5c;
   /* The outline of anything people fill in or choose. */
   --field: #7e8c97;
+  --ribbon: #b9566a;
+  --ribbon-shade: #a34a5d;
   --background: #eff4f7;
   --foreground: #1b2230;
   --card: oklch(1 0 0);

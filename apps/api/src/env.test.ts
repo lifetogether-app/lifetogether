@@ -15,6 +15,11 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...valid, PORT: "8080" }).PORT).toBe(8080)
   })
 
+  it("treats an empty ESV key as not set", () => {
+    expect(parseEnv({ ...valid, ESV_API_KEY: "" }).ESV_API_KEY).toBeUndefined()
+    expect(parseEnv({ ...valid, ESV_API_KEY: "key" }).ESV_API_KEY).toBe("key")
+  })
+
   it("names every setting that is missing or wrong", () => {
     const parse = () =>
       parseEnv({ ...valid, DATABASE_URL: undefined, PORT: "abc" })
