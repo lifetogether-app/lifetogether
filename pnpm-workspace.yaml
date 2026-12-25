@@ -2,6 +2,11 @@ packages:
   - "apps/*"
   - "packages/*"
 
-# esbuild (used by tsx) needs its post-install step to set up its native binary.
+# Which dependencies may run install scripts.
 allowBuilds:
+  # Sets up esbuild's native binary, which tsx needs.
   esbuild: true
+  # Optional extras for testcontainers, which works without them.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
