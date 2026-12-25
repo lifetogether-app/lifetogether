@@ -104,6 +104,7 @@ export const bibleBooks = pgTable("bible_books", {
 export const plans = pgTable("plans", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
+  description: text("description").notNull(),
   createdAt,
 })
 
