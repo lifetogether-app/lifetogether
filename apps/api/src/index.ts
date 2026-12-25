@@ -1,10 +1,20 @@
 import { serve } from "@hono/node-server"
 import { createDb } from "@lifetogether/db"
 import { createApp } from "./app.ts"
+import { createAuth } from "./auth.ts"
 import { parseEnv } from "./env.ts"
 
 const env = parseEnv(process.env)
-const app = createApp({ db: createDb(env.DATABASE_URL) })
+const db = createDb(env.DATABASE_URL)
+const auth = createAuth(db, {
+  appUrl: env.APP_URL,
+  secret: env.BETTER_AUTH_SECRET,
+  google: {
+    clientId: env.GOOGLE_CLIENT_ID,
+    clientSecret: env.GOOGLE_CLIENT_SECRET,
+  },
+})
+const app = createApp({ db, auth })
 
 serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`LifeTogether API listening on port ${info.port}`)
