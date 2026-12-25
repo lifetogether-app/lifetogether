@@ -1,9 +1,12 @@
 import { Link, Navigate, Route, Routes } from "react-router"
 import { AccountMenu, type User } from "@/account-menu"
+import { BackLink } from "@/back-link"
+import { ChoosePlan } from "@/choose-plan"
 import { Home } from "@/home"
 import { authClient } from "@/lib/auth"
 import { PlanPage } from "@/plan-page"
 import { SignIn } from "@/sign-in"
+import { StartPlan } from "@/start-plan"
 
 export function App() {
   const { data: session, isPending, error } = authClient.useSession()
@@ -23,7 +26,17 @@ export function App() {
     <Page user={session.user}>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route
+          path="/plans"
+          element={
+            <>
+              <BackLink to="/">Home</BackLink>
+              <ChoosePlan />
+            </>
+          }
+        />
         <Route path="/plans/:id" element={<PlanPage />} />
+        <Route path="/plans/:id/start" element={<StartPlan />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Page>

@@ -2,7 +2,7 @@ import type { Db } from "@lifetogether/db"
 import { Hono } from "hono"
 import { z } from "zod"
 import type { Auth } from "./auth.ts"
-import { startPlanRun } from "./plan-runs.ts"
+import { listPlanRuns, startPlanRun } from "./plan-runs.ts"
 import { findPlan, listPlans } from "./plans.ts"
 
 // The bounds only keep out nonsense, such as the year 9999.
@@ -47,6 +47,13 @@ export function createApp({ db, auth }: { db: Db; auth: Auth }) {
     const id = z.uuid().safeParse(c.req.param("id"))
     const plan = id.success ? await findPlan(db, id.data) : null
     return plan ? c.json(plan) : c.json({ error: "No such plan" }, 404)
+  })
+
+  // "Today" is the reader's own date, which only their device knows.
+  app.get("/api/plan-runs", async (c) => {
+    const today = calendarDate.safeParse(c.req.query("today"))
+    if (!today.success) return c.json({ error: "Invalid date" }, 400)
+    return c.json(await listPlanRuns(db, c.get("userId"), today.data))
   })
 
   app.post("/api/plan-runs", async (c) => {

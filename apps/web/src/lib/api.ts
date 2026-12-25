@@ -6,8 +6,17 @@ export type PlanDetails = Plan & {
   sections: { name: string; chapters: number }[]
 }
 
-async function request<T>(path: string): Promise<T> {
-  const res = await fetch(path)
+/** A plan someone is following. */
+export type PlanRun = {
+  id: string
+  planName: string
+  hasStarted: boolean
+  /** Today's reading, or the next one. Null once the plan is over. */
+  next: { date: string; references: string[] } | null
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, init)
   if (!res.ok) throw new Error(`${path} answered ${res.status}`)
   return res.json()
 }
@@ -16,3 +25,18 @@ export const getPlans = () => request<Plan[]>("/api/plans")
 
 export const getPlan = (id: string) =>
   request<PlanDetails>(`/api/plans/${encodeURIComponent(id)}`)
+
+export const getPlanRuns = (today: string) =>
+  request<PlanRun[]>(`/api/plan-runs?today=${today}`)
+
+export const startPlan = (run: {
+  planId: string
+  startDate: string
+  /** 0 is Sunday. */
+  weekdays: number[]
+}) =>
+  request<{ id: string }>("/api/plan-runs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(run),
+  })
