@@ -1,3 +1,4 @@
+import { AccountMenu, type User } from "@/account-menu"
 import { Home } from "@/home"
 import { authClient } from "@/lib/auth"
 import { SignIn } from "@/sign-in"
@@ -9,7 +10,7 @@ export function App() {
   if (error) {
     return (
       <Page>
-        <p role="alert" className="mt-4">
+        <p role="alert">
           LifeTogether can't be reached right now. Please try again in a moment.
         </p>
       </Page>
@@ -17,17 +18,24 @@ export function App() {
   }
   if (!session) return <SignIn />
   return (
-    <Page>
+    <Page user={session.user}>
       <Home name={session.user.name} />
     </Page>
   )
 }
 
-function Page({ children }: { children: React.ReactNode }) {
+function Page({ user, children }: { user?: User; children: React.ReactNode }) {
   return (
-    <main className="mx-auto max-w-xl px-6 py-16">
-      <h1 className="font-heading text-4xl">LifeTogether</h1>
-      {children}
-    </main>
+    <>
+      <header className="border-b">
+        <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-6 md:h-18">
+          <span className="font-heading text-2xl text-navy tracking-[-0.02em]">
+            LifeTogether
+          </span>
+          {user && <AccountMenu user={user} />}
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-6 py-7 md:py-14">{children}</main>
+    </>
   )
 }

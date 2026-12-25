@@ -40,15 +40,27 @@ it("offers Google sign-in to someone signed out", () => {
   expect(screen.queryByRole("alert")).toBeNull()
 })
 
-it("welcomes someone signed in and lets them sign out", () => {
+it("welcomes someone signed in and lets them sign out", async () => {
   givenSession({ data: { user: { name: "Joshua" } } })
   vi.mocked(authClient.signOut).mockReturnValue(new Promise(() => {}))
   render(<App />)
 
   expect(screen.getByText("Welcome, Joshua.")).toBeDefined()
-  fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
+  fireEvent.click(screen.getByRole("button", { name: "Your account" }))
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }))
 
   expect(authClient.signOut).toHaveBeenCalledOnce()
+})
+
+it("says so when sign-out failed", async () => {
+  givenSession({ data: { user: { name: "Joshua" } } })
+  vi.mocked(authClient.signOut).mockResolvedValue({ error: { status: 503 } })
+  render(<App />)
+
+  fireEvent.click(screen.getByRole("button", { name: "Your account" }))
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }))
+
+  expect((await screen.findByRole("alert")).textContent).toMatch(/didn't work/)
 })
 
 it("shows neither page until it knows who is signed in", () => {
