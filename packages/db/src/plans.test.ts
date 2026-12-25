@@ -78,7 +78,10 @@ describe("the New Testament plan", () => {
 
 describe("a passage", () => {
   async function addPassage(change: object) {
-    const [plan] = await db.insert(plans).values({ name: "Test" }).returning()
+    const [plan] = await db
+      .insert(plans)
+      .values({ name: "Test", description: "A test plan" })
+      .returning()
     if (!plan) throw new Error("Plan was not created")
     return db.insert(planPassages).values({
       planId: plan.id,

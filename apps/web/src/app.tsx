@@ -1,6 +1,8 @@
+import { Link, Navigate, Route, Routes } from "react-router"
 import { AccountMenu, type User } from "@/account-menu"
 import { Home } from "@/home"
 import { authClient } from "@/lib/auth"
+import { PlanPage } from "@/plan-page"
 import { SignIn } from "@/sign-in"
 
 export function App() {
@@ -19,7 +21,11 @@ export function App() {
   if (!session) return <SignIn />
   return (
     <Page user={session.user}>
-      <Home />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/plans/:id" element={<PlanPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </Page>
   )
 }
@@ -29,9 +35,12 @@ function Page({ user, children }: { user?: User; children: React.ReactNode }) {
     <>
       <header className="border-b">
         <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-6 md:h-18">
-          <span className="font-heading text-2xl text-navy tracking-[-0.02em]">
+          <Link
+            to="/"
+            className="font-heading text-2xl text-navy tracking-[-0.02em]"
+          >
             LifeTogether
-          </span>
+          </Link>
           {user && <AccountMenu user={user} />}
         </div>
       </header>
