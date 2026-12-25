@@ -1,26 +1,41 @@
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { authClient } from "@/lib/auth"
+import { useEffect, useState } from "react"
+import { getPlans, type Plan } from "@/lib/api"
+import { PlanCover } from "@/plan-cover"
 
-export function Home({ name }: { name: string }) {
+export function Home() {
+  const [plans, setPlans] = useState<Plan[]>([])
   const [failed, setFailed] = useState(false)
 
-  async function signOut() {
-    const { error } = await authClient.signOut()
-    setFailed(error !== null)
-  }
+  useEffect(() => {
+    getPlans().then(setPlans, () => setFailed(true))
+  }, [])
 
   return (
     <>
-      <p className="mt-4 text-lg">Welcome, {name}.</p>
-      <Button variant="outline" className="mt-6" onClick={signOut}>
-        Sign out
-      </Button>
+      <h1 className="font-heading text-[34px] leading-tight tracking-[-0.025em] md:text-5xl">
+        Choose a plan
+      </h1>
       {failed && (
-        <p role="alert" className="mt-4">
-          You're still signed in. Please try signing out again.
+        <p role="alert" className="mt-5">
+          Couldn't load the plans. Please try again.
         </p>
       )}
+      <ul className="mt-5 grid gap-4 md:mt-7">
+        {plans.map((plan) => (
+          <li
+            key={plan.id}
+            className="flex gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
+          >
+            <PlanCover name={plan.name} />
+            <div>
+              <h2 className="font-heading text-[25px] leading-tight tracking-[-0.02em] md:text-[34px]">
+                {plan.name}
+              </h2>
+              <p className="mt-2 text-muted-foreground">{plan.days} readings</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </>
   )
 }

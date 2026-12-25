@@ -9,19 +9,23 @@ import {
   it,
   vi,
 } from "vitest"
-import { createApp } from "./app.ts"
-import { APP_URL, createTestAuth } from "./test/auth.ts"
+import { cookiesFrom, createTestApp, type TestApp } from "./test/app.ts"
+import { APP_URL } from "./test/auth.ts"
 import { stubGoogle } from "./test/fake-google.ts"
 
 let db: Db
-let app: ReturnType<typeof createApp>
+let app: TestApp["app"]
+let post: TestApp["post"]
+let startSignIn: TestApp["startSignIn"]
+let returnFromGoogle: TestApp["returnFromGoogle"]
+let signIn: TestApp["signIn"]
 let stop: (() => Promise<void>) | undefined
 
 beforeAll(async () => {
   const database = await startTestDatabase()
   db = database.db
   stop = database.stop
-  app = createApp({ db, auth: createTestAuth(db) })
+  ;({ app, post, startSignIn, returnFromGoogle, signIn } = createTestApp(db))
 }, 120_000)
 
 afterAll(() => stop?.())
@@ -35,44 +39,6 @@ const joshua = {
   sub: "google-joshua",
   name: "Joshua",
   email: "joshua@example.com",
-}
-
-/** The Cookie header a browser would send after receiving `res`. */
-const cookiesFrom = (res: Response) =>
-  res.headers
-    .getSetCookie()
-    .map((cookie) => cookie.split(";")[0])
-    .join("; ")
-
-function post(path: string, body: object, cookie = "") {
-  return app.request(`${APP_URL}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Origin: APP_URL, cookie },
-    body: JSON.stringify(body),
-  })
-}
-
-async function startSignIn() {
-  const res = await post("/api/auth/sign-in/social", {
-    provider: "google",
-    callbackURL: "/",
-  })
-  const { url } = (await res.json()) as { url: string }
-  return { googleUrl: new URL(url), cookie: cookiesFrom(res) }
-}
-
-function returnFromGoogle(query: Record<string, string>, cookie: string) {
-  const params = new URLSearchParams(query)
-  return app.request(`${APP_URL}/api/auth/callback/google?${params}`, {
-    headers: { cookie },
-  })
-}
-
-async function signIn(person: typeof joshua) {
-  stubGoogle(person)
-  const { googleUrl, cookie } = await startSignIn()
-  const state = googleUrl.searchParams.get("state") ?? ""
-  return returnFromGoogle({ code: "test-code", state }, cookie)
 }
 
 async function getSession(cookie: string) {
