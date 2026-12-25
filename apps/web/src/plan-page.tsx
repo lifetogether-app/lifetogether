@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react"
-import { useParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { BackLink } from "@/back-link"
+import { buttonVariants } from "@/components/ui/button"
 import { getPlan, type PlanDetails } from "@/lib/api"
+import { cn } from "@/lib/utils"
 import { PlanCover } from "@/plan-cover"
 
 export function PlanPage() {
@@ -26,7 +28,7 @@ export function PlanPage() {
   )
 }
 
-function Details({ name, days, description, sections }: PlanDetails) {
+function Details({ id, name, days, description, sections }: PlanDetails) {
   return (
     <article className="mt-3 grid grid-cols-[auto_1fr] items-end gap-x-5 gap-y-6 md:mt-6 md:grid-rows-[auto_1fr] md:items-start md:gap-x-16">
       <div className="md:row-span-2">
@@ -40,6 +42,12 @@ function Details({ name, days, description, sections }: PlanDetails) {
       </div>
       <div className="col-span-2 md:col-span-1 md:col-start-2">
         <p className="max-w-xl text-[17px] leading-relaxed">{description}</p>
+        <Link
+          to={`/plans/${id}/start`}
+          className={cn(buttonVariants(), "mt-6 w-full md:w-auto")}
+        >
+          Start plan
+        </Link>
         <h2 className="mt-8 mb-1.5 font-semibold">What you'll read</h2>
         <ul>
           {sections.map(({ name, chapters }) => (

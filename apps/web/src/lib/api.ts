@@ -15,8 +15,8 @@ export type PlanRun = {
   next: { date: string; references: string[] } | null
 }
 
-async function request<T>(path: string): Promise<T> {
-  const res = await fetch(path)
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, init)
   if (!res.ok) throw new Error(`${path} answered ${res.status}`)
   return res.json()
 }
@@ -28,3 +28,15 @@ export const getPlan = (id: string) =>
 
 export const getPlanRuns = (today: string) =>
   request<PlanRun[]>(`/api/plan-runs?today=${today}`)
+
+export const startPlan = (run: {
+  planId: string
+  startDate: string
+  /** 0 is Sunday. */
+  weekdays: number[]
+}) =>
+  request<{ id: string }>("/api/plan-runs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(run),
+  })

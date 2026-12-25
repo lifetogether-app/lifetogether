@@ -32,6 +32,9 @@ it("describes the plan in the address", async () => {
   expect(getPlan).toHaveBeenCalledWith("nt")
   expect(screen.getByText("From Matthew to Revelation.")).toBeDefined()
   expect(screen.getByText("89 chapters")).toBeDefined()
+  expect(
+    screen.getByRole("link", { name: "Start plan" }).getAttribute("href"),
+  ).toBe("/plans/nt/start")
 })
 
 it("says so when the plan cannot be loaded", async () => {

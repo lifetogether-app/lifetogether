@@ -11,6 +11,7 @@
   --font-sans: "Instrument Sans Variable", sans-serif;
   --color-mist: var(--mist);
   --color-navy: var(--navy);
+  --color-field: var(--field);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -42,6 +43,8 @@
   /* Background and text of the landing page. */
   --mist: #dbe6eb;
   --navy: #1f3b5c;
+  /* The outline of anything people fill in or choose. */
+  --field: #7e8c97;
   --background: #eff4f7;
   --foreground: #1b2230;
   --card: oklch(1 0 0);

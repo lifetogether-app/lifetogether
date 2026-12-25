@@ -6,6 +6,7 @@ import { Home } from "@/home"
 import { authClient } from "@/lib/auth"
 import { PlanPage } from "@/plan-page"
 import { SignIn } from "@/sign-in"
+import { StartPlan } from "@/start-plan"
 
 export function App() {
   const { data: session, isPending, error } = authClient.useSession()
@@ -35,6 +36,7 @@ export function App() {
           }
         />
         <Route path="/plans/:id" element={<PlanPage />} />
+        <Route path="/plans/:id/start" element={<StartPlan />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Page>
