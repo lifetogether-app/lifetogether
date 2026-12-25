@@ -19,7 +19,7 @@ export function App() {
   if (!session) return <SignIn />
   return (
     <Page user={session.user}>
-      <Home name={session.user.name} />
+      <Home />
     </Page>
   )
 }
