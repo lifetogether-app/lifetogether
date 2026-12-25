@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { App } from "@/app"
 import { getPlans } from "@/lib/api"
@@ -23,6 +24,13 @@ function givenSession(state: object) {
   } as ReturnType<typeof authClient.useSession>)
 }
 
+const renderApp = () =>
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  )
+
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(getPlans).mockResolvedValue([])
@@ -33,7 +41,7 @@ afterEach(cleanup)
 it("offers Google sign-in to someone signed out", () => {
   givenSession({})
   vi.mocked(authClient.signIn.social).mockReturnValue(new Promise(() => {}))
-  render(<App />)
+  renderApp()
 
   fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }))
 
@@ -47,7 +55,7 @@ it("offers Google sign-in to someone signed out", () => {
 it("lets someone signed in sign out", async () => {
   givenSession({ data: { user: { name: "Joshua" } } })
   vi.mocked(authClient.signOut).mockReturnValue(new Promise(() => {}))
-  render(<App />)
+  renderApp()
 
   fireEvent.click(screen.getByRole("button", { name: "Your account" }))
   fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }))
@@ -58,7 +66,7 @@ it("lets someone signed in sign out", async () => {
 it("says so when sign-out failed", async () => {
   givenSession({ data: { user: { name: "Joshua" } } })
   vi.mocked(authClient.signOut).mockResolvedValue({ error: { status: 503 } })
-  render(<App />)
+  renderApp()
 
   fireEvent.click(screen.getByRole("button", { name: "Your account" }))
   fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }))
@@ -68,7 +76,7 @@ it("says so when sign-out failed", async () => {
 
 it("shows neither page until it knows who is signed in", () => {
   givenSession({ isPending: true })
-  render(<App />)
+  renderApp()
 
   expect(screen.queryByRole("button")).toBeNull()
 })
@@ -76,14 +84,14 @@ it("shows neither page until it knows who is signed in", () => {
 it("says so when sign-in failed at Google", () => {
   window.history.replaceState(null, "", "/?error=access_denied")
   givenSession({})
-  render(<App />)
+  renderApp()
 
   expect(screen.getByRole("alert").textContent).toMatch(/didn't work/)
 })
 
 it("says so when the server cannot be reached", () => {
   givenSession({ error: { status: 503 } })
-  render(<App />)
+  renderApp()
 
   expect(screen.getByRole("alert").textContent).toMatch(/can't be reached/)
   expect(screen.queryByRole("button")).toBeNull()

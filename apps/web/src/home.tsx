@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Link } from "react-router"
 import { getPlans, type Plan } from "@/lib/api"
 import { PlanCover } from "@/plan-cover"
 
@@ -22,17 +23,21 @@ export function Home() {
       )}
       <ul className="mt-5 grid gap-4 md:mt-7">
         {plans.map((plan) => (
-          <li
-            key={plan.id}
-            className="flex gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
-          >
-            <PlanCover name={plan.name} />
-            <div>
-              <h2 className="font-heading text-[25px] leading-tight tracking-[-0.02em] md:text-[34px]">
-                {plan.name}
-              </h2>
-              <p className="mt-2 text-muted-foreground">{plan.days} readings</p>
-            </div>
+          <li key={plan.id}>
+            <Link
+              to={`/plans/${plan.id}`}
+              className="flex gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
+            >
+              <PlanCover name={plan.name} />
+              <div>
+                <h2 className="font-heading text-[25px] leading-tight tracking-[-0.02em] md:text-[34px]">
+                  {plan.name}
+                </h2>
+                <p className="mt-2 text-muted-foreground">
+                  {plan.days} readings
+                </p>
+              </div>
+            </Link>
           </li>
         ))}
       </ul>
