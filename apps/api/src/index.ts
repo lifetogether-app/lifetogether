@@ -1,8 +1,11 @@
 import { serve } from "@hono/node-server"
+import { createDb } from "@lifetogether/db"
 import { createApp } from "./app.ts"
+import { parseEnv } from "./env.ts"
 
-const port = Number(process.env.PORT ?? 3000)
+const env = parseEnv(process.env)
+const app = createApp({ db: createDb(env.DATABASE_URL) })
 
-serve({ fetch: createApp().fetch, port }, (info) => {
+serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   console.log(`LifeTogether API listening on port ${info.port}`)
 })
