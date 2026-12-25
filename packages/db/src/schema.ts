@@ -1,6 +1,17 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { sql } from "drizzle-orm"
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core"
 
-// Better Auth reads and writes the tables below, so their fields follow its
+// Better Auth reads and writes the next four tables, so their fields follow its
 // schema: https://www.better-auth.com/docs/concepts/database
 
 const createdAt = timestamp("created_at", { withTimezone: true })
@@ -77,4 +88,57 @@ export const verifications = pgTable(
     updatedAt,
   },
   (t) => [index().on(t.identifier)],
+)
+
+/** The 66 books of the Bible. Filled in by a migration and never changed. */
+export const bibleBooks = pgTable("bible_books", {
+  /** The book's standard USFM code, such as MAT or 1CO. */
+  code: text("code").primaryKey(),
+  /** Genesis is 1 and Revelation is 66. */
+  position: integer("position").notNull().unique(),
+  name: text("name").notNull().unique(),
+  chapters: integer("chapters").notNull(),
+})
+
+/** What to read on day 1, day 2 and so on. A plan has no dates of its own. */
+export const plans = pgTable("plans", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  createdAt,
+})
+
+/** A passage to read on one day of a plan. Holds the reference, not the text. */
+export const planPassages = pgTable(
+  "plan_passages",
+  {
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => plans.id, { onDelete: "cascade" }),
+    /** Counts from 1. */
+    day: integer("day").notNull(),
+    /** Counts from 1, for days with more than one passage. */
+    orderInDay: integer("order_in_day").notNull(),
+    book: text("book")
+      .notNull()
+      .references(() => bibleBooks.code),
+    startChapter: integer("start_chapter").notNull(),
+    /** Empty means from the start of the chapter. */
+    startVerse: integer("start_verse"),
+    endChapter: integer("end_chapter").notNull(),
+    /** Empty means to the end of the chapter. */
+    endVerse: integer("end_verse"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.planId, t.day, t.orderInDay] }),
+    check("plan_passages_day_check", sql`${t.day} >= 1`),
+    check("plan_passages_order_in_day_check", sql`${t.orderInDay} >= 1`),
+    check(
+      "plan_passages_start_check",
+      sql`${t.startChapter} >= 1 and ${t.startVerse} >= 1`,
+    ),
+    check(
+      "plan_passages_end_check",
+      sql`${t.endVerse} >= 1 and (${t.endChapter} > ${t.startChapter} or (${t.endChapter} = ${t.startChapter} and (${t.startVerse} is null or ${t.endVerse} is null or ${t.endVerse} >= ${t.startVerse})))`,
+    ),
+  ],
 )
