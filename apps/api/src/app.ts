@@ -1,7 +1,8 @@
 import type { Db } from "@lifetogether/db"
 import { Hono } from "hono"
+import { z } from "zod"
 import type { Auth } from "./auth.ts"
-import { listPlans } from "./plans.ts"
+import { findPlan, listPlans } from "./plans.ts"
 
 export function createApp({ db, auth }: { db: Db; auth: Auth }) {
   const app = new Hono()
@@ -26,6 +27,13 @@ export function createApp({ db, auth }: { db: Db; auth: Auth }) {
   })
 
   app.get("/api/plans", async (c) => c.json(await listPlans(db)))
+
+  app.get("/api/plans/:id", async (c) => {
+    // Postgres reports an error when asked for an ID that is not a UUID.
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const plan = id.success ? await findPlan(db, id.data) : null
+    return plan ? c.json(plan) : c.json({ error: "No such plan" }, 404)
+  })
 
   return app
 }
