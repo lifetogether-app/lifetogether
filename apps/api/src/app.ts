@@ -2,10 +2,23 @@ import type { Db } from "@lifetogether/db"
 import { Hono } from "hono"
 import { z } from "zod"
 import type { Auth } from "./auth.ts"
+import { startPlanRun } from "./plan-runs.ts"
 import { findPlan, listPlans } from "./plans.ts"
 
+// The bounds only keep out nonsense, such as the year 9999.
+const calendarDate = z.iso
+  .date()
+  .refine((date) => date >= "2000-01-01" && date <= "2100-01-01")
+
+const newPlanRun = z.object({
+  planId: z.uuid(),
+  startDate: calendarDate,
+  /** 0 is Sunday. */
+  weekdays: z.array(z.int().min(0).max(6)).min(1),
+})
+
 export function createApp({ db, auth }: { db: Db; auth: Auth }) {
-  const app = new Hono()
+  const app = new Hono<{ Variables: { userId: string } }>()
 
   app.get("/health", async (c) => {
     try {
@@ -23,6 +36,7 @@ export function createApp({ db, auth }: { db: Db; auth: Auth }) {
   app.use("/api/*", async (c, next) => {
     const session = await auth.api.getSession({ headers: c.req.raw.headers })
     if (!session) return c.json({ error: "Not signed in" }, 401)
+    c.set("userId", session.user.id)
     return next()
   })
 
@@ -33,6 +47,17 @@ export function createApp({ db, auth }: { db: Db; auth: Auth }) {
     const id = z.uuid().safeParse(c.req.param("id"))
     const plan = id.success ? await findPlan(db, id.data) : null
     return plan ? c.json(plan) : c.json({ error: "No such plan" }, 404)
+  })
+
+  app.post("/api/plan-runs", async (c) => {
+    const body = newPlanRun.safeParse(await c.req.json().catch(() => null))
+    if (!body.success) return c.json({ error: "Invalid plan run" }, 400)
+
+    const run = await startPlanRun(db, {
+      ...body.data,
+      userId: c.get("userId"),
+    })
+    return run ? c.json(run, 201) : c.json({ error: "No such plan" }, 404)
   })
 
   return app
