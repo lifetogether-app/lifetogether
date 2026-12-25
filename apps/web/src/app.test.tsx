@@ -1,11 +1,75 @@
-import { render, screen } from "@testing-library/react"
-import { expect, it } from "vitest"
-import { App } from "./app.tsx"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { App } from "@/app"
+import { authClient } from "@/lib/auth"
 
-it("shows the app name as the page heading", () => {
+vi.mock("@/lib/auth", () => ({
+  authClient: {
+    useSession: vi.fn(),
+    signIn: { social: vi.fn() },
+    signOut: vi.fn(),
+  },
+}))
+
+function givenSession(state: object) {
+  vi.mocked(authClient.useSession).mockReturnValue({
+    data: null,
+    isPending: false,
+    error: null,
+    ...state,
+  } as ReturnType<typeof authClient.useSession>)
+}
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  window.history.replaceState(null, "", "/")
+})
+afterEach(cleanup)
+
+it("offers Google sign-in to someone signed out", () => {
+  givenSession({})
+  vi.mocked(authClient.signIn.social).mockReturnValue(new Promise(() => {}))
   render(<App />)
 
-  expect(
-    screen.getByRole("heading", { level: 1, name: "LifeTogether" }),
-  ).toBeDefined()
+  fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }))
+
+  expect(authClient.signIn.social).toHaveBeenCalledWith({
+    provider: "google",
+    callbackURL: "/",
+  })
+  expect(screen.queryByRole("alert")).toBeNull()
+})
+
+it("welcomes someone signed in and lets them sign out", () => {
+  givenSession({ data: { user: { name: "Joshua" } } })
+  vi.mocked(authClient.signOut).mockReturnValue(new Promise(() => {}))
+  render(<App />)
+
+  expect(screen.getByText("Welcome, Joshua.")).toBeDefined()
+  fireEvent.click(screen.getByRole("button", { name: "Sign out" }))
+
+  expect(authClient.signOut).toHaveBeenCalledOnce()
+})
+
+it("shows neither page until it knows who is signed in", () => {
+  givenSession({ isPending: true })
+  render(<App />)
+
+  expect(screen.queryByRole("button")).toBeNull()
+})
+
+it("says so when sign-in failed at Google", () => {
+  window.history.replaceState(null, "", "/?error=access_denied")
+  givenSession({})
+  render(<App />)
+
+  expect(screen.getByRole("alert").textContent).toMatch(/didn't work/)
+})
+
+it("says so when the server cannot be reached", () => {
+  givenSession({ error: { status: 503 } })
+  render(<App />)
+
+  expect(screen.getByRole("alert").textContent).toMatch(/can't be reached/)
+  expect(screen.queryByRole("button")).toBeNull()
 })
