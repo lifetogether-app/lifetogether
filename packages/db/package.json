@@ -9,7 +9,9 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate": "drizzle-kit generate",
+    "migrate": "node --env-file-if-exists=../../.env dist/migrate-cli.js"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -17,6 +19,7 @@
   },
   "devDependencies": {
     "@testcontainers/postgresql": "^12.2.3",
-    "@types/node": "^22.20.8"
+    "@types/node": "^22.20.8",
+    "drizzle-kit": "^0.31.11"
   }
 }

@@ -1,7 +1,8 @@
 import type { Db } from "@lifetogether/db"
 import { Hono } from "hono"
+import type { Auth } from "./auth.ts"
 
-export function createApp({ db }: { db: Db }) {
+export function createApp({ db, auth }: { db: Db; auth: Auth }) {
   const app = new Hono()
 
   app.get("/health", async (c) => {
@@ -13,6 +14,8 @@ export function createApp({ db }: { db: Db }) {
       return c.json({ status: "unavailable" }, 503)
     }
   })
+
+  app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
 
   return app
 }

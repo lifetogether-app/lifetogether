@@ -4,7 +4,7 @@ packages:
 
 # Which dependencies may run install scripts.
 allowBuilds:
-  # Sets up esbuild's native binary, which tsx needs.
+  # Sets up esbuild's native binary, which tsx and drizzle-kit need.
   esbuild: true
   # Optional extras for testcontainers, which works without them.
   cpu-features: false
