@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 12 232 412">
+  <title>Bible with four ribbons</title>
+  <!-- Back cover and pages -->
+  <rect x="14" y="12" width="232" height="346" rx="11" fill="#213c57" />
+  <rect x="32" y="322" width="207" height="28" fill="#f6f3ec" />
+  <path d="M32 335H239M32 342.5H239" stroke="#cbc4b4" stroke-width="1.5" />
+  <!-- Ribbons, from between the pages. The darker parts are shadow. -->
+  <path d="M92 335h15v58l-7.5-7-7.5 7z" fill="#d3ab5f" />
+  <path d="M116 335h15v88l-7.5-7-7.5 7z" fill="#8fb3c7" />
+  <path d="M140 335h15v46l-7.5-7-7.5 7z" fill="#b9566a" />
+  <path d="M164 335h15v72l-7.5-7-7.5 7z" fill="#7d9f8b" />
+  <path
+    d="M103 335h4v58l-4-4zM127 335h4v88l-4-4zM151 335h4v46l-4-4zM175 335h4v72l-4-4zM92 335h15v4H92zM116 335h15v4h-15zM140 335h15v4h-15zM164 335h15v4h-15z"
+    fill="#1b2230"
+    opacity="0.2"
+  />
+  <!-- Front cover and spine -->
+  <path d="M25 12H235a11 11 0 0 1 11 11V328H14V23a11 11 0 0 1 11-11Z" fill="#365a7d" />
+  <path d="M25 12H42V328H14V23a11 11 0 0 1 11-11Z" fill="#2c4c6b" />
+  <!-- Cross -->
+  <path d="M139 102h10v28h22v10h-22v60h-10v-60h-22v-10h22z" fill="#ead7a4" />
+</svg>

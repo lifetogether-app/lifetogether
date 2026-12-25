@@ -31,7 +31,7 @@ it("offers Google sign-in to someone signed out", () => {
   vi.mocked(authClient.signIn.social).mockReturnValue(new Promise(() => {}))
   render(<App />)
 
-  fireEvent.click(screen.getByRole("button", { name: "Continue with Google" }))
+  fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }))
 
   expect(authClient.signIn.social).toHaveBeenCalledWith({
     provider: "google",
