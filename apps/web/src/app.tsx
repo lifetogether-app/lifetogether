@@ -5,6 +5,7 @@ import { ChoosePlan } from "@/choose-plan"
 import { Home } from "@/home"
 import { authClient } from "@/lib/auth"
 import { PlanPage } from "@/plan-page"
+import { ReadingPage } from "@/reading-page"
 import { SignIn } from "@/sign-in"
 import { StartPlan } from "@/start-plan"
 
@@ -23,7 +24,17 @@ export function App() {
   }
   if (!session) return <SignIn />
   return (
-    <Page user={session.user}>
+    <Routes>
+      <Route path="/read/:id" element={<ReadingPage />} />
+      <Route path="*" element={<MainScreens user={session.user} />} />
+    </Routes>
+  )
+}
+
+/** Every screen with the top bar. */
+function MainScreens({ user }: { user: User }) {
+  return (
+    <Page user={user}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route

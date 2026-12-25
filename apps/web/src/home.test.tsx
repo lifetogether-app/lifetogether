@@ -59,6 +59,17 @@ it("moves on to the new day when the app is reopened", async () => {
   expect(getPlanRuns).toHaveBeenLastCalledWith("2027-01-06")
 })
 
+it("opens the reading only on the day itself", async () => {
+  vi.mocked(getPlanRuns).mockResolvedValue([
+    run,
+    { ...run, id: "later", next: { ...run.next, date: "2027-01-06" } },
+  ])
+  renderHome()
+
+  const read = await screen.findByRole("link", { name: "Read" })
+  expect(read.getAttribute("href")).toBe("/read/run")
+})
+
 it("offers the plans to someone without one", async () => {
   vi.mocked(getPlanRuns).mockResolvedValue([])
   vi.mocked(getPlans).mockResolvedValue([])
