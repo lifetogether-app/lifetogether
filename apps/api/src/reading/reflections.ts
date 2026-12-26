@@ -1,6 +1,6 @@
 import { type Db, reflections, users } from "@lifetogether/db"
 import { and, asc, eq, ne } from "drizzle-orm"
-import { findDay, findReading } from "./plan-runs.ts"
+import { findDay, findReading } from "../plans/plan-runs.ts"
 
 type Content = { body: string; visibility: "private" | "shared" }
 

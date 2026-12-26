@@ -112,7 +112,7 @@ and screenshots. Don't give ESV text to AI tools.
 - `apps/web`: React, Vite, Tailwind, React Router and TanStack Query.
 - `apps/api`: Hono and Better Auth.
 - `packages/db`: Postgres with Drizzle.
-- In `apps/web`, code is grouped by feature, such as `plans` and `reading`. What
+- Code is grouped by feature, such as `plans` and `reading`. In `apps/web`, what
   several features share goes in `components` if it draws something, and in `lib`
   if it doesn't.
 - Hosting is planned on Vercel for the web app, and Railway for the API and

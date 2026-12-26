@@ -17,7 +17,7 @@ import {
   it,
   vi,
 } from "vitest"
-import { cookiesFrom, createTestApp, type TestApp } from "./test/app.ts"
+import { cookiesFrom, createTestApp, type TestApp } from "../test/app.ts"
 
 let db: Db
 let app: TestApp

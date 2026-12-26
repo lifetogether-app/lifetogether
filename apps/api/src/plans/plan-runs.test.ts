@@ -21,7 +21,7 @@ import {
   onTestFinished,
   vi,
 } from "vitest"
-import { cookiesFrom, createTestApp, type TestApp } from "./test/app.ts"
+import { cookiesFrom, createTestApp, type TestApp } from "../test/app.ts"
 
 const esv = {
   getPassageText: vi.fn(

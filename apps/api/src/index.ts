@@ -2,9 +2,9 @@ import { serve } from "@hono/node-server"
 import { createDb } from "@lifetogether/db"
 import { createApp } from "./app.ts"
 import { createAuth } from "./auth.ts"
+import { createEsvClient } from "./bible/esv.ts"
+import { cachePassages } from "./bible/esv-cache.ts"
 import { parseEnv } from "./env.ts"
-import { createEsvClient } from "./esv.ts"
-import { cachePassages } from "./esv-cache.ts"
 
 const env = parseEnv(process.env)
 const db = createDb(env.DATABASE_URL)

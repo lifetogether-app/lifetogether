@@ -10,8 +10,8 @@ import {
   users,
 } from "@lifetogether/db"
 import { and, asc, desc, eq, gte, inArray, isNull, max, ne } from "drizzle-orm"
+import { formatReference } from "../bible/reference.ts"
 import { dayAfter, readingDates } from "./reading-dates.ts"
-import { formatReference } from "./reference.ts"
 
 type NewPlanRun = {
   userId: string

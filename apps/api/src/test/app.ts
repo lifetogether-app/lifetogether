@@ -1,6 +1,6 @@
 import type { Db } from "@lifetogether/db"
 import { createApp } from "../app.ts"
-import type { EsvClient } from "../esv.ts"
+import type { EsvClient } from "../bible/esv.ts"
 import { APP_URL, createTestAuth } from "./auth.ts"
 import { stubGoogle } from "./fake-google.ts"
 

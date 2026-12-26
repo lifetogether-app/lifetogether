@@ -1,6 +1,6 @@
 import { bibleBooks, type Db, planPassages, plans } from "@lifetogether/db"
 import { asc, countDistinct, eq } from "drizzle-orm"
-import { chaptersBySection } from "./sections.ts"
+import { chaptersBySection } from "../bible/sections.ts"
 
 /** Every plan, with how many days it takes. */
 export function listPlans(db: Db) {

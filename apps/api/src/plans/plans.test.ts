@@ -1,6 +1,6 @@
 import { startTestDatabase } from "@lifetogether/db/testing"
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest"
-import { cookiesFrom, createTestApp, type TestApp } from "./test/app.ts"
+import { cookiesFrom, createTestApp, type TestApp } from "../test/app.ts"
 
 let get: TestApp["get"]
 let signIn: TestApp["signIn"]
