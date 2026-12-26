@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { startPlan } from "@/lib/api"
 import { localDate } from "@/lib/dates"
 import { forgetPlanRuns, planQuery } from "@/lib/queries"
@@ -23,7 +24,7 @@ export function StartPlanPage() {
       </>
     )
   }
-  if (!plan) return null
+  if (!plan) return <Loading />
   return (
     <>
       <BackLink to={`/plans/${plan.id}`}>{plan.name}</BackLink>

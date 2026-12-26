@@ -4,6 +4,7 @@ import { useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { ErrorMessage } from "@/components/error-message"
 import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { Button } from "@/components/ui/button"
 import { createInvite } from "@/lib/api"
 import { planRunQuery } from "@/lib/queries"
@@ -16,6 +17,7 @@ export function InvitePage() {
   const today = useToday()
   const {
     data: run,
+    isPending,
     isLoadingError,
     refetch,
   } = useQuery(planRunQuery(id, today))
@@ -24,6 +26,7 @@ export function InvitePage() {
     <>
       <BackLink to="/your-plans">Your plans</BackLink>
       <PlanFormLayout title="Invite others" planName={run?.planName}>
+        {isPending && <Loading />}
         {isLoadingError && (
           <LoadError onRetry={refetch}>Couldn't load this plan.</LoadError>
         )}

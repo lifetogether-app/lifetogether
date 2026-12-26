@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { PageTitle } from "@/components/page-title"
 import type { PlanRunDay } from "@/lib/api"
 import { isDate } from "@/lib/dates"
@@ -17,6 +18,7 @@ export function CalendarPage() {
   const navigate = useNavigate()
   const {
     data: calendar,
+    isPending,
     isLoadingError,
     refetch,
   } = useQuery(planRunDaysQuery(id))
@@ -32,6 +34,7 @@ export function CalendarPage() {
             {calendar.planName}
           </p>
         )}
+        {isPending && <Loading />}
         {isLoadingError && (
           <LoadError onRetry={refetch}>Couldn't load the calendar.</LoadError>
         )}

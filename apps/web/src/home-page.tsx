@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { PageBody } from "@/components/page-body"
 import { TextLink } from "@/components/text-link"
 import { buttonVariants } from "@/components/ui/button"
@@ -24,7 +25,13 @@ export function HomePage() {
       </PageBody>
     )
   }
-  if (!runs) return null
+  if (!runs) {
+    return (
+      <PageBody>
+        <Loading />
+      </PageBody>
+    )
+  }
 
   const run = soonest(runs)
   if (!run) {

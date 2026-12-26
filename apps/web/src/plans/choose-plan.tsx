@@ -1,16 +1,23 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { PageTitle } from "@/components/page-title"
 import { plansQuery } from "@/lib/queries"
 import { PlanCover } from "@/plans/plan-cover"
 
 export function ChoosePlan() {
-  const { data: plans, isLoadingError, refetch } = useQuery(plansQuery)
+  const {
+    data: plans,
+    isPending,
+    isLoadingError,
+    refetch,
+  } = useQuery(plansQuery)
 
   return (
     <>
       <PageTitle>Choose a plan</PageTitle>
+      {isPending && <Loading />}
       {isLoadingError && (
         <LoadError onRetry={refetch}>Couldn't load the plans.</LoadError>
       )}

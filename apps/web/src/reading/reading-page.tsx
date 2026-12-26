@@ -6,6 +6,7 @@ import { BackLink } from "@/components/back-link"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { ErrorMessage } from "@/components/error-message"
 import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { TextLink } from "@/components/text-link"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { finishReading, type Passage, undoFinishReading } from "@/lib/api"
@@ -37,6 +38,7 @@ export function ReadingPage() {
   // Null on a day without a reading.
   const {
     data: reading,
+    isPending,
     isLoadingError,
     refetch,
   } = useQuery(readingQuery(id, date))
@@ -99,6 +101,7 @@ export function ReadingPage() {
             {formatDate(date)}
             {hasText && " · ESV"}
           </p>
+          {isPending && <Loading />}
           {isLoadingError && (
             <LoadError onRetry={refetch}>Couldn't load this reading.</LoadError>
           )}

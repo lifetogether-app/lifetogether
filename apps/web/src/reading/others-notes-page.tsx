@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Navigate, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { PageTitle } from "@/components/page-title"
 import { sharedReflectionsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
@@ -12,6 +13,7 @@ export function OthersNotesPage() {
   const today = useToday()
   const {
     data: shared,
+    isPending,
     isLoadingError,
     refetch,
     error,
@@ -31,6 +33,7 @@ export function OthersNotesPage() {
         )}
         <main className="mt-5 md:mt-8">
           <PageTitle>Others' notes</PageTitle>
+          {isPending && <Loading />}
           {isLoadingError && (
             <LoadError onRetry={refetch}>Couldn't load their notes.</LoadError>
           )}

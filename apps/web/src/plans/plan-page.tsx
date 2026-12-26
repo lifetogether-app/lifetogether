@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { Card } from "@/components/card"
 import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { PageTitle } from "@/components/page-title"
 import { buttonVariants } from "@/components/ui/button"
 import type { PlanDetails } from "@/lib/api"
@@ -12,11 +13,17 @@ import { PlanCover } from "@/plans/plan-cover"
 
 export function PlanPage() {
   const { id = "" } = useParams()
-  const { data: plan, isLoadingError, refetch } = useQuery(planQuery(id))
+  const {
+    data: plan,
+    isPending,
+    isLoadingError,
+    refetch,
+  } = useQuery(planQuery(id))
 
   return (
     <>
       <BackLink to="/plans">Plans</BackLink>
+      {isPending && <Loading />}
       {isLoadingError && (
         <LoadError onRetry={refetch}>Couldn't load this plan.</LoadError>
       )}
