@@ -4,6 +4,9 @@ import { z } from "zod"
 import type { Auth } from "./auth.ts"
 import { type EsvClient, esvUrl } from "./esv.ts"
 import {
+  changePlanRunDates,
+  endPlanRun,
+  findPlanRun,
   findReferencesForDate,
   listPlanRuns,
   startPlanRun,
@@ -21,12 +24,18 @@ const calendarDate = z.iso
   .date()
   .refine((date) => date >= "2000-01-01" && date <= "2100-01-01")
 
-const newPlanRun = z.object({
-  planId: z.uuid(),
+const schedule = z.object({
   startDate: calendarDate,
   /** 0 is Sunday. */
   weekdays: z.array(z.int().min(0).max(6)).min(1),
 })
+
+const newPlanRun = schedule.extend({ planId: z.uuid() })
+
+// Starting before today could land on the dates of earlier readings.
+const newDates = schedule
+  .extend({ today: calendarDate })
+  .refine(({ startDate, today }) => startDate >= today)
 
 export function createApp({ db, auth, esv }: Dependencies) {
   const app = new Hono<{ Variables: { userId: string } }>()
@@ -67,6 +76,21 @@ export function createApp({ db, auth, esv }: Dependencies) {
     return c.json(await listPlanRuns(db, c.get("userId"), today.data))
   })
 
+  app.get("/api/plan-runs/:id", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const today = calendarDate.safeParse(c.req.query("today"))
+    if (!today.success) return c.json({ error: "Invalid date" }, 400)
+
+    const run =
+      id.success &&
+      (await findPlanRun(db, {
+        id: id.data,
+        userId: c.get("userId"),
+        today: today.data,
+      }))
+    return run ? c.json(run) : c.json({ error: "No such plan run" }, 404)
+  })
+
   /** Today's passages with their text, or null on a day without a reading. */
   app.get("/api/plan-runs/:id/reading", async (c) => {
     const id = z.uuid().safeParse(c.req.param("id"))
@@ -101,6 +125,31 @@ export function createApp({ db, auth, esv }: Dependencies) {
       userId: c.get("userId"),
     })
     return run ? c.json(run, 201) : c.json({ error: "No such plan" }, 404)
+  })
+
+  app.post("/api/plan-runs/:id/dates", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const body = newDates.safeParse(await c.req.json().catch(() => null))
+    if (!body.success) return c.json({ error: "Invalid dates" }, 400)
+
+    const changed =
+      id.success &&
+      (await changePlanRunDates(db, {
+        ...body.data,
+        id: id.data,
+        userId: c.get("userId"),
+      }))
+    return changed
+      ? c.json({})
+      : c.json({ error: "No readings left to change" }, 404)
+  })
+
+  app.post("/api/plan-runs/:id/end", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const ended =
+      id.success &&
+      (await endPlanRun(db, { id: id.data, userId: c.get("userId") }))
+    return ended ? c.json({}) : c.json({ error: "No such plan run" }, 404)
   })
 
   return app

@@ -96,7 +96,12 @@ it("belongs to the person who started it", async () => {
   const { id } = (await res.json()) as { id: string }
   const [person] = await db.select().from(users)
   expect(await db.select().from(planRunParticipants)).toEqual([
-    { planRunId: id, userId: person?.id, joinedAt: expect.any(Date) },
+    {
+      planRunId: id,
+      userId: person?.id,
+      joinedAt: expect.any(Date),
+      endedAt: null,
+    },
   ])
 })
 
@@ -214,6 +219,164 @@ describe("the reading", () => {
 
     expect(await statusOf("nonsense/reading?today=2027-01-05")).toBe(400)
     expect(await statusOf(`${id}/reading`)).toBe(400)
+  })
+})
+
+async function startAndGetId() {
+  const { id } = (await (await startPlan()).json()) as { id: string }
+  return id
+}
+
+describe("changing the dates", () => {
+  const change = async (id: string, body: object = {}, cookie = joshua) =>
+    (
+      await post(
+        `/api/plan-runs/${id}/dates`,
+        {
+          today: "2027-01-06",
+          startDate: "2027-01-10",
+          weekdays: [0, 6],
+          ...body,
+        },
+        cookie,
+      )
+    ).status
+  const daysOf = async () =>
+    db
+      .select({ day: planRunDays.day, date: planRunDays.date })
+      .from(planRunDays)
+      .orderBy(asc(planRunDays.day))
+
+  it("moves the readings from today on and keeps the earlier ones", async () => {
+    const id = await startAndGetId()
+
+    expect(await change(id)).toBe(200)
+
+    const days = await daysOf()
+    expect(days).toHaveLength(260)
+    expect(days.slice(0, 6)).toEqual([
+      { day: 1, date: "2027-01-01" },
+      { day: 2, date: "2027-01-04" },
+      { day: 3, date: "2027-01-05" },
+      { day: 4, date: "2027-01-10" },
+      { day: 5, date: "2027-01-16" },
+      { day: 6, date: "2027-01-17" },
+    ])
+  })
+
+  it("moves the whole plan before it has started", async () => {
+    const id = await startAndGetId()
+
+    await change(id, { today: "2026-12-25", startDate: "2026-12-26" })
+
+    expect((await daysOf())[0]).toEqual({ day: 1, date: "2026-12-26" })
+  })
+
+  it.each([
+    ["no weekdays", { weekdays: [] }],
+    ["a start date before today", { startDate: "2027-01-05" }],
+  ])("refuses %s", async (_, body) => {
+    const id = await startAndGetId()
+    const before = await daysOf()
+
+    expect(await change(id, body)).toBe(400)
+    expect(await daysOf()).toEqual(before)
+  })
+
+  it("only works on a plan the person is following, with readings left", async () => {
+    const id = await startAndGetId()
+    const before = await daysOf()
+
+    expect(await change(id, {}, await signInAs("Grace"))).toBe(404)
+    expect(await change("nonsense")).toBe(404)
+    const over = { today: "2027-12-31", startDate: "2027-12-31" }
+    expect(await change(id, over)).toBe(404)
+    await post(`/api/plan-runs/${id}/end`, {}, joshua)
+    expect(await change(id)).toBe(404)
+    expect(await daysOf()).toEqual(before)
+  })
+})
+
+describe("one plan", () => {
+  const show = (id: string, today: string, cookie = joshua) =>
+    get(`/api/plan-runs/${id}?today=${today}`, cookie)
+
+  it("comes with what is left of it", async () => {
+    const id = await startAndGetId()
+
+    expect(await (await show(id, "2027-01-05")).json()).toEqual({
+      id,
+      planName: "New Testament",
+      hasStarted: true,
+      next: { date: "2027-01-05", references: ["Matthew 3"] },
+      readingsLeft: 258,
+      weekdays: [1, 2, 3, 4, 5],
+    })
+  })
+
+  it("has nothing left once it is over", async () => {
+    const id = await startAndGetId()
+
+    expect(await (await show(id, "2027-12-31")).json()).toMatchObject({
+      next: null,
+      readingsLeft: 0,
+      weekdays: [],
+    })
+  })
+
+  it("is only for someone following it", async () => {
+    const id = await startAndGetId()
+    const grace = await signInAs("Grace")
+
+    expect((await show(id, "2027-01-05", grace)).status).toBe(404)
+    expect((await show("nonsense", "2027-01-05")).status).toBe(404)
+    expect((await show(id, "soon")).status).toBe(400)
+  })
+})
+
+describe("ending a plan", () => {
+  const end = async (id: string, cookie = joshua) =>
+    (await post(`/api/plan-runs/${id}/end`, {}, cookie)).status
+
+  it("takes it off the list and closes its reading, but keeps the record", async () => {
+    const id = await startAndGetId()
+
+    expect(await end(id)).toBe(200)
+
+    expect(await plansOn("2027-01-05")).toEqual([])
+    const reading = await get(
+      `/api/plan-runs/${id}/reading?today=2027-01-05`,
+      joshua,
+    )
+    expect(await reading.json()).toBeNull()
+    expect(await db.$count(planRunDays)).toBe(260)
+    expect(await db.select().from(planRunParticipants)).toMatchObject([
+      { planRunId: id, endedAt: expect.any(Date) },
+    ])
+  })
+
+  it("leaves it going for the others in the run", async () => {
+    const id = await startAndGetId()
+    const grace = await signInAs("Grace")
+    const [other] = await db.select().from(users).where(eq(users.name, "Grace"))
+    await db
+      .insert(planRunParticipants)
+      .values({ planRunId: id, userId: other?.id ?? "" })
+
+    await end(id)
+
+    expect(await plansOn("2027-01-05", grace)).toMatchObject([{ id }])
+  })
+
+  it("only works on a plan the person is following", async () => {
+    const id = await startAndGetId()
+
+    expect(await end(id, await signInAs("Grace"))).toBe(404)
+    expect(await end("nonsense")).toBe(404)
+    expect(await plansOn("2027-01-05")).toHaveLength(1)
+
+    await end(id)
+    expect(await end(id)).toBe(404)
   })
 })
 

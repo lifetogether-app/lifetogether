@@ -43,6 +43,13 @@
       "when": 1798219228536,
       "tag": "0005_create_plan_runs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798251504540,
+      "tag": "0006_archive_plan_runs",
+      "breakpoints": true
     }
   ]
 }

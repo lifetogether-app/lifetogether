@@ -1,0 +1,1 @@
+ALTER TABLE "plan_run_participants" ADD COLUMN "ended_at" timestamp with time zone;

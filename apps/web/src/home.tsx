@@ -52,6 +52,13 @@ export function Home() {
               <p className="font-heading text-[30px] leading-tight tracking-[-0.02em] md:text-[40px]">
                 {run.next?.references.join(", ")}
               </p>
+              <Link
+                to={`/change/${run.id}`}
+                aria-label={`Change plan: ${run.planName}`}
+                className="mt-1 inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4"
+              >
+                Change plan
+              </Link>
             </div>
             {run.next?.date === today && (
               <Link

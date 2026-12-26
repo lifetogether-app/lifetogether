@@ -29,17 +29,41 @@ export const getPlan = (id: string) =>
 export const getPlanRuns = (today: string) =>
   request<PlanRun[]>(`/api/plan-runs?today=${today}`)
 
-export const startPlan = (run: {
-  planId: string
+export type PlanRunDetails = PlanRun & {
+  readingsLeft: number
+  weekdays: number[]
+}
+
+export const getPlanRun = (id: string, today: string) =>
+  request<PlanRunDetails>(
+    `/api/plan-runs/${encodeURIComponent(id)}?today=${today}`,
+  )
+
+const post = <T>(path: string, body: object) =>
+  request<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  })
+
+/** When someone reads a plan. */
+export type Schedule = {
   startDate: string
   /** 0 is Sunday. */
   weekdays: number[]
-}) =>
-  request<{ id: string }>("/api/plan-runs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(run),
-  })
+}
+
+export const startPlan = (run: Schedule & { planId: string }) =>
+  post<{ id: string }>("/api/plan-runs", run)
+
+/** Moves the readings from `today` on. Earlier ones keep their dates. */
+export const changePlanRunDates = (
+  id: string,
+  dates: Schedule & { today: string },
+) => post(`/api/plan-runs/${encodeURIComponent(id)}/dates`, dates)
+
+export const endPlanRun = (id: string) =>
+  post(`/api/plan-runs/${encodeURIComponent(id)}/end`, {})
 
 export type Passage = {
   reference: string
