@@ -1,5 +1,6 @@
 import { useState } from "react"
 import googleLogo from "@/assets/google.svg"
+import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth"
 
@@ -28,7 +29,7 @@ export function SignInButton({ returnTo }: { returnTo: string }) {
   return (
     <>
       <Button
-        className="mt-8 h-13 w-full gap-3 rounded-[10px] bg-white px-7 font-semibold text-base text-foreground hover:bg-white/70 focus-visible:ring-navy/50 md:w-auto"
+        className="mt-8 w-full gap-3 bg-white text-foreground hover:bg-white/70 md:w-auto"
         disabled={pending}
         onClick={signIn}
       >
@@ -36,9 +37,7 @@ export function SignInButton({ returnTo }: { returnTo: string }) {
         Sign in with Google
       </Button>
       {failed && (
-        <p role="alert" className="mt-4">
-          Sign-in didn't work. Please try again.
-        </p>
+        <ErrorMessage>Sign-in didn't work. Please try again.</ErrorMessage>
       )}
     </>
   )

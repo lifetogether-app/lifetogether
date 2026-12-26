@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
+import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { PageBody } from "@/components/page-body"
+import { TextLink } from "@/components/text-link"
 import { buttonVariants } from "@/components/ui/button"
 import type { ListedPlanRun } from "@/lib/api"
 import { planRunsQuery } from "@/lib/queries"
@@ -13,16 +16,22 @@ import { PlanCover } from "@/plans/plan-cover"
 /** Opens on one reading, however many plans someone has. */
 export function HomePage() {
   const today = useToday()
-  const { data: runs, isLoadingError } = useQuery(planRunsQuery(today))
+  const { data: runs, isLoadingError, refetch } = useQuery(planRunsQuery(today))
 
   if (isLoadingError) {
     return (
       <PageBody>
-        <p role="alert">Couldn't load your plans. Please try again.</p>
+        <LoadError onRetry={refetch}>Couldn't load your plans.</LoadError>
       </PageBody>
     )
   }
-  if (!runs) return null
+  if (!runs) {
+    return (
+      <PageBody>
+        <Loading />
+      </PageBody>
+    )
+  }
 
   const run = soonest(runs)
   if (!run) {
@@ -75,7 +84,7 @@ function NextReading({ run, today }: { run: ListedPlanRun; today: string }) {
           {isToday && (
             <Link
               to={`/read/${run.id}`}
-              className={cn(buttonVariants(), "h-14 w-full md:w-48")}
+              className={cn(buttonVariants(), "w-full md:w-48")}
             >
               Read
             </Link>
@@ -85,25 +94,15 @@ function NextReading({ run, today }: { run: ListedPlanRun; today: string }) {
               to={`/read/${run.id}`}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-14 w-full border-navy bg-card text-navy md:w-auto",
+                "w-full md:w-auto",
               )}
             >
               Back to {run.finishedToday.join(", ")}
             </Link>
           )}
-          <div className="mt-2 grid grid-cols-2 md:mt-0 md:flex md:gap-7">
-            <Link
-              to={`/calendar/${run.id}`}
-              className="flex min-h-11 items-center justify-center font-medium text-navy"
-            >
-              Calendar
-            </Link>
-            <Link
-              to="/your-plans"
-              className="flex min-h-11 items-center justify-center font-medium text-navy"
-            >
-              Your plans
-            </Link>
+          <div className="mt-2 grid grid-cols-2 justify-items-center md:mt-0 md:flex md:gap-7">
+            <TextLink to={`/calendar/${run.id}`}>Calendar</TextLink>
+            <TextLink to="/your-plans">Your plans</TextLink>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { useState } from "react"
+import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
 
 /** Asks whether something is really wanted before doing it. */
@@ -11,6 +12,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel,
+  destructive = false,
   failedMessage,
   onConfirm,
 }: {
@@ -22,6 +24,8 @@ export function ConfirmDialog({
   description: string
   confirmLabel: string
   cancelLabel: string
+  /** For something that can't be undone. */
+  destructive?: boolean
   failedMessage: string
   onConfirm: () => Promise<void>
 }) {
@@ -50,25 +54,24 @@ export function ConfirmDialog({
       {trigger && <AlertDialog.Trigger render={trigger} />}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="fixed inset-0 bg-foreground/40" />
-        <AlertDialog.Popup className="fixed top-1/2 left-1/2 w-[calc(100%-3rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-[14px] bg-popover p-6 shadow-lg outline-none">
-          <AlertDialog.Title className="font-heading text-[28px] leading-tight tracking-[-0.02em]">
+        <AlertDialog.Popup className="fixed top-1/2 left-1/2 w-[calc(100%-3rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-card bg-popover p-6 shadow-lg outline-none">
+          <AlertDialog.Title className="heading-section">
             {title}
           </AlertDialog.Title>
           <AlertDialog.Description className="mt-3">
             {description}
           </AlertDialog.Description>
-          {failed && (
-            <p role="alert" className="mt-4">
-              {failedMessage}
-            </p>
-          )}
+          {failed && <ErrorMessage>{failedMessage}</ErrorMessage>}
           <div className="mt-6 grid gap-3">
-            <Button onClick={confirm} disabled={pending} focusableWhenDisabled>
+            <Button
+              variant={destructive ? "destructive" : "default"}
+              onClick={confirm}
+              disabled={pending}
+              focusableWhenDisabled
+            >
               {confirmLabel}
             </Button>
-            <AlertDialog.Close
-              render={<Button variant="outline" className="border-field" />}
-            >
+            <AlertDialog.Close render={<Button variant="outline" />}>
               {cancelLabel}
             </AlertDialog.Close>
           </div>

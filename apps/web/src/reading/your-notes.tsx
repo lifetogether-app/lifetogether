@@ -1,7 +1,12 @@
-import { Lock, Pencil, Users } from "lucide-react"
+import { Pencil } from "lucide-react"
 import { type FormEvent, useEffect, useState } from "react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
+import {
+  describeVisibility,
+  VisibilityIcon,
+} from "@/components/visibility-icon"
 import {
   type ApiError,
   addReflection,
@@ -41,9 +46,7 @@ export function YourNotes({
 
   return (
     <section>
-      <h2 className="font-heading text-[28px] leading-tight tracking-[-0.02em] md:text-3xl">
-        Your notes
-      </h2>
+      <h2 className="heading-section">Your notes</h2>
       {!note && (
         <NoteForm
           key="new"
@@ -83,17 +86,8 @@ export function YourNotes({
           </p>
           <div className="mt-2 flex min-h-11 items-center justify-between text-muted-foreground">
             <p className="flex items-center gap-2">
-              {note.visibility === "shared" ? (
-                <>
-                  <Users className="size-5 stroke-[1.75]" />
-                  Shared with others
-                </>
-              ) : (
-                <>
-                  <Lock className="size-5 stroke-[1.75]" />
-                  Only you can read this
-                </>
-              )}
+              <VisibilityIcon visibility={note.visibility} />
+              {describeVisibility(note.visibility)}
             </p>
             <Button
               variant="ghost"
@@ -104,7 +98,7 @@ export function YourNotes({
                 setEditing(true)
               }}
               // Lines the pencil up with the edge of the text.
-              className="-mr-3 size-11"
+              className="-mr-3"
             >
               <Pencil className="size-5 stroke-[1.75]" />
             </Button>
@@ -189,41 +183,34 @@ function NoteForm({
         <Button
           type="submit"
           disabled={!note.body.trim() || pending}
-          className="ml-auto h-11 px-5"
+          size="sm"
+          className="ml-auto"
         >
           Save
         </Button>
       </div>
       {onCancel && onDelete && (
         <div className="mt-2 flex justify-between">
-          <Button
-            variant="link"
-            onClick={onCancel}
-            disabled={pending}
-            className="h-11 px-0"
-          >
+          <Button variant="link" onClick={onCancel} disabled={pending}>
             Cancel
           </Button>
           <ConfirmDialog
             trigger={
-              <Button variant="link" disabled={pending} className="h-11 px-0">
+              <Button variant="link" disabled={pending}>
                 Delete
               </Button>
             }
             title="Delete this note?"
             description="You won't be able to get it back."
             confirmLabel="Delete note"
+            destructive
             cancelLabel="Keep note"
             failedMessage="Couldn't delete the note. Please try again."
             onConfirm={onDelete}
           />
         </div>
       )}
-      {problem && (
-        <p role="alert" className="mt-4">
-          {problem}
-        </p>
-      )}
+      {problem && <ErrorMessage>{problem}</ErrorMessage>}
     </form>
   )
 }

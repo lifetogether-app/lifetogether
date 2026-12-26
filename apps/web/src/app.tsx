@@ -2,6 +2,8 @@ import { Link, Navigate, Outlet, Route, Routes } from "react-router"
 import { AccountMenu, type User } from "@/account/account-menu"
 import { SignInPage } from "@/account/sign-in-page"
 import { BackLink } from "@/components/back-link"
+import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { PageBody } from "@/components/page-body"
 import { Toaster } from "@/components/toaster"
 import { HomePage } from "@/home-page"
@@ -18,17 +20,22 @@ import { OthersNotesPage } from "@/reading/others-notes-page"
 import { ReadingPage } from "@/reading/reading-page"
 
 export function App() {
-  const { data: session, isPending, error } = authClient.useSession()
+  const { data: session, isPending, error, refetch } = authClient.useSession()
 
-  if (isPending) return null
+  if (isPending) {
+    return (
+      <PageBody>
+        <Loading />
+      </PageBody>
+    )
+  }
   if (error) {
     return (
       <Page>
         <PageBody>
-          <p role="alert">
-            LifeTogether can't be reached right now. Please try again in a
-            moment.
-          </p>
+          <LoadError onRetry={refetch}>
+            LifeTogether can't be reached right now.
+          </LoadError>
         </PageBody>
       </Page>
     )

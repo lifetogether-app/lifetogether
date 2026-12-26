@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { PageTitle } from "@/components/page-title"
 import type { PlanRunDay } from "@/lib/api"
 import { isDate } from "@/lib/dates"
@@ -14,7 +16,12 @@ export function CalendarPage() {
   const { id = "", date = "" } = useParams()
   const today = useToday()
   const navigate = useNavigate()
-  const { data: calendar, isLoadingError } = useQuery(planRunDaysQuery(id))
+  const {
+    data: calendar,
+    isPending,
+    isLoadingError,
+    refetch,
+  } = useQuery(planRunDaysQuery(id))
   const selected = isDate(date) ? date : openingDate(calendar?.days, today)
 
   return (
@@ -27,10 +34,9 @@ export function CalendarPage() {
             {calendar.planName}
           </p>
         )}
+        {isPending && <Loading />}
         {isLoadingError && (
-          <p role="alert" className="mt-5">
-            Couldn't load the calendar. Please try again.
-          </p>
+          <LoadError onRetry={refetch}>Couldn't load the calendar.</LoadError>
         )}
       </div>
       {calendar && (
@@ -48,7 +54,7 @@ export function CalendarPage() {
           </div>
           <section
             aria-live="polite"
-            className="grow bg-card px-6 pt-6 pb-8 md:rounded-[14px] md:p-8"
+            className="grow bg-card px-6 pt-6 pb-8 md:rounded-card md:p-8 md:shadow-card"
           >
             <CalendarDay
               key={selected}

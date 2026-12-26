@@ -29,7 +29,7 @@ export function EndPlan({
     <ConfirmDialog
       {...wording}
       trigger={
-        <Button variant="outline" className="w-full border-field">
+        <Button variant="outline" className="w-full">
           {action}
         </Button>
       }

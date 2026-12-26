@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { changePlanRunDates, endPlanRun, type PlanRunDetails } from "@/lib/api"
 import { forgetPlanRuns, planRunQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
@@ -12,16 +14,20 @@ import { PlanFormLayout } from "@/plans/plan-form-layout"
 export function EditPlanPage() {
   const { id = "" } = useParams()
   const today = useToday()
-  const { data: run, isLoadingError } = useQuery(planRunQuery(id, today))
+  const {
+    data: run,
+    isPending,
+    isLoadingError,
+    refetch,
+  } = useQuery(planRunQuery(id, today))
 
   return (
     <>
       <BackLink to="/your-plans">Your plans</BackLink>
       <PlanFormLayout title="Edit plan" planName={run?.planName}>
+        {isPending && <Loading />}
         {isLoadingError && (
-          <p role="alert" className="mt-4">
-            Couldn't load this plan. Please try again.
-          </p>
+          <LoadError onRetry={refetch}>Couldn't load this plan.</LoadError>
         )}
         {run && <Changes run={run} today={today} />}
       </PlanFormLayout>

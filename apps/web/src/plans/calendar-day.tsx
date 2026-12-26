@@ -1,7 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { Lock, Users } from "lucide-react"
 import { Link } from "react-router"
+import { ErrorMessage } from "@/components/error-message"
 import { Button, buttonVariants } from "@/components/ui/button"
+import {
+  describeVisibility,
+  VisibilityIcon,
+} from "@/components/visibility-icon"
 import { type PlanRunDay, undoFinishReading } from "@/lib/api"
 import { formatDate } from "@/lib/dates"
 import { forgetPlanRuns, planRunDaysQuery } from "@/lib/queries"
@@ -27,7 +31,7 @@ export function CalendarDay({
       </p>
       {day ? (
         <>
-          <h2 className="mt-1 text-balance font-heading text-[40px] leading-[1.1] tracking-[-0.03em]">
+          <h2 className="mt-1 text-balance heading-reference md:text-[44px]">
             {day.references.join(", ")}
           </h2>
           {day.reflection && <Note {...day.reflection} />}
@@ -35,8 +39,7 @@ export function CalendarDay({
             to={`/read/${planRunId}/${date}`}
             className={cn(
               buttonVariants({ variant: day.finished ? "outline" : "default" }),
-              "mt-5 h-13 w-full",
-              day.finished && "border-navy bg-card text-navy",
+              "mt-5 w-full",
             )}
           >
             {day.finished ? "Open reading" : "Read"}
@@ -51,17 +54,13 @@ export function CalendarDay({
 }
 
 function Note({ body, visibility }: NonNullable<PlanRunDay["reflection"]>) {
-  const Icon = visibility === "shared" ? Users : Lock
   return (
     <div className="mt-3.5 flex gap-2.5">
-      <Icon
+      <VisibilityIcon
+        visibility={visibility}
         role="img"
-        aria-label={
-          visibility === "shared"
-            ? "Shared with others"
-            : "Only you can read this"
-        }
-        className="mt-0.5 size-5 shrink-0 stroke-[1.75] text-muted-foreground"
+        aria-label={describeVisibility(visibility)}
+        className="mt-0.5 text-muted-foreground"
       />
       <p className="line-clamp-4 min-w-0 whitespace-pre-wrap break-words">
         {body}
@@ -99,7 +98,7 @@ function MarkAsNotRead({
     <>
       <Button
         variant="link"
-        className="mt-1 h-11 w-full"
+        className="mt-1 w-full"
         disabled={isPending}
         focusableWhenDisabled
         onClick={() => mutate()}
@@ -107,9 +106,9 @@ function MarkAsNotRead({
         Mark as not read
       </Button>
       {isError && (
-        <p role="alert" className="mt-2">
+        <ErrorMessage className="mt-2">
           Couldn't mark it as not read. Please try again.
-        </p>
+        </ErrorMessage>
       )}
     </>
   )

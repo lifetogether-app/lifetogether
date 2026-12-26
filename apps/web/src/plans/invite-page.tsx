@@ -2,6 +2,10 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { ErrorMessage } from "@/components/error-message"
+import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
+import { TextField } from "@/components/text-field"
 import { Button } from "@/components/ui/button"
 import { createInvite } from "@/lib/api"
 import { planRunQuery } from "@/lib/queries"
@@ -12,16 +16,20 @@ import { PlanFormLayout } from "@/plans/plan-form-layout"
 export function InvitePage() {
   const { id = "" } = useParams()
   const today = useToday()
-  const { data: run, isLoadingError } = useQuery(planRunQuery(id, today))
+  const {
+    data: run,
+    isPending,
+    isLoadingError,
+    refetch,
+  } = useQuery(planRunQuery(id, today))
 
   return (
     <>
       <BackLink to="/your-plans">Your plans</BackLink>
       <PlanFormLayout title="Invite others" planName={run?.planName}>
+        {isPending && <Loading />}
         {isLoadingError && (
-          <p role="alert" className="mt-4">
-            Couldn't load this plan. Please try again.
-          </p>
+          <LoadError onRetry={refetch}>Couldn't load this plan.</LoadError>
         )}
         {run && (
           <>
@@ -41,26 +49,29 @@ export function InvitePage() {
 function InviteLink({ planRunId }: { planRunId: string }) {
   const [link, setLink] = useState<string>()
   const [pending, setPending] = useState(false)
-  const [message, setMessage] = useState<string>()
+  const [copied, setCopied] = useState(false)
+  const [problem, setProblem] = useState<string>()
 
   async function create() {
-    setMessage(undefined)
+    setProblem(undefined)
     setPending(true)
     try {
       const { code } = await createInvite(planRunId)
       setLink(`${window.location.origin}/join/${code}`)
     } catch {
-      setMessage("Couldn't make a link. Please try again.")
+      setProblem("Couldn't make a link. Please try again.")
     }
     setPending(false)
   }
 
   async function copy(text: string) {
+    setProblem(undefined)
     try {
       await navigator.clipboard.writeText(text)
-      setMessage("Link copied.")
+      setCopied(true)
     } catch {
-      setMessage("Couldn't copy the link. You can select it and copy it.")
+      setCopied(false)
+      setProblem("Couldn't copy the link. You can select it and copy it.")
     }
   }
 
@@ -68,12 +79,12 @@ function InviteLink({ planRunId }: { planRunId: string }) {
     <>
       {link ? (
         <>
-          <input
-            aria-label="Invite link"
+          <TextField
+            label="Invite link"
             readOnly
             value={link}
             onFocus={(event) => event.target.select()}
-            className="mt-6 h-12.5 w-full rounded-[10px] border border-field bg-card px-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="mt-6"
           />
           <div className="mt-3 flex gap-3">
             {/* Only some browsers can open the device's own share menu. */}
@@ -90,7 +101,7 @@ function InviteLink({ planRunId }: { planRunId: string }) {
             )}
             <Button
               variant="outline"
-              className="grow border-navy text-navy"
+              className="grow"
               onClick={() => copy(link)}
             >
               Copy link
@@ -106,8 +117,9 @@ function InviteLink({ planRunId }: { planRunId: string }) {
         </Button>
       )}
       <p role="status" className="mt-4">
-        {message}
+        {copied && "Link copied."}
       </p>
+      {problem && <ErrorMessage>{problem}</ErrorMessage>}
     </>
   )
 }

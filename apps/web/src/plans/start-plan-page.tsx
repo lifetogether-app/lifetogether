@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { LoadError } from "@/components/load-error"
+import { Loading } from "@/components/loading"
 import { startPlan } from "@/lib/api"
 import { localDate } from "@/lib/dates"
 import { forgetPlanRuns, planQuery } from "@/lib/queries"
@@ -12,12 +14,17 @@ export function StartPlanPage() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { data: plan, isLoadingError } = useQuery(planQuery(id))
+  const { data: plan, isLoadingError, refetch } = useQuery(planQuery(id))
 
   if (isLoadingError) {
-    return <p role="alert">Couldn't load this plan. Please try again.</p>
+    return (
+      <>
+        <BackLink to="/plans">Plans</BackLink>
+        <LoadError onRetry={refetch}>Couldn't load this plan.</LoadError>
+      </>
+    )
   }
-  if (!plan) return null
+  if (!plan) return <Loading />
   return (
     <>
       <BackLink to={`/plans/${plan.id}`}>{plan.name}</BackLink>

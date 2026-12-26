@@ -93,11 +93,14 @@ it("says so when sign-in failed at Google", () => {
 })
 
 it("says so when the server cannot be reached", () => {
-  givenSession({ error: { status: 503 } })
+  const refetch = vi.fn()
+  givenSession({ error: { status: 503 }, refetch })
   renderApp()
 
   expect(screen.getByRole("alert").textContent).toMatch(/can't be reached/)
-  expect(screen.queryByRole("button")).toBeNull()
+  expect(screen.queryByRole("button", { name: /Sign in/ })).toBeNull()
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }))
+  expect(refetch).toHaveBeenCalled()
 })
 
 it("shows an invite before sign-in, and comes back to it after", async () => {
