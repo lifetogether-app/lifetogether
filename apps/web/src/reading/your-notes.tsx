@@ -209,6 +209,7 @@ function NoteForm({
             title="Delete this note?"
             description="You won't be able to get it back."
             confirmLabel="Delete note"
+            destructive
             cancelLabel="Keep note"
             failedMessage="Couldn't delete the note. Please try again."
             onConfirm={onDelete}

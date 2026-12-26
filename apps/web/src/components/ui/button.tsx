@@ -11,6 +11,7 @@ const variants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         outline:
           "border-[1.5px] border-primary text-primary hover:bg-primary/8",
+        destructive: "bg-destructive text-white hover:bg-destructive/90",
         link: "font-medium text-primary underline underline-offset-4",
         ghost: "hover:bg-primary/8",
       },

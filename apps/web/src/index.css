@@ -60,7 +60,7 @@
   --muted-foreground: #4a5a68;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: #9c3347;
   --border: #b9c9d1;
   --input: oklch(0.922 0 0);
   --ring: var(--navy);

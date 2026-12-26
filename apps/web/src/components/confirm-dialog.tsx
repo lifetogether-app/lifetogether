@@ -11,6 +11,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   cancelLabel,
+  destructive = false,
   failedMessage,
   onConfirm,
 }: {
@@ -22,6 +23,8 @@ export function ConfirmDialog({
   description: string
   confirmLabel: string
   cancelLabel: string
+  /** For something that can't be undone. */
+  destructive?: boolean
   failedMessage: string
   onConfirm: () => Promise<void>
 }) {
@@ -63,7 +66,12 @@ export function ConfirmDialog({
             </p>
           )}
           <div className="mt-6 grid gap-3">
-            <Button onClick={confirm} disabled={pending} focusableWhenDisabled>
+            <Button
+              variant={destructive ? "destructive" : "default"}
+              onClick={confirm}
+              disabled={pending}
+              focusableWhenDisabled
+            >
               {confirmLabel}
             </Button>
             <AlertDialog.Close render={<Button variant="outline" />}>

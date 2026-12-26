@@ -84,7 +84,7 @@ Calm, soft and simple, like a well-made Bible.
 - Buttons are solid navy for the main action, a navy outline for a second one,
   and underlined text for a quiet one. They have softly rounded corners, are
   50px tall, or 44px where space is short, and fill the width on phones. Aim for
-  one main button on a screen.
+  one main button on a screen. Red is only for the last step of deleting a note.
 - Few icons and no emojis in the interface. They come from Lucide.
 - Components come from shadcn/ui on Base UI, restyled to fit. They shouldn't
   look like the defaults.
