@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { InvitePage } from "@/invite-page"
 import { createInvite, getPlanRun } from "@/lib/api"
+import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
 
@@ -34,7 +35,7 @@ afterEach(() => {
 })
 
 const openPage = () =>
-  render(
+  renderWithQueries(
     <MemoryRouter initialEntries={["/invite/run"]}>
       <Routes>
         <Route path="/invite/:id" element={<InvitePage />} />

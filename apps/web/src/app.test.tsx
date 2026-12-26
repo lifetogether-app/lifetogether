@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { App } from "@/app"
 import { acceptInvite, getInvite, getPlanRuns, getPlans } from "@/lib/api"
 import { authClient } from "@/lib/auth"
+import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/auth", () => ({
   authClient: {
@@ -25,7 +26,7 @@ function givenSession(state: object) {
 }
 
 const renderApp = (path = "/") =>
-  render(
+  renderWithQueries(
     <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>,

@@ -109,7 +109,7 @@ and screenshots. Don't give ESV text to AI tools.
 ## Technology
 
 - A pnpm and Turborepo monorepo in TypeScript.
-- `apps/web`: React, Vite, Tailwind and React Router.
+- `apps/web`: React, Vite, Tailwind, React Router and TanStack Query.
 - `apps/api`: Hono and Better Auth.
 - `packages/db`: Postgres with Drizzle.
 - Hosting is planned on Vercel for the web app, and Railway for the API and

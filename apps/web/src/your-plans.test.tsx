@@ -1,7 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { getPlanRuns } from "@/lib/api"
+import { renderWithQueries } from "@/test-utils"
 import { YourPlans } from "@/your-plans"
 
 vi.mock("@/lib/api")
@@ -23,7 +24,12 @@ const run = {
   next: { date: "2027-01-05", references: ["Matthew 3"] },
   finishedToday: null,
 }
-const openPage = () => render(<YourPlans />, { wrapper: MemoryRouter })
+const openPage = () =>
+  renderWithQueries(
+    <MemoryRouter>
+      <YourPlans />
+    </MemoryRouter>,
+  )
 
 it("lists every plan, with a way to read the ones for today", async () => {
   vi.mocked(getPlanRuns).mockResolvedValue([

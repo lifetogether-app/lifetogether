@@ -1,14 +1,9 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react"
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { EditPlan } from "@/edit-plan"
 import { changePlanRunDates, endPlanRun, getPlanRun } from "@/lib/api"
+import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
 
@@ -36,7 +31,7 @@ afterEach(() => {
 })
 
 const openPage = () =>
-  render(
+  renderWithQueries(
     <MemoryRouter initialEntries={["/edit/run"]}>
       <Routes>
         <Route path="/edit/:id" element={<EditPlan />} />

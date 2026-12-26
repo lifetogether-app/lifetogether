@@ -1,8 +1,9 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, expect, it, vi } from "vitest"
 import { ChoosePlan } from "@/choose-plan"
 import { getPlans } from "@/lib/api"
+import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
 afterEach(cleanup)
@@ -11,7 +12,11 @@ it("lists the plans to choose from", async () => {
   vi.mocked(getPlans).mockResolvedValue([
     { id: "nt", name: "New Testament", days: 260 },
   ])
-  render(<ChoosePlan />, { wrapper: MemoryRouter })
+  renderWithQueries(
+    <MemoryRouter>
+      <ChoosePlan />
+    </MemoryRouter>,
+  )
 
   expect(
     await screen.findByRole("heading", { name: "New Testament" }),
@@ -22,7 +27,11 @@ it("lists the plans to choose from", async () => {
 
 it("says so when the plans cannot be loaded", async () => {
   vi.mocked(getPlans).mockRejectedValue(new Error("503"))
-  render(<ChoosePlan />, { wrapper: MemoryRouter })
+  renderWithQueries(
+    <MemoryRouter>
+      <ChoosePlan />
+    </MemoryRouter>,
+  )
 
   expect((await screen.findByRole("alert")).textContent).toMatch(
     /Couldn't load/,

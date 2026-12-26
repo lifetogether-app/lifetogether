@@ -1,8 +1,9 @@
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { Home } from "@/home"
 import { getPlanRuns, getPlans } from "@/lib/api"
+import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
 
@@ -23,7 +24,12 @@ const run = {
   next: { date: "2027-01-05", references: ["Matthew 3"] },
   finishedToday: null,
 }
-const renderHome = () => render(<Home />, { wrapper: MemoryRouter })
+const renderHome = () =>
+  renderWithQueries(
+    <MemoryRouter>
+      <Home />
+    </MemoryRouter>,
+  )
 
 it.each([
   ["Today", run],

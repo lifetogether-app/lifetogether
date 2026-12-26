@@ -1,8 +1,9 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { getSharedReflections } from "@/lib/api"
 import { OthersNotes } from "@/others-notes"
+import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
 
@@ -16,7 +17,7 @@ afterEach(() => {
 })
 
 const openPage = (date = "2027-01-05") =>
-  render(
+  renderWithQueries(
     <MemoryRouter initialEntries={[`/read/run/notes/${date}`]}>
       <Routes>
         <Route path="/read/:id" element={<p>The reading</p>} />

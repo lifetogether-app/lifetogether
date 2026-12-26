@@ -1,23 +1,19 @@
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/back-link"
 import { DatesForm } from "@/dates-form"
-import { getPlan, type PlanDetails, startPlan } from "@/lib/api"
+import { startPlan } from "@/lib/api"
 import { localDate } from "@/lib/dates"
+import { planQuery } from "@/lib/queries"
 import { PlanFormPage } from "@/plan-form-page"
 
 /** Where someone chooses when to read a plan, and starts it. */
 export function StartPlan() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
-  const [plan, setPlan] = useState<PlanDetails>()
-  const [failed, setFailed] = useState(false)
+  const { data: plan, isLoadingError } = useQuery(planQuery(id))
 
-  useEffect(() => {
-    getPlan(id).then(setPlan, () => setFailed(true))
-  }, [id])
-
-  if (failed) {
+  if (isLoadingError) {
     return <p role="alert">Couldn't load this plan. Please try again.</p>
   }
   if (!plan) return null

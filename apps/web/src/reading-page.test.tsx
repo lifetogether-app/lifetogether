@@ -2,7 +2,6 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
 } from "@testing-library/react"
@@ -15,6 +14,7 @@ import {
   undoFinishReading,
 } from "@/lib/api"
 import { ReadingPage } from "@/reading-page"
+import { renderWithQueries } from "@/test-utils"
 import { Toaster } from "@/toaster"
 
 vi.mock("@/lib/api")
@@ -42,7 +42,7 @@ function openPage() {
     ],
     { initialEntries: ["/", "/read/run"] },
   )
-  render(
+  renderWithQueries(
     <Toaster>
       <RouterProvider router={router} />
     </Toaster>,
