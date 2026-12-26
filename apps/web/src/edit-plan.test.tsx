@@ -15,6 +15,7 @@ vi.mock("@/lib/api")
 const run = {
   id: "run",
   planName: "New Testament",
+  others: [] as string[],
   hasStarted: true,
   next: { date: "2027-01-05", references: ["Matthew 3"] },
   readingsLeft: 258,
@@ -120,6 +121,20 @@ it("ends the plan once that is confirmed, then goes home", async () => {
   await screen.findByRole("alertdialog", { name: "End this plan?" })
   expect(endPlanRun).not.toHaveBeenCalled()
   click("End plan")
+
+  expect(await screen.findByText("Home")).toBeDefined()
+  expect(endPlanRun).toHaveBeenCalledWith("run")
+})
+
+it("lets someone leave a plan that others are reading", async () => {
+  vi.mocked(getPlanRun).mockResolvedValue({ ...run, others: ["Grace"] })
+  vi.mocked(endPlanRun).mockResolvedValue({})
+  openPage()
+  await screen.findByLabelText("Continue from")
+
+  click("Leave plan")
+  await screen.findByRole("alertdialog", { name: "Leave this plan?" })
+  click("Leave plan")
 
   expect(await screen.findByText("Home")).toBeDefined()
   expect(endPlanRun).toHaveBeenCalledWith("run")

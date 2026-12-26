@@ -18,6 +18,7 @@ afterEach(() => {
 const run = {
   id: "run",
   planName: "New Testament",
+  others: [] as string[],
   hasStarted: true,
   next: { date: "2027-01-05", references: ["Matthew 3"] },
   finishedToday: null,
@@ -85,4 +86,13 @@ it("leads back to today's reading once it is finished", async () => {
 
   const back = await screen.findByRole("link", { name: "Back to Matthew 3" })
   expect(back.getAttribute("href")).toBe("/read/run")
+})
+
+it("names the others reading a plan", async () => {
+  vi.mocked(getPlanRuns).mockResolvedValue([
+    { ...run, others: ["Grace", "Joshua", "Mei"] },
+  ])
+  openPage()
+
+  expect(await screen.findByText("With Grace, Joshua and Mei")).toBeDefined()
 })

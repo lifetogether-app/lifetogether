@@ -7,8 +7,9 @@ import {
   planRunParticipants,
   planRuns,
   plans,
+  users,
 } from "@lifetogether/db"
-import { and, asc, desc, eq, gte, inArray, isNull, max } from "drizzle-orm"
+import { and, asc, desc, eq, gte, inArray, isNull, max, ne } from "drizzle-orm"
 import { dayAfter, readingDates } from "./reading-dates.ts"
 import { formatReference } from "./reference.ts"
 
@@ -69,9 +70,11 @@ export async function findPlanRun(
 
   const left = await findDaysLeft(db, run)
   const [next] = left
+  const others = await findOthers(db, run)
   return {
     id: run.id,
     planName: found.planName,
+    others: others.map(({ name }) => name),
     hasStarted: hasStarted(next, run.today),
     next: next
       ? {
@@ -183,6 +186,22 @@ const isCompletedBy = (userId: string) =>
     eq(completedDays.userId, userId),
   )
 
+/** Everyone else following a run, in the order they joined. */
+function findOthers(db: Db, run: { id: string; userId: string }) {
+  return db
+    .select({ id: users.id, name: users.name })
+    .from(planRunParticipants)
+    .innerJoin(users, eq(users.id, planRunParticipants.userId))
+    .where(
+      and(
+        eq(planRunParticipants.planRunId, run.id),
+        ne(planRunParticipants.userId, run.userId),
+        isNull(planRunParticipants.endedAt),
+      ),
+    )
+    .orderBy(asc(planRunParticipants.joinedAt))
+}
+
 /** Whether a run has begun, given its next day. */
 const hasStarted = (
   next: { day: number; date: string } | undefined,
@@ -228,9 +247,11 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
     runs.map(async ({ id, planId, planName }) => {
       const [next] = await findDaysLeft(db, { id, userId, today }).limit(1)
       const todays = await findReading(db, { id, userId, date: today })
+      const others = await findOthers(db, { id, userId })
       return {
         id,
         planName,
+        others: others.map(({ name }) => name),
         hasStarted: hasStarted(next, today),
         /** Null once the plan is over. */
         next: next

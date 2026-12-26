@@ -51,6 +51,8 @@ export function YourPlans() {
   )
 }
 
+const names = new Intl.ListFormat("en-GB")
+
 function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
   const reference = run.next?.references.join(", ")
 
@@ -65,6 +67,11 @@ function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
           {describeNextReading(run, today)}
           {reference && `, ${reference}`}
         </p>
+        {run.others.length > 0 && (
+          <p className="mt-1 text-muted-foreground">
+            With {names.format(run.others)}
+          </p>
+        )}
         {run.finishedToday && (
           <Link
             to={`/read/${run.id}`}

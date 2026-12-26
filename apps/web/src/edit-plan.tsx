@@ -71,6 +71,7 @@ function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
       )}
       <div className="mt-10 border-t pt-6">
         <EndPlan
+          hasOthers={run.others.length > 0}
           onEnd={async () => {
             await endPlanRun(id)
             navigate("/")

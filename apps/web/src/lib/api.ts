@@ -10,6 +10,8 @@ export type PlanDetails = Plan & {
 export type PlanRun = {
   id: string
   planName: string
+  /** The names of everyone else reading it. */
+  others: string[]
   hasStarted: boolean
   /** The next unfinished reading, from today on. Null once there are none. */
   next: { date: string; references: string[] } | null

@@ -37,8 +37,10 @@ _Life Together_.
 - Starting a plan means choosing a start date and the weekdays to read on.
 - "Edit plan" moves the remaining readings to new dates. Past dates and finished
   readings stay.
-- Ending a plan archives it. Plan runs are never deleted, because notes will
-  belong to them.
+- "Your plans" names the others reading each plan.
+- Ending a plan archives it. Plan runs are never deleted, because notes belong to
+  them. When others are reading it too, this is called leaving, and they carry
+  on.
 
 ## Planned
 
