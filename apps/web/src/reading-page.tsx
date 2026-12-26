@@ -1,8 +1,9 @@
 import { Toast } from "@base-ui/react/toast"
-import { useEffect, useState } from "react"
+import { type MouseEvent, useEffect, useRef, useState } from "react"
 import { Link, useParams } from "react-router"
 import { BackLink } from "@/back-link"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { ConfirmDialog } from "@/confirm-dialog"
 import {
   finishReading,
   getReading,
@@ -59,10 +60,41 @@ export function ReadingPage() {
     }
   }
 
+  const [leavingBy, setLeavingBy] = useState<HTMLAnchorElement>()
+  const canLeave = useRef(false)
+
+  /** Any link here would throw away a note that isn't saved yet. */
+  function askBeforeLeaving(event: MouseEvent) {
+    const link = (event.target as Element).closest("a")
+    const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey
+    if (!link || !hasUnsavedNote || canLeave.current || opensElsewhere) return
+    event.preventDefault()
+    setLeavingBy(link)
+  }
+
   const hasText = reading?.passages.some(({ text }) => text)
 
   return (
-    <div className="min-h-dvh bg-card px-6 pt-2 pb-12 md:pt-5 md:pb-20">
+    <div
+      onClickCapture={askBeforeLeaving}
+      className="min-h-dvh bg-card px-6 pt-2 pb-12 md:pt-5 md:pb-20"
+    >
+      <ConfirmDialog
+        open={leavingBy !== undefined}
+        onOpenChange={(open) => !open && setLeavingBy(undefined)}
+        title="Leave without saving?"
+        description="What you've written will be lost."
+        confirmLabel="Leave"
+        cancelLabel="Keep writing"
+        failedMessage="Couldn't leave the page. Please try again."
+        onConfirm={async () => {
+          canLeave.current = true
+          leavingBy?.click()
+          // The browser can come back to this page as it was left.
+          canLeave.current = false
+          setLeavingBy(undefined)
+        }}
+      />
       <div className="relative mx-auto max-w-160">
         <Ribbon />
         <BackLink to="/">Home</BackLink>

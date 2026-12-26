@@ -2,9 +2,11 @@ import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 
-/** A button that asks whether its action is really wanted before doing it. */
-export function ConfirmButton({
+/** Asks whether something is really wanted before doing it. */
+export function ConfirmDialog({
   trigger,
+  open,
+  onOpenChange,
   title,
   description,
   confirmLabel,
@@ -12,7 +14,10 @@ export function ConfirmButton({
   failedMessage,
   onConfirm,
 }: {
-  trigger: React.ReactElement
+  /** The button that opens it. Without one, use `open` and `onOpenChange`. */
+  trigger?: React.ReactElement
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   title: string
   description: string
   confirmLabel: string
@@ -30,13 +35,19 @@ export function ConfirmButton({
       await onConfirm()
     } catch {
       setFailed(true)
-      setPending(false)
     }
+    setPending(false)
   }
 
   return (
-    <AlertDialog.Root onOpenChange={() => setFailed(false)}>
-      <AlertDialog.Trigger render={trigger} />
+    <AlertDialog.Root
+      open={open}
+      onOpenChange={(nowOpen) => {
+        setFailed(false)
+        onOpenChange?.(nowOpen)
+      }}
+    >
+      {trigger && <AlertDialog.Trigger render={trigger} />}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="fixed inset-0 bg-foreground/40" />
         <AlertDialog.Popup className="fixed top-1/2 left-1/2 w-[calc(100%-3rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-[14px] bg-popover p-6 shadow-lg outline-none">

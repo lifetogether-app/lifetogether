@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { ConfirmButton } from "@/confirm-button"
+import { ConfirmDialog } from "@/confirm-dialog"
 
 const endPlan = {
   action: "End plan",
@@ -26,7 +26,7 @@ export function EndPlan({
 }) {
   const { action, ...wording } = hasOthers ? leavePlan : endPlan
   return (
-    <ConfirmButton
+    <ConfirmDialog
       {...wording}
       trigger={
         <Button variant="outline" className="w-full border-field">
