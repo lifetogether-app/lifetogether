@@ -43,9 +43,13 @@ Agreed, but not built:
 - **Notes:** after finishing, a box titled "Your notes" with the hint "A
   reflection, a prayer, or a question". It has a "Share with others" checkbox
   and a Save button, and doesn't save by itself.
+- **Reading together:** someone invites others to their plan with a link, and
+  everyone reads it on the same dates. Only the person who started the plan can
+  change its dates.
 - **Other people's notes:** out of sight until opened from a link.
-- **Groups:** a second section beside the plans. There are no tabs until groups
-  exist.
+- **Groups:** for people who read several plans together. They come after the
+  first release, as a second section beside the plans. There are no tabs until
+  groups exist.
 
 ## Look
 

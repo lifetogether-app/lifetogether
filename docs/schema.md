@@ -3,22 +3,25 @@
 How LifeTogether's tables fit together, and the rules they follow. The tables
 that exist are defined in
 [`packages/db/src/schema.ts`](../packages/db/src/schema.ts). Tables and fields
-marked **planned** are agreed but not built.
+marked **planned** are agreed but not built. Those marked **later** come after
+the first release.
 
 ## The main ideas
 
 - A **plan** lists what to read on day 1, day 2 and so on. It has no dates.
-- A **plan run** is one time through a plan, by one person or by a group. It
-  gives every day of the plan a date.
+- A **plan run** is one time through a plan, by one person or several together.
+  It gives every day of the plan a date.
 - People **take part** in a run. Later they will also **complete** its days and
   write **reflections** on them.
 
-For example, a group reads the New Testament on weekdays from 1 January 2027.
+For example, a family reads the New Testament on weekdays from 1 January 2027.
 Mei takes part. Day 3 of the plan is Matthew 3, and day 3 of the run is Tuesday
 5 January, so that is what she sees that morning.
 
-Reading alone is a run with one participant and no group. A run knows its own
-participants, so it can carry on if its group is deleted.
+Reading alone is a run with one participant. People join a run through an invite
+link, so reading together doesn't need a group. A group, once they exist, is
+only something a run can belong to: the run still has its own dates,
+participants and reflections, and carries on if its group is deleted.
 
 | Table                   | Holds                                   | Status  |
 | ----------------------- | --------------------------------------- | ------- |
@@ -30,9 +33,10 @@ participants, so it can carry on if its group is deleted.
 | `plan_run_days`         | The date of each day in a run           | Built   |
 | `plan_run_participants` | Who is following a run                  | Built   |
 | `completed_days`        | Which days each person has completed    | Planned |
-| `groups`                | Groups of people who read together      | Planned |
-| `group_members`         | Who is in each group                    | Planned |
-| `group_invites`         | Links for joining a group               | Planned |
+| `plan_run_invites`      | Links for joining a run                 | Planned |
+| `groups`                | Groups of people who read together      | Later   |
+| `group_members`         | Who is in each group                    | Later   |
+| `group_invites`         | Links for joining a group               | Later   |
 | `reflections`           | What people write about a day's reading | Planned |
 | `reactions`             | Responses to other people's reflections | Planned |
 
@@ -67,11 +71,27 @@ Plans and Bible books are added by migrations.
 
 | Table                   | Field              | Type               | Notes                                                                          |
 | ----------------------- | ------------------ | ------------------ | ------------------------------------------------------------------------------ |
-| `plan_runs`             | `group_id`         | → groups, optional | Empty when reading alone, or once the group is deleted                         |
+| `plan_runs`             | `group_id`         | → groups, optional | Later. Empty without a group, or once the group is deleted                     |
 | `plan_runs`             | `created_by`       | → users, optional  | Empty once that person deletes their account                                   |
 | `plan_run_participants` | `shares_completed` | boolean            | Whether others in the run can see that this person completed a day. Starts off |
 
-Being in a group does not sign someone up for its runs. They join each one.
+Only the person in `created_by` can change a run's dates, because that moves
+everyone's readings.
+
+### `plan_run_invites` (planned)
+
+| Field         | Type        | Notes                                         |
+| ------------- | ----------- | --------------------------------------------- |
+| `code`        | text        | Key. Long and random, used in the invite link |
+| `plan_run_id` | → plan_runs |                                               |
+| `created_by`  | → users     |                                               |
+| `created_at`  | timestamptz |                                               |
+| `expires_at`  | timestamptz | 7 days after `created_at`                     |
+
+- Any number of people can join with a link until it expires. They stay when it
+  does.
+- These links are for runs without a group. A group's runs are joined through
+  the group.
 
 ## Completed days (planned)
 
@@ -94,7 +114,9 @@ row, and undoing it deletes the row.
 - Nobody else can see someone's calendar or totals. With `shares_completed` on,
   others see only that they have completed the day being looked at.
 
-## Groups (planned)
+## Groups (later)
+
+Being in a group does not sign someone up for its runs. They join each one.
 
 ### `groups`
 
