@@ -3,7 +3,7 @@ import { Link } from "react-router"
 import { ChoosePlan } from "@/choose-plan"
 import { buttonVariants } from "@/components/ui/button"
 import { getPlanRuns, type PlanRun } from "@/lib/api"
-import { formatDate } from "@/lib/dates"
+import { describeNextReading } from "@/lib/next-reading"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
 import { PageTitle } from "@/page-title"
@@ -47,7 +47,7 @@ export function Home() {
             <div className="min-w-0 flex-1">
               <h2 className="font-semibold">{run.planName}</h2>
               <p className="mt-2.5 text-muted-foreground md:mt-4">
-                {describe(run, today)}
+                {describeNextReading(run, today)}
               </p>
               <p className="font-heading text-[30px] leading-tight tracking-[-0.02em] md:text-[40px]">
                 {run.next?.references.join(", ")}
@@ -73,12 +73,6 @@ export function Home() {
       </ul>
     </>
   )
-}
-
-function describe({ next, hasStarted }: PlanRun, today: string) {
-  if (!next) return "You've reached the end of this plan."
-  if (next.date === today) return "Today"
-  return `${hasStarted ? "Next reading" : "Starts"} ${formatDate(next.date)}`
 }
 
 function PlusIcon() {

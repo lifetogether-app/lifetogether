@@ -9,6 +9,7 @@ import { PlanPage } from "@/plan-page"
 import { ReadingPage } from "@/reading-page"
 import { SignIn } from "@/sign-in"
 import { StartPlan } from "@/start-plan"
+import { YourPlans } from "@/your-plans"
 
 export function App() {
   const { data: session, isPending, error } = authClient.useSession()
@@ -49,6 +50,7 @@ function MainScreens({ user }: { user: User }) {
         />
         <Route path="/plans/:id" element={<PlanPage />} />
         <Route path="/plans/:id/start" element={<StartPlan />} />
+        <Route path="/your-plans" element={<YourPlans />} />
         <Route path="/edit/:id" element={<EditPlan />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
