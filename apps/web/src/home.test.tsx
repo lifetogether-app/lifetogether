@@ -70,6 +70,14 @@ it("opens the reading only on the day itself", async () => {
   expect(read.getAttribute("href")).toBe("/read/run")
 })
 
+it("lets every plan be changed, even one that is over", async () => {
+  vi.mocked(getPlanRuns).mockResolvedValue([{ ...run, next: null }])
+  renderHome()
+
+  const change = await screen.findByRole("link", { name: /^Change plan/ })
+  expect(change.getAttribute("href")).toBe("/change/run")
+})
+
 it("offers the plans to someone without one", async () => {
   vi.mocked(getPlanRuns).mockResolvedValue([])
   vi.mocked(getPlans).mockResolvedValue([])
