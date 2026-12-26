@@ -64,4 +64,9 @@ Namecheap under Advanced DNS, and remove its parking records for `@` and `www`.
 
 Make one OAuth client (type: Web application) for each environment. Its only
 redirect URI is `https://<web address>/api/auth/callback/google`. Publish the
-consent screen, or only listed test users can sign in.
+consent screen, or only listed test users can sign in. That needs a home page,
+`https://lifetogetherapp.com`, and a privacy policy,
+`https://lifetogetherapp.com/privacy`.
+
+`hello@lifetogetherapp.com`, which the privacy page gives, is forwarded by
+Namecheap.

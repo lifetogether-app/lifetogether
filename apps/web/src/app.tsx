@@ -1,6 +1,7 @@
 import { Link, Navigate, Outlet, Route, Routes } from "react-router"
 import { AccountMenu, type User } from "@/account/account-menu"
 import { InviteFriendPage } from "@/account/invite-friend-page"
+import { PrivacyPage } from "@/account/privacy-page"
 import { SignInPage } from "@/account/sign-in-page"
 import { BackLink } from "@/components/back-link"
 import { LoadError } from "@/components/load-error"
@@ -21,6 +22,25 @@ import { OthersNotesPage } from "@/reading/others-notes-page"
 import { ReadingPage } from "@/reading/reading-page"
 
 export function App() {
+  return (
+    <Routes>
+      <Route
+        path="/privacy"
+        element={
+          <Page>
+            <PageBody>
+              <PrivacyPage />
+            </PageBody>
+          </Page>
+        }
+      />
+      <Route path="*" element={<Screens />} />
+    </Routes>
+  )
+}
+
+/** Everything that depends on who is signed in. */
+function Screens() {
   const { data: session, isPending, error, refetch } = authClient.useSession()
 
   if (isPending) {

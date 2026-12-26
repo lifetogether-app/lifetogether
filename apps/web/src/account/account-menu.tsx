@@ -50,6 +50,13 @@ export function AccountMenu({ user }: { user: User }) {
               >
                 Invite a friend
               </Menu.LinkItem>
+              <Menu.LinkItem
+                closeOnClick
+                render={<Link to="/privacy" />}
+                className={item}
+              >
+                Privacy
+              </Menu.LinkItem>
               {/* Stays open so that a failed sign-out can be seen. */}
               <Menu.Item
                 closeOnClick={false}
