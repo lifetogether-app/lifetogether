@@ -241,6 +241,22 @@ it("stays on the day while a note is unsaved, then moves on", async () => {
   })
 })
 
+it("loads the text once, however often the app is reopened", async () => {
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: false,
+    hasOthers: false,
+    reflection: null,
+  })
+  openPage()
+  await screen.findByRole("heading", { name: "Matthew 3" })
+
+  act(() => {
+    fireEvent(window, new Event("visibilitychange"))
+  })
+  expect(getReading).toHaveBeenCalledTimes(1)
+})
+
 it("leads to notes from others only when there are others", async () => {
   const reading = { passages: [matthew3], finished: true, reflection: null }
   vi.mocked(getReading).mockResolvedValue({ ...reading, hasOthers: false })

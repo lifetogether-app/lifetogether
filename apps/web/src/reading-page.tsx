@@ -1,17 +1,13 @@
 import { Toast } from "@base-ui/react/toast"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 import { Link, useBeforeUnload, useBlocker, useParams } from "react-router"
 import { BackLink } from "@/back-link"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ConfirmDialog } from "@/confirm-dialog"
-import {
-  finishReading,
-  getReading,
-  type Passage,
-  type Reading,
-  undoFinishReading,
-} from "@/lib/api"
+import { finishReading, type Passage, undoFinishReading } from "@/lib/api"
 import { formatDate } from "@/lib/dates"
+import { readingQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
 import { PassageText } from "@/passage-text"
@@ -30,14 +26,14 @@ export function ReadingPage() {
   if (date !== today && !hasUnsavedNote) setDate(today)
 
   // Null on a day without a reading.
-  const [reading, setReading] = useState<Reading | null>()
-  const [failed, setFailed] = useState(false)
+  const { data: reading, isLoadingError } = useQuery(readingQuery(id, date))
 
-  useEffect(() => {
-    setFailed(false)
-    setReading(undefined)
-    getReading(id, date).then(setReading, () => setFailed(true))
-  }, [id, date])
+  const queryClient = useQueryClient()
+  const setFinished = (finished: boolean) =>
+    queryClient.setQueryData(
+      readingQuery(id, date).queryKey,
+      (current) => current && { ...current, finished },
+    )
 
   const { add, close, update } = Toast.useToastManager()
   // Undoing hides the notes, so it is only offered until someone starts writing.
@@ -51,7 +47,7 @@ export function ReadingPage() {
     try {
       await undoFinishReading(id, date)
       close(finishedToast)
-      setReading((current) => current && { ...current, finished: false })
+      setFinished(false)
     } catch {
       update(finishedToast, {
         title: "Couldn't undo that. Please try again.",
@@ -88,7 +84,7 @@ export function ReadingPage() {
             {formatDate(date)}
             {hasText && " · ESV"}
           </p>
-          {failed && (
+          {isLoadingError && (
             <p role="alert" className="mt-4">
               Couldn't load today's reading. Please try again.
             </p>
@@ -104,12 +100,7 @@ export function ReadingPage() {
               finished={reading.finished}
               onFinish={async () => {
                 await finishReading(id, date)
-                // Leaves the page alone if it has moved on to another day.
-                setReading((current) =>
-                  current === reading
-                    ? { ...reading, finished: true }
-                    : current,
-                )
+                setFinished(true)
                 add({
                   id: finishedToast,
                   title: "Marked as finished",
