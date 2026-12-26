@@ -242,14 +242,13 @@ it("leads to notes from others only when there are others", async () => {
   vi.mocked(getReading).mockResolvedValue({ ...reading, hasOthers: false })
   openPage()
   await screen.findByRole("heading", { name: "Your notes" })
-  expect(screen.queryByRole("button", { name: /from others/ })).toBeNull()
+  expect(screen.queryByRole("link", { name: /others/ })).toBeNull()
   cleanup()
 
   vi.mocked(getReading).mockResolvedValue({ ...reading, hasOthers: true })
   openPage()
-  expect(
-    await screen.findByRole("button", { name: "Read notes from others" }),
-  ).toBeDefined()
+  const link = await screen.findByRole("link", { name: "Read others' notes" })
+  expect(link.getAttribute("href")).toBe("/read/run/notes/2027-01-05")
 })
 
 describe("undoing a finished reading", () => {
@@ -314,4 +313,40 @@ describe("undoing a finished reading", () => {
       "Amen",
     )
   })
+})
+
+it("asks before leaving a note that is not saved", async () => {
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: true,
+    hasOthers: true,
+    reflection: null,
+  })
+  openPage()
+  const box = await screen.findByLabelText("Write a note")
+  fireEvent.change(box, { target: { value: "Amen" } })
+
+  fireEvent.click(screen.getByRole("link", { name: "Home" }))
+  await screen.findByRole("alertdialog", { name: "Leave without saving?" })
+  fireEvent.click(screen.getByRole("button", { name: "Keep writing" }))
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+  expect(screen.getByLabelText("Write a note")).toHaveProperty("value", "Amen")
+
+  fireEvent.click(screen.getByRole("link", { name: "Home" }))
+  fireEvent.click(await screen.findByRole("button", { name: "Leave" }))
+  expect(await screen.findByText("The home page")).toBeDefined()
+})
+
+it("leaves without asking when there is nothing to lose", async () => {
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: true,
+    hasOthers: false,
+    reflection: null,
+  })
+  openPage()
+  await screen.findByLabelText("Write a note")
+  fireEvent.click(screen.getByRole("link", { name: "Home" }))
+
+  expect(await screen.findByText("The home page")).toBeDefined()
 })

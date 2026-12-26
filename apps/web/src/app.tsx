@@ -7,6 +7,7 @@ import { Home } from "@/home"
 import { InvitePage } from "@/invite-page"
 import { JoinPage } from "@/join-page"
 import { authClient } from "@/lib/auth"
+import { OthersNotes } from "@/others-notes"
 import { PageBody } from "@/page-body"
 import { PlanPage } from "@/plan-page"
 import { ReadingPage } from "@/reading-page"
@@ -52,6 +53,7 @@ export function App() {
     <Toaster>
       <Routes>
         <Route path="/read/:id" element={<ReadingPage />} />
+        <Route path="/read/:id/notes/:date" element={<OthersNotes />} />
         <Route path="*" element={<MainScreens user={session.user} />} />
       </Routes>
     </Toaster>

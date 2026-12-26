@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { ConfirmButton } from "@/confirm-button"
+import { ConfirmDialog } from "@/confirm-dialog"
 import {
   type ApiError,
   addReflection,
@@ -205,7 +205,7 @@ function NoteForm({
           >
             Cancel
           </button>
-          <ConfirmButton
+          <ConfirmDialog
             trigger={
               <button type="button" disabled={pending} className={noteAction}>
                 Delete
