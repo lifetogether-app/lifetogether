@@ -66,9 +66,7 @@ export function ConfirmDialog({
             <Button onClick={confirm} disabled={pending} focusableWhenDisabled>
               {confirmLabel}
             </Button>
-            <AlertDialog.Close
-              render={<Button variant="outline" className="border-field" />}
-            >
+            <AlertDialog.Close render={<Button variant="outline" />}>
               {cancelLabel}
             </AlertDialog.Close>
           </div>

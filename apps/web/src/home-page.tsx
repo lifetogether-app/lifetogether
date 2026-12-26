@@ -75,7 +75,7 @@ function NextReading({ run, today }: { run: ListedPlanRun; today: string }) {
           {isToday && (
             <Link
               to={`/read/${run.id}`}
-              className={cn(buttonVariants(), "h-14 w-full md:w-48")}
+              className={cn(buttonVariants(), "w-full md:w-48")}
             >
               Read
             </Link>
@@ -85,7 +85,7 @@ function NextReading({ run, today }: { run: ListedPlanRun; today: string }) {
               to={`/read/${run.id}`}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-14 w-full border-navy bg-card text-navy md:w-auto",
+                "w-full md:w-auto",
               )}
             >
               Back to {run.finishedToday.join(", ")}

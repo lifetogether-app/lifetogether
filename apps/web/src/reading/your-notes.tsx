@@ -104,7 +104,7 @@ export function YourNotes({
                 setEditing(true)
               }}
               // Lines the pencil up with the edge of the text.
-              className="-mr-3 size-11"
+              className="-mr-3"
             >
               <Pencil className="size-5 stroke-[1.75]" />
             </Button>
@@ -189,24 +189,20 @@ function NoteForm({
         <Button
           type="submit"
           disabled={!note.body.trim() || pending}
-          className="ml-auto h-11 px-5"
+          size="sm"
+          className="ml-auto"
         >
           Save
         </Button>
       </div>
       {onCancel && onDelete && (
         <div className="mt-2 flex justify-between">
-          <Button
-            variant="link"
-            onClick={onCancel}
-            disabled={pending}
-            className="h-11 px-0"
-          >
+          <Button variant="link" onClick={onCancel} disabled={pending}>
             Cancel
           </Button>
           <ConfirmDialog
             trigger={
-              <Button variant="link" disabled={pending} className="h-11 px-0">
+              <Button variant="link" disabled={pending}>
                 Delete
               </Button>
             }

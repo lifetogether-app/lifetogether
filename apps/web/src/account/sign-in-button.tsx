@@ -28,7 +28,7 @@ export function SignInButton({ returnTo }: { returnTo: string }) {
   return (
     <>
       <Button
-        className="mt-8 h-13 w-full gap-3 rounded-[10px] bg-white px-7 font-semibold text-base text-foreground hover:bg-white/70 focus-visible:ring-navy/50 md:w-auto"
+        className="mt-8 w-full gap-3 bg-white text-foreground hover:bg-white/70 md:w-auto"
         disabled={pending}
         onClick={signIn}
       >

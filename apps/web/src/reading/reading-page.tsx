@@ -202,7 +202,7 @@ function Finish({
             to={back.to}
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "mt-10 w-full border-navy text-navy md:w-auto",
+              "mt-10 w-full md:w-auto",
             )}
           >
             Back to {back.name}
@@ -213,7 +213,7 @@ function Finish({
           onClick={finish}
           disabled={pending}
           focusableWhenDisabled
-          className="h-14 w-full md:w-48"
+          className="w-full md:w-48"
         >
           Finish reading
         </Button>

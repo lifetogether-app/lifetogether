@@ -35,8 +35,7 @@ export function CalendarDay({
             to={`/read/${planRunId}/${date}`}
             className={cn(
               buttonVariants({ variant: day.finished ? "outline" : "default" }),
-              "mt-5 h-13 w-full",
-              day.finished && "border-navy bg-card text-navy",
+              "mt-5 w-full",
             )}
           >
             {day.finished ? "Open reading" : "Read"}
@@ -99,7 +98,7 @@ function MarkAsNotRead({
     <>
       <Button
         variant="link"
-        className="mt-1 h-11 w-full"
+        className="mt-1 w-full"
         disabled={isPending}
         focusableWhenDisabled
         onClick={() => mutate()}

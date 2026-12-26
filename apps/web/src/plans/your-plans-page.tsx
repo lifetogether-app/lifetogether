@@ -35,7 +35,7 @@ export function YourPlansPage() {
             to="/plans"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "mt-6 w-full border-navy text-navy md:mt-12 md:w-auto",
+              "mt-6 w-full md:mt-12 md:w-auto",
             )}
           >
             Add a plan
@@ -103,7 +103,7 @@ function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
         <Link
           to={`/read/${run.id}`}
           aria-label={`Read ${reference}`}
-          className={cn(buttonVariants(), "px-5 md:mt-1 md:px-7")}
+          className={cn(buttonVariants({ size: "sm" }), "md:mt-1")}
         >
           Read
         </Link>

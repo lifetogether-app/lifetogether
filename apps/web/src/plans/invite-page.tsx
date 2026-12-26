@@ -90,7 +90,7 @@ function InviteLink({ planRunId }: { planRunId: string }) {
             )}
             <Button
               variant="outline"
-              className="grow border-navy text-navy"
+              className="grow"
               onClick={() => copy(link)}
             >
               Copy link
