@@ -1,9 +1,9 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import { type ApiError, acceptInvite } from "@/lib/api"
-import { inviteQuery } from "@/lib/queries"
+import { forgetPlanRuns, inviteQuery } from "@/lib/queries"
 import { PageTitle } from "@/page-title"
 import { PlanCover } from "@/plan-cover"
 import { SignInButton } from "@/sign-in-button"
@@ -46,6 +46,7 @@ export function JoinPage({ signedIn }: { signedIn: boolean }) {
 
 function Join({ code }: { code: string }) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [pending, setPending] = useState(false)
   const [problem, setProblem] = useState<string>()
 
@@ -54,6 +55,7 @@ function Join({ code }: { code: string }) {
     setPending(true)
     try {
       await acceptInvite(code)
+      forgetPlanRuns(queryClient)
       navigate("/")
     } catch (error) {
       const { status } = error as ApiError

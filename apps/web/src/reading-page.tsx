@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { ConfirmDialog } from "@/confirm-dialog"
 import { finishReading, type Passage, undoFinishReading } from "@/lib/api"
 import { formatDate } from "@/lib/dates"
-import { readingQuery } from "@/lib/queries"
+import { forgetPlanRuns, readingQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
 import { PassageText } from "@/passage-text"
@@ -29,11 +29,13 @@ export function ReadingPage() {
   const { data: reading, isLoadingError } = useQuery(readingQuery(id, date))
 
   const queryClient = useQueryClient()
-  const setFinished = (finished: boolean) =>
+  function setFinished(finished: boolean) {
     queryClient.setQueryData(
       readingQuery(id, date).queryKey,
       (current) => current && { ...current, finished },
     )
+    forgetPlanRuns(queryClient)
+  }
 
   const { add, close, update } = Toast.useToastManager()
   // Undoing hides the notes, so it is only offered until someone starts writing.

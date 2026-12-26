@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { ChoosePlan } from "@/choose-plan"
 import { buttonVariants } from "@/components/ui/button"
-import { getPlanRuns, type ListedPlanRun } from "@/lib/api"
+import type { ListedPlanRun } from "@/lib/api"
 import { describeNextReading } from "@/lib/next-reading"
+import { planRunsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
 import { PageBody } from "@/page-body"
@@ -12,15 +13,9 @@ import { PlanCover } from "@/plan-cover"
 /** Opens on one reading, however many plans someone has. */
 export function Home() {
   const today = useToday()
-  const [runs, setRuns] = useState<ListedPlanRun[]>()
-  const [failed, setFailed] = useState(false)
+  const { data: runs, isLoadingError } = useQuery(planRunsQuery(today))
 
-  useEffect(() => {
-    setFailed(false)
-    getPlanRuns(today).then(setRuns, () => setFailed(true))
-  }, [today])
-
-  if (failed) {
+  if (isLoadingError) {
     return (
       <PageBody>
         <p role="alert">Couldn't load your plans. Please try again.</p>

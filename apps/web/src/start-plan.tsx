@@ -1,16 +1,17 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/back-link"
 import { DatesForm } from "@/dates-form"
 import { startPlan } from "@/lib/api"
 import { localDate } from "@/lib/dates"
-import { planQuery } from "@/lib/queries"
+import { forgetPlanRuns, planQuery } from "@/lib/queries"
 import { PlanFormPage } from "@/plan-form-page"
 
 /** Where someone chooses when to read a plan, and starts it. */
 export function StartPlan() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { data: plan, isLoadingError } = useQuery(planQuery(id))
 
   if (isLoadingError) {
@@ -28,6 +29,7 @@ export function StartPlan() {
           failedMessage="Couldn't start the plan. Please try again."
           onSubmit={async (schedule) => {
             await startPlan({ planId: plan.id, ...schedule })
+            forgetPlanRuns(queryClient)
             navigate("/")
           }}
         />

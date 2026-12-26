@@ -1,8 +1,9 @@
-import { queryOptions } from "@tanstack/react-query"
+import { type QueryClient, queryOptions } from "@tanstack/react-query"
 import {
   getInvite,
   getPlan,
   getPlanRun,
+  getPlanRuns,
   getPlans,
   getReading,
   getSharedReflections,
@@ -15,6 +16,16 @@ export const plansQuery = queryOptions({
 
 export const planQuery = (id: string) =>
   queryOptions({ queryKey: ["plans", id], queryFn: () => getPlan(id) })
+
+export const planRunsQuery = (today: string) =>
+  queryOptions({
+    queryKey: ["plan-runs", today],
+    queryFn: () => getPlanRuns(today),
+  })
+
+/** Call after changing a plan, so that Home never shows how it was before. */
+export const forgetPlanRuns = (queryClient: QueryClient) =>
+  queryClient.removeQueries({ queryKey: ["plan-runs"] })
 
 /** Loaded afresh each time, because a form starts from these dates. */
 export const planRunQuery = (id: string, today: string) =>
