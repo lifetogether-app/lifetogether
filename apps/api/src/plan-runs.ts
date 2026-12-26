@@ -223,7 +223,7 @@ const hasStarted = (
 ) => !next || next.day > 1 || next.date === today
 
 /** Matches the runs this person is in and has not ended. */
-const isFollowing = (userId: string) =>
+export const isFollowing = (userId: string) =>
   and(
     eq(planRunParticipants.userId, userId),
     isNull(planRunParticipants.endedAt),
