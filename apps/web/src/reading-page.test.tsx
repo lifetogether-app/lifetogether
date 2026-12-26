@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react"
-import { MemoryRouter, Route, Routes } from "react-router"
+import { createMemoryRouter, RouterProvider } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   addReflection,
@@ -34,17 +34,21 @@ const matthew3 = {
   text: "[1] First verse. [2] Second verse.\n\n[3] New paragraph.",
 }
 
-const openPage = () =>
-  render(
-    <MemoryRouter initialEntries={["/read/run"]}>
-      <Toaster>
-        <Routes>
-          <Route path="/read/:id" element={<ReadingPage />} />
-          <Route path="/" element={<p>The home page</p>} />
-        </Routes>
-      </Toaster>
-    </MemoryRouter>,
+function openPage() {
+  const router = createMemoryRouter(
+    [
+      { path: "/read/:id", element: <ReadingPage /> },
+      { path: "/", element: <p>The home page</p> },
+    ],
+    { initialEntries: ["/", "/read/run"] },
   )
+  render(
+    <Toaster>
+      <RouterProvider router={router} />
+    </Toaster>,
+  )
+  return router
+}
 
 it("shows today's passage, with the credit the ESV asks for", async () => {
   vi.mocked(getReading).mockResolvedValue({
@@ -335,6 +339,31 @@ it("asks before leaving a note that is not saved", async () => {
   fireEvent.click(screen.getByRole("link", { name: "Home" }))
   fireEvent.click(await screen.findByRole("button", { name: "Leave" }))
   expect(await screen.findByText("The home page")).toBeDefined()
+})
+
+it("asks before going back or closing the tab too", async () => {
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: true,
+    hasOthers: false,
+    reflection: null,
+  })
+  const router = openPage()
+  const box = await screen.findByLabelText("Write a note")
+  const closeTab = () =>
+    fireEvent(window, new Event("beforeunload", { cancelable: true }))
+  // False means that the browser was asked to check first.
+  expect(closeTab()).toBe(true)
+  fireEvent.change(box, { target: { value: "Amen" } })
+
+  expect(closeTab()).toBe(false)
+  act(() => {
+    router.navigate(-1)
+  })
+  expect(
+    await screen.findByRole("alertdialog", { name: "Leave without saving?" }),
+  ).toBeDefined()
+  expect(screen.getByLabelText("Write a note")).toHaveProperty("value", "Amen")
 })
 
 it("leaves without asking when there is nothing to lose", async () => {

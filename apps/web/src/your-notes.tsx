@@ -1,3 +1,4 @@
+import { Lock, Pencil, Users } from "lucide-react"
 import { type FormEvent, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/confirm-dialog"
@@ -84,28 +85,29 @@ export function YourNotes({
             <p className="flex items-center gap-2">
               {note.visibility === "shared" ? (
                 <>
-                  <PeopleIcon />
+                  <Users className="size-5 stroke-[1.75]" />
                   Shared with others
                 </>
               ) : (
                 <>
-                  <LockIcon />
+                  <Lock className="size-5 stroke-[1.75]" />
                   Only you can read this
                 </>
               )}
             </p>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label="Edit note"
               onClick={() => {
                 setDraft(note)
                 setEditing(true)
               }}
               // Lines the pencil up with the edge of the text.
-              className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center rounded outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="-mr-3 size-11"
             >
-              <PencilIcon />
-            </button>
+              <Pencil className="size-5 stroke-[1.75]" />
+            </Button>
           </div>
         </div>
       )}
@@ -115,9 +117,6 @@ export function YourNotes({
 
 /** The same for writing and reading, so that saving doesn't move the words. */
 const noteText = "min-h-40 text-[17px] leading-relaxed"
-
-const noteAction =
-  "inline-flex min-h-11 cursor-pointer items-center rounded font-medium text-navy outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
 
 function NoteForm({
   label,
@@ -197,19 +196,19 @@ function NoteForm({
       </div>
       {onCancel && onDelete && (
         <div className="mt-2 flex justify-between">
-          <button
-            type="button"
+          <Button
+            variant="link"
             onClick={onCancel}
             disabled={pending}
-            className={noteAction}
+            className="h-11 px-0"
           >
             Cancel
-          </button>
+          </Button>
           <ConfirmDialog
             trigger={
-              <button type="button" disabled={pending} className={noteAction}>
+              <Button variant="link" disabled={pending} className="h-11 px-0">
                 Delete
-              </button>
+              </Button>
             }
             title="Delete this note?"
             description="You won't be able to get it back."
@@ -228,39 +227,3 @@ function NoteForm({
     </form>
   )
 }
-
-function Icon({ children }: { children: React.ReactNode }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-5 shrink-0 fill-none stroke-[1.75] stroke-current"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {children}
-    </svg>
-  )
-}
-
-const LockIcon = () => (
-  <Icon>
-    <rect x="3" y="11" width="18" height="11" rx="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </Icon>
-)
-
-const PeopleIcon = () => (
-  <Icon>
-    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-    <circle cx="9" cy="7" r="4" />
-    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-  </Icon>
-)
-
-const PencilIcon = () => (
-  <Icon>
-    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-    <path d="m15 5 4 4" />
-  </Icon>
-)

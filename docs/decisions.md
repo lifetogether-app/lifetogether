@@ -37,7 +37,7 @@ _Life Together_.
   reading. It is saved with a Save button, not by itself, and can be edited or
   deleted.
 - Notes are written straight onto the page, without a box. A saved note says who
-  can read it. Links on the page ask before leaving writing that isn't saved.
+  can read it. The page asks before leaving writing that isn't saved.
 - Notes are private unless "Share with others" is ticked. Shared notes are seen
   by everyone reading the plan.
 - Other people's notes are on their own page, which opens from "Read others'
@@ -79,7 +79,7 @@ Calm, soft and simple, like a well-made Bible.
   cross.
 - The reading page has no top bar, and its text is centred on wide screens. The
   red ribbon is a bookmark, never a button. Verse numbers are grey.
-- Few icons and no emojis in the interface. Icons are thin outlines.
+- Few icons and no emojis in the interface. They come from Lucide.
 - Components come from shadcn/ui on Base UI, restyled to fit. They shouldn't
   look like the defaults.
 

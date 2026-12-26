@@ -1,8 +1,9 @@
+import { Toggle } from "@base-ui/react/toggle"
+import { ToggleGroup } from "@base-ui/react/toggle-group"
 import { type FormEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
 import type { Schedule } from "@/lib/api"
 import { finishDate, formatFullDate } from "@/lib/dates"
-import { cn } from "@/lib/utils"
 
 const weekdayNames = [
   { value: 1, name: "Monday" },
@@ -50,13 +51,6 @@ export function DatesForm({
     }
   }
 
-  const toggle = (day: number) =>
-    setWeekdays((current) =>
-      current.includes(day)
-        ? current.filter((other) => other !== day)
-        : [...current, day],
-    )
-
   return (
     <form onSubmit={submit} className="mt-6">
       <label htmlFor="start-date" className="font-semibold">
@@ -74,25 +68,23 @@ export function DatesForm({
       />
       <fieldset className="mt-7">
         <legend className="font-semibold">Reading days</legend>
-        <div className="mt-2 grid grid-cols-7 gap-1.5">
+        <ToggleGroup
+          multiple
+          value={weekdays.map(String)}
+          onValueChange={(days) => setWeekdays(days.map(Number))}
+          className="mt-2 grid grid-cols-7 gap-1.5"
+        >
           {weekdayNames.map(({ value, name }) => (
-            <button
+            <Toggle
               key={value}
-              type="button"
+              value={String(value)}
               aria-label={name}
-              aria-pressed={weekdays.includes(value)}
-              onClick={() => toggle(value)}
-              className={cn(
-                "h-12 cursor-pointer rounded-[10px] border font-medium text-[15px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                weekdays.includes(value)
-                  ? "border-navy bg-navy text-white"
-                  : "border-field bg-card",
-              )}
+              className="h-12 cursor-pointer rounded-[10px] border border-field bg-card font-medium text-[15px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-pressed:border-navy data-pressed:bg-navy data-pressed:text-white"
             >
               {name.slice(0, 3)}
-            </button>
+            </Toggle>
           ))}
-        </div>
+        </ToggleGroup>
       </fieldset>
       <p className="mt-7 text-muted-foreground" aria-live="polite">
         {finish ? (
