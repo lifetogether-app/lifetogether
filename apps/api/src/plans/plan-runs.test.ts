@@ -588,6 +588,74 @@ describe("one plan", () => {
   })
 })
 
+describe("the calendar", () => {
+  const show = (id: string, cookie = joshua) =>
+    get(`/api/plan-runs/${id}/days`, cookie)
+
+  it("has every day, with what the person finished and wrote", async () => {
+    const id = await startAndGetId()
+    await finish(id, "2027-01-04")
+    const note = { body: "Lord, teach me.", visibility: "private" }
+    await post(
+      `/api/plan-runs/${id}/reflections`,
+      { ...note, date: "2027-01-04" },
+      joshua,
+    )
+
+    const { planName, days } = (await (await show(id)).json()) as {
+      planName: string
+      days: object[]
+    }
+    expect(planName).toBe("New Testament")
+    expect(days).toHaveLength(260)
+    expect(days.slice(0, 2)).toEqual([
+      {
+        date: "2027-01-01",
+        references: ["Matthew 1"],
+        finished: false,
+        reflection: null,
+      },
+      {
+        date: "2027-01-04",
+        references: ["Matthew 2"],
+        finished: true,
+        reflection: { id: expect.any(String), ...note },
+      },
+    ])
+  })
+
+  it("never says what others have finished or written", async () => {
+    const id = await startAndGetId()
+    const grace = await addToRun(id, "Grace")
+    await finish(id, "2027-01-01", grace)
+    await post(
+      `/api/plan-runs/${id}/reflections`,
+      { body: "Shared", visibility: "shared", date: "2027-01-01" },
+      grace,
+    )
+
+    expect(await (await show(id)).json()).toMatchObject({
+      days: expect.arrayContaining([
+        {
+          date: "2027-01-01",
+          references: ["Matthew 1"],
+          finished: false,
+          reflection: null,
+        },
+      ]),
+    })
+  })
+
+  it("is only for someone following the plan", async () => {
+    const id = await startAndGetId()
+
+    expect((await show(id, await signInAs("Grace"))).status).toBe(404)
+    expect((await show("nonsense")).status).toBe(404)
+    await post(`/api/plan-runs/${id}/end`, {}, joshua)
+    expect((await show(id)).status).toBe(404)
+  })
+})
+
 describe("ending a plan", () => {
   const end = async (id: string, cookie = joshua) =>
     (await post(`/api/plan-runs/${id}/end`, {}, cookie)).status
