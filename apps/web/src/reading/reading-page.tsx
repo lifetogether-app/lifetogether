@@ -130,7 +130,7 @@ export function ReadingPage() {
               {reading.hasOthers && (
                 <Link
                   to={`/read/${id}/notes/${date}`}
-                  className="mt-6 inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4"
+                  className="mt-6 flex min-h-11 w-fit items-center font-medium text-navy underline underline-offset-4"
                 >
                   Read others' notes
                 </Link>
