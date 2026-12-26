@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
-import { BackLink } from "@/back-link"
-import { DatesForm } from "@/dates-form"
-import { EndPlan } from "@/end-plan"
+import { BackLink } from "@/components/back-link"
 import { changePlanRunDates, endPlanRun, type PlanRunDetails } from "@/lib/api"
 import { forgetPlanRuns, planRunQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
-import { PlanFormPage } from "@/plan-form-page"
+import { DatesForm } from "@/plans/dates-form"
+import { EndPlan } from "@/plans/end-plan"
+import { PlanFormPage } from "@/plans/plan-form-page"
 
 /** Where someone moves the rest of a plan to other dates. */
 export function EditPlan() {

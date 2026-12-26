@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router"
-import { BackLink } from "@/back-link"
+import { BackLink } from "@/components/back-link"
 import { Button } from "@/components/ui/button"
 import { createInvite } from "@/lib/api"
 import { planRunQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
-import { PlanFormPage } from "@/plan-form-page"
+import { PlanFormPage } from "@/plans/plan-form-page"
 
 /** Where someone gets a link to send to the people they want to read with. */
 export function InvitePage() {

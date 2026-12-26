@@ -2,7 +2,7 @@ import { cleanup, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { getSharedReflections } from "@/lib/api"
-import { OthersNotes } from "@/others-notes"
+import { OthersNotes } from "@/reading/others-notes"
 import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")

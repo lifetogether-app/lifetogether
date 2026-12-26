@@ -12,7 +12,7 @@ import {
   editReflection,
   type Reflection,
 } from "@/lib/api"
-import { YourNotes } from "@/your-notes"
+import { YourNotes } from "@/reading/your-notes"
 
 vi.mock("@/lib/api")
 

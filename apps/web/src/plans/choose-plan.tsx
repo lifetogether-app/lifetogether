@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
+import { PageTitle } from "@/components/page-title"
 import { plansQuery } from "@/lib/queries"
-import { PageTitle } from "@/page-title"
-import { PlanCover } from "@/plan-cover"
+import { PlanCover } from "@/plans/plan-cover"
 
 export function ChoosePlan() {
   const { data: plans, isLoadingError } = useQuery(plansQuery)

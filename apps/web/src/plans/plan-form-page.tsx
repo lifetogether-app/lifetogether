@@ -1,5 +1,5 @@
-import { PageTitle } from "@/page-title"
-import { PlanCover } from "@/plan-cover"
+import { PageTitle } from "@/components/page-title"
+import { PlanCover } from "@/plans/plan-cover"
 
 /** A form about one plan, with the plan's book beside it. */
 export function PlanFormPage({

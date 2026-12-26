@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import { ChoosePlan } from "@/choose-plan"
+import { PageBody } from "@/components/page-body"
 import { buttonVariants } from "@/components/ui/button"
 import type { ListedPlanRun } from "@/lib/api"
-import { describeNextReading } from "@/lib/next-reading"
 import { planRunsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
-import { PageBody } from "@/page-body"
-import { PlanCover } from "@/plan-cover"
+import { ChoosePlan } from "@/plans/choose-plan"
+import { describeNextReading } from "@/plans/next-reading"
+import { PlanCover } from "@/plans/plan-cover"
 
 /** Opens on one reading, however many plans someone has. */
 export function Home() {

@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { InvitePage } from "@/invite-page"
 import { createInvite, getPlanRun } from "@/lib/api"
+import { InvitePage } from "@/plans/invite-page"
 import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")

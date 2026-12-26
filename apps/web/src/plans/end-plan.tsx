@@ -1,5 +1,5 @@
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
-import { ConfirmDialog } from "@/confirm-dialog"
 
 const endPlan = {
   action: "End plan",

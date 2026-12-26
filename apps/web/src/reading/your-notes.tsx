@@ -1,7 +1,7 @@
 import { Lock, Pencil, Users } from "lucide-react"
 import { type FormEvent, useEffect, useState } from "react"
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button } from "@/components/ui/button"
-import { ConfirmDialog } from "@/confirm-dialog"
 import {
   type ApiError,
   addReflection,

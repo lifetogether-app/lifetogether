@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
-import { BackLink } from "@/back-link"
+import { BackLink } from "@/components/back-link"
 import { buttonVariants } from "@/components/ui/button"
 import type { PlanDetails } from "@/lib/api"
 import { planQuery } from "@/lib/queries"
 import { cn } from "@/lib/utils"
-import { PlanCover } from "@/plan-cover"
+import { PlanCover } from "@/plans/plan-cover"
 
 export function PlanPage() {
   const { id = "" } = useParams()

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { getPlan, startPlan } from "@/lib/api"
-import { StartPlan } from "@/start-plan"
+import { StartPlan } from "@/plans/start-plan"
 import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")

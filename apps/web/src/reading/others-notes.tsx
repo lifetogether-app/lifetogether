@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { Navigate, useParams } from "react-router"
-import { BackLink } from "@/back-link"
+import { BackLink } from "@/components/back-link"
+import { PageTitle } from "@/components/page-title"
 import { sharedReflectionsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
-import { PageTitle } from "@/page-title"
 
 /** What others have shared about one day's reading. */
 export function OthersNotes() {

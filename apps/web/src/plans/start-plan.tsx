@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
-import { BackLink } from "@/back-link"
-import { DatesForm } from "@/dates-form"
+import { BackLink } from "@/components/back-link"
 import { startPlan } from "@/lib/api"
 import { localDate } from "@/lib/dates"
 import { forgetPlanRuns, planQuery } from "@/lib/queries"
-import { PlanFormPage } from "@/plan-form-page"
+import { DatesForm } from "@/plans/dates-form"
+import { PlanFormPage } from "@/plans/plan-form-page"
 
 /** Where someone chooses when to read a plan, and starts it. */
 export function StartPlan() {

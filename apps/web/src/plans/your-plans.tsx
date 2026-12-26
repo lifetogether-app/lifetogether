@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import { BackLink } from "@/back-link"
+import { BackLink } from "@/components/back-link"
+import { PageTitle } from "@/components/page-title"
 import { buttonVariants } from "@/components/ui/button"
 import type { ListedPlanRun } from "@/lib/api"
-import { describeNextReading } from "@/lib/next-reading"
 import { planRunsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
-import { PageTitle } from "@/page-title"
-import { PlanCover } from "@/plan-cover"
+import { describeNextReading } from "@/plans/next-reading"
+import { PlanCover } from "@/plans/plan-cover"
 
 /** Every plan someone is following, to read, edit or add to. */
 export function YourPlans() {

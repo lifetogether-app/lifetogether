@@ -1,5 +1,5 @@
+import { SignInButton } from "@/account/sign-in-button"
 import bible from "@/assets/bible.svg"
-import { SignInButton } from "@/sign-in-button"
 
 /** The landing page, for anyone who is not signed in. */
 export function SignIn() {

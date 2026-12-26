@@ -7,15 +7,15 @@ import {
 } from "@testing-library/react"
 import { createMemoryRouter, RouterProvider } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { Toaster } from "@/components/toaster"
 import {
   addReflection,
   finishReading,
   getReading,
   undoFinishReading,
 } from "@/lib/api"
-import { ReadingPage } from "@/reading-page"
+import { ReadingPage } from "@/reading/reading-page"
 import { renderWithQueries } from "@/test-utils"
-import { Toaster } from "@/toaster"
 
 vi.mock("@/lib/api")
 

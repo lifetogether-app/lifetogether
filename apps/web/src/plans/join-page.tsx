@@ -1,12 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router"
+import { SignInButton } from "@/account/sign-in-button"
+import { PageTitle } from "@/components/page-title"
 import { Button } from "@/components/ui/button"
 import { type ApiError, acceptInvite } from "@/lib/api"
 import { forgetPlanRuns, inviteQuery } from "@/lib/queries"
-import { PageTitle } from "@/page-title"
-import { PlanCover } from "@/plan-cover"
-import { SignInButton } from "@/sign-in-button"
+import { PlanCover } from "@/plans/plan-cover"
 
 const expired = "This link has expired. Ask for a new one."
 
