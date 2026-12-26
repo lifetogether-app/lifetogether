@@ -1,8 +1,14 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { ChangePlan } from "@/change-plan"
-import { changePlanRunDates, getPlanRun } from "@/lib/api"
+import { changePlanRunDates, endPlanRun, getPlanRun } from "@/lib/api"
 
 vi.mock("@/lib/api")
 
@@ -90,6 +96,44 @@ it("says so when the changes could not be saved", async () => {
   expect((await screen.findByRole("alert")).textContent).toMatch(
     /Couldn't save/,
   )
+})
+
+it("ends the plan once that is confirmed, then goes home", async () => {
+  vi.mocked(endPlanRun).mockResolvedValue({})
+  openPage()
+  await screen.findByLabelText("Continue from")
+
+  click("End plan")
+  await screen.findByRole("alertdialog", { name: "End this plan?" })
+  expect(endPlanRun).not.toHaveBeenCalled()
+  click("End plan")
+
+  expect(await screen.findByText("Home")).toBeDefined()
+  expect(endPlanRun).toHaveBeenCalledWith("run")
+})
+
+it("keeps the plan if someone changes their mind", async () => {
+  openPage()
+  await screen.findByLabelText("Continue from")
+
+  click("End plan")
+  await screen.findByRole("alertdialog")
+  click("Keep plan")
+
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+  expect(endPlanRun).not.toHaveBeenCalled()
+})
+
+it("says so when the plan could not be ended", async () => {
+  vi.mocked(endPlanRun).mockRejectedValue(new Error("503"))
+  openPage()
+  await screen.findByLabelText("Continue from")
+
+  click("End plan")
+  await screen.findByRole("alertdialog")
+  click("End plan")
+
+  expect((await screen.findByRole("alert")).textContent).toMatch(/Couldn't end/)
 })
 
 it("says so when the plan cannot be loaded", async () => {

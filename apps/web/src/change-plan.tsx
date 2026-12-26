@@ -2,7 +2,13 @@ import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/back-link"
 import { DatesForm } from "@/dates-form"
-import { changePlanRunDates, getPlanRun, type PlanRunDetails } from "@/lib/api"
+import { EndPlan } from "@/end-plan"
+import {
+  changePlanRunDates,
+  endPlanRun,
+  getPlanRun,
+  type PlanRunDetails,
+} from "@/lib/api"
 import { useToday } from "@/lib/use-today"
 import { PageTitle } from "@/page-title"
 
@@ -64,6 +70,14 @@ function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
       ) : (
         <p className="mt-4">You've reached the end of this plan.</p>
       )}
+      <div className="mt-10 border-t pt-6">
+        <EndPlan
+          onEnd={async () => {
+            await endPlanRun(id)
+            navigate("/")
+          }}
+        />
+      </div>
     </>
   )
 }

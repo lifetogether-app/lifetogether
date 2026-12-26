@@ -62,6 +62,9 @@ export const changePlanRunDates = (
   dates: Schedule & { today: string },
 ) => post(`/api/plan-runs/${encodeURIComponent(id)}/dates`, dates)
 
+export const endPlanRun = (id: string) =>
+  post(`/api/plan-runs/${encodeURIComponent(id)}/end`, {})
+
 export type Passage = {
   reference: string
   /** The passage on ESV.org. */
