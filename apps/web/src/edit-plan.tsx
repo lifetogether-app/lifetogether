@@ -13,7 +13,7 @@ import { useToday } from "@/lib/use-today"
 import { PageTitle } from "@/page-title"
 
 /** Where someone moves the rest of a plan to other dates. */
-export function ChangePlan() {
+export function EditPlan() {
   const { id = "" } = useParams()
   const today = useToday()
   const [run, setRun] = useState<PlanRunDetails>()
@@ -29,7 +29,7 @@ export function ChangePlan() {
     <div className="mx-auto max-w-120">
       <BackLink to="/">Your plans</BackLink>
       <div className="mt-2">
-        <PageTitle>Change plan</PageTitle>
+        <PageTitle>Edit plan</PageTitle>
       </div>
       {failed && (
         <p role="alert" className="mt-4">

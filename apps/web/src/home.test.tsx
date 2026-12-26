@@ -74,8 +74,8 @@ it("lets every plan be changed, even one that is over", async () => {
   vi.mocked(getPlanRuns).mockResolvedValue([{ ...run, next: null }])
   renderHome()
 
-  const change = await screen.findByRole("link", { name: /^Change plan/ })
-  expect(change.getAttribute("href")).toBe("/change/run")
+  const edit = await screen.findByRole("link", { name: /^Edit plan/ })
+  expect(edit.getAttribute("href")).toBe("/edit/run")
 })
 
 it("offers the plans to someone without one", async () => {
