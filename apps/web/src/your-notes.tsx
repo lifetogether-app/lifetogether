@@ -95,18 +95,19 @@ export function YourNotes({
                 </>
               )}
             </p>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="icon"
               aria-label="Edit note"
               onClick={() => {
                 setDraft(note)
                 setEditing(true)
               }}
               // Lines the pencil up with the edge of the text.
-              className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center rounded outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="-mr-3 size-11"
             >
               <Pencil className="size-5 stroke-[1.75]" />
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -116,9 +117,6 @@ export function YourNotes({
 
 /** The same for writing and reading, so that saving doesn't move the words. */
 const noteText = "min-h-40 text-[17px] leading-relaxed"
-
-const noteAction =
-  "inline-flex min-h-11 cursor-pointer items-center rounded font-medium text-navy outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
 
 function NoteForm({
   label,
@@ -198,19 +196,19 @@ function NoteForm({
       </div>
       {onCancel && onDelete && (
         <div className="mt-2 flex justify-between">
-          <button
-            type="button"
+          <Button
+            variant="link"
             onClick={onCancel}
             disabled={pending}
-            className={noteAction}
+            className="h-11 px-0"
           >
             Cancel
-          </button>
+          </Button>
           <ConfirmDialog
             trigger={
-              <button type="button" disabled={pending} className={noteAction}>
+              <Button variant="link" disabled={pending} className="h-11 px-0">
                 Delete
-              </button>
+              </Button>
             }
             title="Delete this note?"
             description="You won't be able to get it back."
