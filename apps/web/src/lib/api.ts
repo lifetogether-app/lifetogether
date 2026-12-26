@@ -29,12 +29,14 @@ export const getPlan = (id: string) =>
 export const getPlanRuns = (today: string) =>
   request<PlanRun[]>(`/api/plan-runs?today=${today}`)
 
-export const startPlan = (run: {
-  planId: string
+/** When someone reads a plan. */
+export type Schedule = {
   startDate: string
   /** 0 is Sunday. */
   weekdays: number[]
-}) =>
+}
+
+export const startPlan = (run: Schedule & { planId: string }) =>
   request<{ id: string }>("/api/plan-runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
