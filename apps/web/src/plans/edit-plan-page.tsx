@@ -8,7 +8,7 @@ import { DatesForm } from "@/plans/dates-form"
 import { EndPlan } from "@/plans/end-plan"
 import { PlanFormLayout } from "@/plans/plan-form-layout"
 
-/** Where someone moves the rest of a plan to other dates. */
+/** Where someone reschedules the rest of a plan. */
 export function EditPlanPage() {
   const { id = "" } = useParams()
   const today = useToday()
@@ -32,7 +32,7 @@ export function EditPlanPage() {
 function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { id, planName, hasStarted, next, readingsLeft, weekdays } = run
+  const { id, planName, hasStarted, next, readingsToReschedule, weekdays } = run
 
   return (
     <>
@@ -40,7 +40,7 @@ function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
       {next && !run.canChangeDates && (
         <p className="mt-4">
           {run.startedBy
-            ? `Only ${run.startedBy} can change the dates, because it moves everyone's readings.`
+            ? `Only ${run.startedBy} can change the dates, because it reschedules everyone's readings.`
             : "The person who started this plan has left, so its dates can't be changed."}
         </p>
       )}
@@ -54,7 +54,7 @@ function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
           </p>
           <DatesForm
             initial={{ startDate: next.date, weekdays }}
-            readings={readingsLeft}
+            readings={readingsToReschedule}
             dateLabel={hasStarted ? "Continue from" : "Start date"}
             minDate={run.earliestDate}
             submitLabel="Save changes"

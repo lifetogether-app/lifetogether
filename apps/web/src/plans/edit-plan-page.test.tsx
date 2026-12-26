@@ -15,7 +15,7 @@ const run = {
   startedBy: null,
   hasStarted: true,
   next: { date: "2027-01-05", references: ["Matthew 3"] },
-  readingsLeft: 258,
+  readingsToReschedule: 258,
   earliestDate: "2027-01-05",
   weekdays: [1, 2, 3, 4, 5],
 }
@@ -43,7 +43,7 @@ const openPage = () =>
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }))
 
-it("moves the rest of the plan to other dates, then goes home", async () => {
+it("reschedules the rest of the plan, then goes home", async () => {
   vi.mocked(changePlanRunDates).mockResolvedValue({})
   openPage()
 
@@ -66,7 +66,7 @@ it("moves the rest of the plan to other dates, then goes home", async () => {
   })
 })
 
-it("cannot move readings onto a day that is already finished", async () => {
+it("cannot reschedule readings onto a day that is already finished", async () => {
   vi.mocked(getPlanRun).mockResolvedValue({
     ...run,
     next: { date: "2027-01-06", references: ["Matthew 4"] },
@@ -96,7 +96,7 @@ it.each([
   expect(screen.getByRole("button", { name: "Leave plan" })).toBeDefined()
 })
 
-it("moves the start of a plan that has not begun", async () => {
+it("reschedules the start of a plan that has not begun", async () => {
   vi.mocked(getPlanRun).mockResolvedValue({ ...run, hasStarted: false })
   openPage()
 
@@ -107,7 +107,7 @@ it("has no dates to change once the plan is over", async () => {
   vi.mocked(getPlanRun).mockResolvedValue({
     ...run,
     next: null,
-    readingsLeft: 0,
+    readingsToReschedule: 0,
     weekdays: [],
   })
   openPage()

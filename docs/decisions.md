@@ -43,9 +43,10 @@ _Life Together_.
 - Other people's notes are on their own page, which opens from "Read others'
   notes" once someone has finished the reading.
 - Starting a plan means choosing a start date and the weekdays to read on.
-- "Edit plan" moves the remaining readings to new dates. Past dates and finished
-  readings stay. Only the person who started the plan can do this, because it
-  moves everyone's readings.
+- "Edit plan" reschedules the rest of the plan, from the next reading on. Past
+  dates stay. Readings finished ahead of time are rescheduled with the rest, and
+  stay finished. Only the person who started the plan can do this, because it
+  reschedules everyone's readings.
 - People read together by joining the same plan, on the same dates. "Invite
   others" gives a link that works for 7 days. Anyone reading the plan can send
   one, and it shows who it is from before signing in. Someone who joins late

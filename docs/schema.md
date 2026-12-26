@@ -60,9 +60,10 @@ Plans and Bible books are added by migrations.
 - Starting a run takes a start date and the weekdays to read on, and gives
   every day of the plan a date.
 - A run has at most one day on any date.
-- Unfinished readings from today on can move to new dates. Earlier and completed
-  ones stay as they were.
-- Only the person in the run's `created_by` can move them, while they are still
+- The readings from the next unfinished one on, today or later, can be
+  rescheduled. Any completed ahead of time are rescheduled with the rest, so the
+  plan stays in order. Earlier ones stay as they were.
+- Only the person in the run's `created_by` can reschedule, while they are still
   following it. It is empty once that person deletes their account.
 - "Today" is the reader's own local date, which the app sends to the API.
 - Someone can follow several plans, but the app is designed around one.
