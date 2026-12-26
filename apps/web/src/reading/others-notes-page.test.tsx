@@ -21,6 +21,7 @@ const openPage = (date = "2027-01-05") =>
     <MemoryRouter initialEntries={[`/read/run/notes/${date}`]}>
       <Routes>
         <Route path="/read/:id" element={<p>The reading</p>} />
+        <Route path="/read/:id/:date" element={<p>The earlier reading</p>} />
         <Route path="/read/:id/notes/:date" element={<OthersNotesPage />} />
       </Routes>
     </MemoryRouter>,
@@ -45,16 +46,15 @@ it("shows what others shared, and leads back to the chapter", async () => {
   ).toBe("/read/run")
 })
 
-it("leads home once the day is over", async () => {
+it("leads back to the chapter of another day", async () => {
   vi.mocked(getSharedReflections).mockResolvedValue(shared)
   openPage("2027-01-04")
 
   await screen.findByText("The King has come near.")
   expect(getSharedReflections).toHaveBeenCalledWith("run", "2027-01-04")
-  expect(screen.queryByRole("link", { name: "Matthew 3" })).toBeNull()
-  expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe(
-    "/",
-  )
+  expect(
+    screen.getByRole("link", { name: "Matthew 3" }).getAttribute("href"),
+  ).toBe("/read/run/2027-01-04")
 })
 
 it("says so when nobody has shared anything", async () => {
@@ -72,8 +72,11 @@ it("goes to the reading when it is not finished", async () => {
     Object.assign(new Error("404"), { status: 404 }),
   )
   openPage()
-
   expect(await screen.findByText("The reading")).toBeDefined()
+  cleanup()
+
+  openPage("2027-01-04")
+  expect(await screen.findByText("The earlier reading")).toBeDefined()
 })
 
 it("says so when the notes cannot be loaded", async () => {

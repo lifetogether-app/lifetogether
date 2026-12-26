@@ -4,6 +4,9 @@ export function localDate(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
+export const isDate = (text: string) =>
+  !Number.isNaN(new Date(`${text}T00:00:00Z`).getTime())
+
 /** Writes "2027-01-05" as "Tuesday 5 January". */
 export function formatDate(date: string) {
   const parts = new Intl.DateTimeFormat("en-GB", {

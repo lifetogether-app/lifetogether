@@ -34,13 +34,14 @@ const matthew3 = {
   text: "[1] First verse. [2] Second verse.\n\n[3] New paragraph.",
 }
 
-function openPage() {
+function openPage(path = "/read/run") {
   const router = createMemoryRouter(
     [
       { path: "/read/:id", element: <ReadingPage /> },
+      { path: "/read/:id/:date", element: <ReadingPage /> },
       { path: "/", element: <p>The home page</p> },
     ],
-    { initialEntries: ["/", "/read/run"] },
+    { initialEntries: ["/", path] },
   )
   renderWithQueries(
     <Toaster>
@@ -332,6 +333,77 @@ describe("undoing a finished reading", () => {
       "value",
       "Amen",
     )
+  })
+})
+
+describe("on a day in the address", () => {
+  beforeEach(() => {
+    vi.mocked(getReading).mockResolvedValue({
+      passages: [matthew3],
+      finished: false,
+      hasOthers: true,
+      reflection: null,
+    })
+  })
+
+  it.each(["2026-12-31", "2027-02-01"])(
+    "finishes and writes about %s",
+    async (date) => {
+      vi.mocked(finishReading).mockResolvedValue({})
+      vi.mocked(addReflection).mockResolvedValue({
+        id: "note",
+        body: "Amen",
+        visibility: "private",
+      })
+      openPage(`/read/run/${date}`)
+      await finish()
+      fireEvent.change(await screen.findByLabelText("Write a note"), {
+        target: { value: "Amen" },
+      })
+      fireEvent.click(screen.getByRole("button", { name: "Save" }))
+
+      expect(await screen.findByText("Only you can read this")).toBeDefined()
+      expect(getReading).toHaveBeenCalledWith("run", date)
+      expect(finishReading).toHaveBeenCalledWith("run", date)
+      expect(addReflection).toHaveBeenCalledWith("run", {
+        date,
+        body: "Amen",
+        visibility: "private",
+      })
+      expect(
+        screen
+          .getByRole("link", { name: "Read others' notes" })
+          .getAttribute("href"),
+      ).toBe(`/read/run/notes/${date}`)
+    },
+  )
+
+  it("stays there when the app is reopened on a new day", async () => {
+    openPage("/read/run/2027-01-05")
+    await screen.findByRole("heading", { name: "Matthew 3" })
+
+    vi.setSystemTime(new Date(2027, 0, 6, 7))
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"))
+    })
+
+    expect(screen.getByText("Tuesday 5 January · ESV")).toBeDefined()
+    expect(getReading).toHaveBeenCalledTimes(1)
+  })
+
+  it("says so when that day has no reading", async () => {
+    vi.mocked(getReading).mockResolvedValue(null)
+    openPage("/read/run/2027-01-09")
+
+    expect(
+      await screen.findByText("There's no reading on this day."),
+    ).toBeDefined()
+  })
+
+  it("opens today's reading when it is not a real date", async () => {
+    openPage("/read/run/soon")
+
+    expect(await screen.findByText("Tuesday 5 January · ESV")).toBeDefined()
   })
 })
 

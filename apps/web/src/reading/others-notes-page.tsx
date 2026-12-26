@@ -15,15 +15,15 @@ export function OthersNotesPage() {
     error,
   } = useQuery(sharedReflectionsQuery(id, date))
 
+  const reading = date === today ? `/read/${id}` : `/read/${id}/${date}`
   // They haven't finished the reading yet.
-  if (error?.status === 404) return <Navigate to={`/read/${id}`} replace />
+  if (error?.status === 404) return <Navigate to={reading} replace />
 
   return (
     <div className="min-h-dvh bg-card px-6 pt-2 pb-12 md:pt-5 md:pb-20">
       <div className="mx-auto max-w-160">
-        {/* The reading page only opens today's reading. */}
-        {shared && date === today ? (
-          <BackLink to={`/read/${id}`}>{shared.references.join(", ")}</BackLink>
+        {shared ? (
+          <BackLink to={reading}>{shared.references.join(", ")}</BackLink>
         ) : (
           <BackLink to="/">Home</BackLink>
         )}
