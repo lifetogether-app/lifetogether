@@ -3,6 +3,7 @@ import { Hono } from "hono"
 import { z } from "zod"
 import type { Auth } from "./auth.ts"
 import { type EsvClient, esvUrl } from "./esv.ts"
+import { acceptInvite, createInvite, findInvite } from "./invites.ts"
 import {
   changePlanRunDates,
   endPlanRun,
@@ -64,6 +65,12 @@ export function createApp({ db, auth, esv }: Dependencies) {
   })
 
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
+
+  // Someone invited sees what to before they sign in.
+  app.get("/api/invites/:code", async (c) => {
+    const invite = await findInvite(db, c.req.param("code"))
+    return invite ? c.json(invite) : c.json({ error: "No such invite" }, 404)
+  })
 
   // Everything under /api from here on needs someone to be signed in.
   app.use("/api/*", async (c, next) => {
@@ -186,6 +193,28 @@ export function createApp({ db, auth, esv }: Dependencies) {
       id.success &&
       (await endPlanRun(db, { id: id.data, userId: c.get("userId") }))
     return ended ? c.json({}) : c.json({ error: "No such plan run" }, 404)
+  })
+
+  app.post("/api/plan-runs/:id/invites", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const invite =
+      id.success &&
+      (await createInvite(db, { id: id.data, userId: c.get("userId") }))
+    return invite
+      ? c.json(invite, 201)
+      : c.json({ error: "No such plan run" }, 404)
+  })
+
+  app.post("/api/invites/:code/accept", async (c) => {
+    const result = await acceptInvite(db, {
+      code: c.req.param("code"),
+      userId: c.get("userId"),
+    })
+    if (result === "expired") return c.json({ error: "No such invite" }, 404)
+    if (result === "left") {
+      return c.json({ error: "This person has left the plan" }, 409)
+    }
+    return c.json({})
   })
 
   app.post("/api/plan-runs/:id/reflections", async (c) => {

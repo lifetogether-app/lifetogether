@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { App } from "@/app"
-import { getPlanRuns, getPlans } from "@/lib/api"
+import { acceptInvite, getInvite, getPlanRuns, getPlans } from "@/lib/api"
 import { authClient } from "@/lib/auth"
 
 vi.mock("@/lib/auth", () => ({
@@ -24,9 +24,9 @@ function givenSession(state: object) {
   } as ReturnType<typeof authClient.useSession>)
 }
 
-const renderApp = () =>
+const renderApp = (path = "/") =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>,
   )
@@ -49,6 +49,7 @@ it("offers Google sign-in to someone signed out", () => {
   expect(authClient.signIn.social).toHaveBeenCalledWith({
     provider: "google",
     callbackURL: "/",
+    errorCallbackURL: "/",
   })
   expect(screen.queryByRole("alert")).toBeNull()
 })
@@ -96,4 +97,40 @@ it("says so when the server cannot be reached", () => {
 
   expect(screen.getByRole("alert").textContent).toMatch(/can't be reached/)
   expect(screen.queryByRole("button")).toBeNull()
+})
+
+it("shows an invite before sign-in, and comes back to it after", async () => {
+  givenSession({})
+  vi.mocked(getInvite).mockResolvedValue({
+    invitedBy: "Mei",
+    planName: "New Testament",
+  })
+  vi.mocked(authClient.signIn.social).mockReturnValue(new Promise(() => {}))
+  renderApp("/join/code")
+
+  expect(await screen.findByText("Mei invited you to read")).toBeDefined()
+  expect(screen.queryByRole("button", { name: "Join" })).toBeNull()
+  fireEvent.click(screen.getByRole("button", { name: "Sign in with Google" }))
+  expect(authClient.signIn.social).toHaveBeenCalledWith({
+    provider: "google",
+    callbackURL: "/join/code",
+    errorCallbackURL: "/join/code",
+  })
+})
+
+it("joins the plan once signed in, then goes home", async () => {
+  givenSession({ data: { user: { name: "Joshua" } } })
+  vi.mocked(getInvite).mockResolvedValue({
+    invitedBy: "Mei",
+    planName: "New Testament",
+  })
+  vi.mocked(acceptInvite).mockResolvedValue({})
+  renderApp("/join/code")
+
+  fireEvent.click(await screen.findByRole("button", { name: "Join" }))
+
+  expect(
+    await screen.findByRole("heading", { name: "Choose a plan" }),
+  ).toBeDefined()
+  expect(acceptInvite).toHaveBeenCalledWith("code")
 })

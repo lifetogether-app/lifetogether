@@ -18,6 +18,7 @@ afterEach(() => {
 const run = {
   id: "run",
   planName: "New Testament",
+  others: [] as string[],
   hasStarted: true,
   next: { date: "2027-01-05", references: ["Matthew 3"] },
   finishedToday: null,

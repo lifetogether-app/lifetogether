@@ -51,6 +51,8 @@ export function YourPlans() {
   )
 }
 
+const names = new Intl.ListFormat("en-GB")
+
 function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
   const reference = run.next?.references.join(", ")
 
@@ -65,6 +67,11 @@ function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
           {describeNextReading(run, today)}
           {reference && `, ${reference}`}
         </p>
+        {run.others.length > 0 && (
+          <p className="mt-1 text-muted-foreground">
+            With {names.format(run.others)}
+          </p>
+        )}
         {run.finishedToday && (
           <Link
             to={`/read/${run.id}`}
@@ -76,10 +83,19 @@ function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
         <Link
           to={`/edit/${run.id}`}
           aria-label={`Edit plan: ${run.planName}`}
-          className="inline-flex min-h-11 items-center font-medium text-navy"
+          className="mr-6 inline-flex min-h-11 items-center font-medium text-navy"
         >
           Edit plan
         </Link>
+        {run.next && (
+          <Link
+            to={`/invite/${run.id}`}
+            aria-label={`Invite others: ${run.planName}`}
+            className="inline-flex min-h-11 items-center font-medium text-navy"
+          >
+            Invite others
+          </Link>
+        )}
       </div>
       {run.next?.date === today && (
         <Link

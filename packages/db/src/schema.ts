@@ -152,6 +152,10 @@ export const planRuns = pgTable("plan_runs", {
   planId: uuid("plan_id")
     .notNull()
     .references(() => plans.id),
+  /** Empty once that person deletes their account. */
+  createdBy: text("created_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
   createdAt,
 })
 
@@ -234,4 +238,21 @@ export const reflections = pgTable(
     editedAt: timestamp("edited_at", { withTimezone: true }),
   },
   (t) => [index().on(t.planRunId, t.day), index().on(t.authorId)],
+)
+
+/** Links that let people join a run until they expire. */
+export const planRunInvites = pgTable(
+  "plan_run_invites",
+  {
+    code: text("code").primaryKey(),
+    planRunId: uuid("plan_run_id")
+      .notNull()
+      .references(() => planRuns.id, { onDelete: "cascade" }),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt,
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index().on(t.planRunId), index().on(t.createdBy)],
 )

@@ -15,6 +15,9 @@ vi.mock("@/lib/api")
 const run = {
   id: "run",
   planName: "New Testament",
+  others: [] as string[],
+  canChangeDates: true,
+  startedBy: null,
   hasStarted: true,
   next: { date: "2027-01-05", references: ["Matthew 3"] },
   readingsLeft: 258,
@@ -80,6 +83,24 @@ it("cannot move readings onto a day that is already finished", async () => {
   expect(date).toHaveProperty("min", "2027-01-06")
 })
 
+it.each([
+  ["Grace", /Only Grace can change the dates/],
+  [null, /has left/],
+])("keeps the dates from someone who joined, started by %s", async (...row) => {
+  const [startedBy, text] = row
+  vi.mocked(getPlanRun).mockResolvedValue({
+    ...run,
+    others: ["Grace"],
+    canChangeDates: false,
+    startedBy,
+  })
+  openPage()
+
+  expect(await screen.findByText(text)).toBeDefined()
+  expect(screen.queryByLabelText("Continue from")).toBeNull()
+  expect(screen.getByRole("button", { name: "Leave plan" })).toBeDefined()
+})
+
 it("moves the start of a plan that has not begun", async () => {
   vi.mocked(getPlanRun).mockResolvedValue({ ...run, hasStarted: false })
   openPage()
@@ -120,6 +141,20 @@ it("ends the plan once that is confirmed, then goes home", async () => {
   await screen.findByRole("alertdialog", { name: "End this plan?" })
   expect(endPlanRun).not.toHaveBeenCalled()
   click("End plan")
+
+  expect(await screen.findByText("Home")).toBeDefined()
+  expect(endPlanRun).toHaveBeenCalledWith("run")
+})
+
+it("lets someone leave a plan that others are reading", async () => {
+  vi.mocked(getPlanRun).mockResolvedValue({ ...run, others: ["Grace"] })
+  vi.mocked(endPlanRun).mockResolvedValue({})
+  openPage()
+  await screen.findByLabelText("Continue from")
+
+  click("Leave plan")
+  await screen.findByRole("alertdialog", { name: "Leave this plan?" })
+  click("Leave plan")
 
   expect(await screen.findByText("Home")).toBeDefined()
   expect(endPlanRun).toHaveBeenCalledWith("run")

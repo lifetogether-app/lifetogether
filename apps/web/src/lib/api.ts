@@ -10,6 +10,8 @@ export type PlanDetails = Plan & {
 export type PlanRun = {
   id: string
   planName: string
+  /** The names of everyone else reading it. */
+  others: string[]
   hasStarted: boolean
   /** The next unfinished reading, from today on. Null once there are none. */
   next: { date: string; references: string[] } | null
@@ -22,9 +24,16 @@ export type ListedPlanRun = PlanRun & {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, init)
-  if (!res.ok) throw new Error(`${path} answered ${res.status}`)
+  if (!res.ok) {
+    throw Object.assign(new Error(`${path} answered ${res.status}`), {
+      status: res.status,
+    })
+  }
   return res.json()
 }
+
+/** The status the API answered with, if it was reached at all. */
+export type ApiError = { status?: number }
 
 export const getPlans = () => request<Plan[]>("/api/plans")
 
@@ -35,6 +44,9 @@ export const getPlanRuns = (today: string) =>
   request<ListedPlanRun[]>(`/api/plan-runs?today=${today}`)
 
 export type PlanRunDetails = PlanRun & {
+  canChangeDates: boolean
+  /** Who else can change the dates, if anyone. */
+  startedBy: string | null
   readingsLeft: number
   /** The soonest that the readings left can be moved to. */
   earliestDate: string
@@ -113,3 +125,19 @@ export const editReflection = (id: string, body: string) =>
 
 export const deleteReflection = (id: string) =>
   post(`/api/reflections/${encodeURIComponent(id)}/delete`, {})
+
+export const createInvite = (planRunId: string) =>
+  post<{ code: string }>(
+    `/api/plan-runs/${encodeURIComponent(planRunId)}/invites`,
+    {},
+  )
+
+export type Invite = { invitedBy: string; planName: string }
+
+/** Fails with 404 once the invite has expired. */
+export const getInvite = (code: string) =>
+  request<Invite>(`/api/invites/${encodeURIComponent(code)}`)
+
+/** Fails with 409 for someone who has left the plan. */
+export const acceptInvite = (code: string) =>
+  post(`/api/invites/${encodeURIComponent(code)}/accept`, {})

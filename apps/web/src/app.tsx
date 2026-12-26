@@ -4,6 +4,8 @@ import { BackLink } from "@/back-link"
 import { ChoosePlan } from "@/choose-plan"
 import { EditPlan } from "@/edit-plan"
 import { Home } from "@/home"
+import { InvitePage } from "@/invite-page"
+import { JoinPage } from "@/join-page"
 import { authClient } from "@/lib/auth"
 import { PageBody } from "@/page-body"
 import { PlanPage } from "@/plan-page"
@@ -28,7 +30,23 @@ export function App() {
       </Page>
     )
   }
-  if (!session) return <SignIn />
+  if (!session) {
+    return (
+      <Routes>
+        <Route
+          path="/join/:code"
+          element={
+            <Page>
+              <PageBody>
+                <JoinPage signedIn={false} />
+              </PageBody>
+            </Page>
+          }
+        />
+        <Route path="*" element={<SignIn />} />
+      </Routes>
+    )
+  }
   return (
     <Routes>
       <Route path="/read/:id" element={<ReadingPage />} />
@@ -63,6 +81,8 @@ function MainScreens({ user }: { user: User }) {
           <Route path="/plans/:id/start" element={<StartPlan />} />
           <Route path="/your-plans" element={<YourPlans />} />
           <Route path="/edit/:id" element={<EditPlan />} />
+          <Route path="/invite/:id" element={<InvitePage />} />
+          <Route path="/join/:code" element={<JoinPage signedIn />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

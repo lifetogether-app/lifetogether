@@ -7,8 +7,9 @@ import {
   planRunParticipants,
   planRuns,
   plans,
+  users,
 } from "@lifetogether/db"
-import { and, asc, desc, eq, gte, inArray, isNull, max } from "drizzle-orm"
+import { and, asc, desc, eq, gte, inArray, isNull, max, ne } from "drizzle-orm"
 import { dayAfter, readingDates } from "./reading-dates.ts"
 import { formatReference } from "./reference.ts"
 
@@ -32,7 +33,7 @@ export function startPlanRun(db: Db, run: NewPlanRun) {
 
     const [created] = await tx
       .insert(planRuns)
-      .values({ planId: run.planId })
+      .values({ planId: run.planId, createdBy: run.userId })
       .returning({ id: planRuns.id })
     if (!created) throw new Error("The plan run was not created")
     const planRunId = created.id
@@ -58,7 +59,11 @@ export async function findPlanRun(
   run: { id: string; userId: string; today: string },
 ) {
   const [found] = await db
-    .select({ planId: plans.id, planName: plans.name })
+    .select({
+      planId: plans.id,
+      planName: plans.name,
+      createdBy: planRuns.createdBy,
+    })
     .from(planRunParticipants)
     .innerJoin(planRuns, eq(planRuns.id, planRunParticipants.planRunId))
     .innerJoin(plans, eq(plans.id, planRuns.planId))
@@ -69,9 +74,14 @@ export async function findPlanRun(
 
   const left = await findDaysLeft(db, run)
   const [next] = left
+  const others = await findOthers(db, run)
   return {
     id: run.id,
     planName: found.planName,
+    others: others.map(({ name }) => name),
+    canChangeDates: found.createdBy === run.userId,
+    /** Who else can change the dates. Null if nobody else following it can. */
+    startedBy: others.find(({ id }) => id === found.createdBy)?.name ?? null,
     hasStarted: hasStarted(next, run.today),
     next: next
       ? {
@@ -90,8 +100,9 @@ export async function findPlanRun(
 
 /**
  * Gives the unfinished readings from `today` on new dates, keeping the others
- * as they were. Returns false if the person is not following the run, it has no
- * readings left, or the new dates start too early.
+ * as they were. Returns false if the person did not start the run or is no
+ * longer following it, it has no readings left, or the new dates start too
+ * early.
  */
 export function changePlanRunDates(
   db: Db,
@@ -112,7 +123,13 @@ export function changePlanRunDates(
         planRunParticipants,
         eq(planRunParticipants.planRunId, planRuns.id),
       )
-      .where(and(eq(planRuns.id, run.id), isFollowing(run.userId)))
+      .where(
+        and(
+          eq(planRuns.id, run.id),
+          eq(planRuns.createdBy, run.userId),
+          isFollowing(run.userId),
+        ),
+      )
       .for("update")
     if (!following) return false
 
@@ -183,6 +200,22 @@ const isCompletedBy = (userId: string) =>
     eq(completedDays.userId, userId),
   )
 
+/** Everyone else following a run, in the order they joined. */
+function findOthers(db: Db, run: { id: string; userId: string }) {
+  return db
+    .select({ id: users.id, name: users.name })
+    .from(planRunParticipants)
+    .innerJoin(users, eq(users.id, planRunParticipants.userId))
+    .where(
+      and(
+        eq(planRunParticipants.planRunId, run.id),
+        ne(planRunParticipants.userId, run.userId),
+        isNull(planRunParticipants.endedAt),
+      ),
+    )
+    .orderBy(asc(planRunParticipants.joinedAt))
+}
+
 /** Whether a run has begun, given its next day. */
 const hasStarted = (
   next: { day: number; date: string } | undefined,
@@ -190,7 +223,7 @@ const hasStarted = (
 ) => !next || next.day > 1 || next.date === today
 
 /** Matches the runs this person is in and has not ended. */
-const isFollowing = (userId: string) =>
+export const isFollowing = (userId: string) =>
   and(
     eq(planRunParticipants.userId, userId),
     isNull(planRunParticipants.endedAt),
@@ -228,9 +261,11 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
     runs.map(async ({ id, planId, planName }) => {
       const [next] = await findDaysLeft(db, { id, userId, today }).limit(1)
       const todays = await findReading(db, { id, userId, date: today })
+      const others = await findOthers(db, { id, userId })
       return {
         id,
         planName,
+        others: others.map(({ name }) => name),
         hasStarted: hasStarted(next, today),
         /** Null once the plan is over. */
         next: next

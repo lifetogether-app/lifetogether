@@ -33,7 +33,7 @@ participants and reflections, and carries on if its group is deleted.
 | `plan_run_days`         | The date of each day in a run           | Built   |
 | `plan_run_participants` | Who is following a run                  | Built   |
 | `completed_days`        | Which days each person has completed    | Built   |
-| `plan_run_invites`      | Links for joining a run                 | Planned |
+| `plan_run_invites`      | Links for joining a run                 | Built   |
 | `groups`                | Groups of people who read together      | Later   |
 | `group_members`         | Who is in each group                    | Later   |
 | `group_invites`         | Links for joining a group               | Later   |
@@ -62,6 +62,8 @@ Plans and Bible books are added by migrations.
 - A run has at most one day on any date.
 - Unfinished readings from today on can move to new dates. Earlier and completed
   ones stay as they were.
+- Only the person in the run's `created_by` can move them, while they are still
+  following it. It is empty once that person deletes their account.
 - "Today" is the reader's own local date, which the app sends to the API.
 - Someone can follow several plans, but the app is designed around one.
 - Ending a plan sets the participant's `ended_at`. Runs, their days and their
@@ -73,13 +75,9 @@ Plans and Bible books are added by migrations.
 | Table                   | Field              | Type               | Notes                                                                          |
 | ----------------------- | ------------------ | ------------------ | ------------------------------------------------------------------------------ |
 | `plan_runs`             | `group_id`         | → groups, optional | Later. Empty without a group, or once the group is deleted                     |
-| `plan_runs`             | `created_by`       | → users, optional  | Empty once that person deletes their account                                   |
 | `plan_run_participants` | `shares_completed` | boolean            | Whether others in the run can see that this person completed a day. Starts off |
 
-Only the person in `created_by` can change a run's dates, because that moves
-everyone's readings.
-
-### `plan_run_invites` (planned)
+### `plan_run_invites`
 
 | Field         | Type        | Notes                                         |
 | ------------- | ----------- | --------------------------------------------- |
@@ -91,6 +89,9 @@ everyone's readings.
 
 - Any number of people can join with a link until it expires. They stay when it
   does.
+- Anyone following the run can create a link. It shows the run's plan and who
+  made the link, even to someone who isn't signed in.
+- A link doesn't bring back someone who has left the run.
 - These links are for runs without a group. A group's runs are joined through
   the group.
 

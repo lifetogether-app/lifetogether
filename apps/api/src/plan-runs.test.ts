@@ -119,6 +119,7 @@ it.each([
     {
       id: expect.any(String),
       planName: "New Testament",
+      others: [],
       hasStarted,
       next: { date, references: [reference] },
       finishedToday: null,
@@ -143,6 +144,29 @@ it("lists only the person's own plans", async () => {
 it("needs a real date to list the plans", async () => {
   expect((await get("/api/plan-runs", joshua)).status).toBe(400)
   expect((await get("/api/plan-runs?today=soon", joshua)).status).toBe(400)
+})
+
+async function addToRun(planRunId: string, name: string) {
+  const cookie = await signInAs(name)
+  const [person] = await db.select().from(users).where(eq(users.name, name))
+  await db
+    .insert(planRunParticipants)
+    .values({ planRunId, userId: person?.id ?? "" })
+  return cookie
+}
+
+it("names the others reading it, but not those who have left", async () => {
+  const id = await startAndGetId()
+  const grace = await addToRun(id, "Grace")
+  const mei = await addToRun(id, "Mei")
+
+  expect(await plansOn("2027-01-05")).toMatchObject([
+    { others: ["Grace", "Mei"] },
+  ])
+  await post(`/api/plan-runs/${id}/end`, {}, mei)
+  expect(await plansOn("2027-01-05")).toMatchObject([{ others: ["Grace"] }])
+  const res = await get(`/api/plan-runs/${id}?today=2027-01-05`, grace)
+  expect(await res.json()).toMatchObject({ others: ["Joshua"] })
 })
 
 describe("the reading", () => {
@@ -369,6 +393,28 @@ describe("changing the dates", () => {
     ])
   })
 
+  it("is only for the person who started the plan", async () => {
+    const id = await startAndGetId()
+    const grace = await addToRun(id, "Grace")
+    const before = await daysOf()
+
+    expect(await change(id, {}, grace)).toBe(404)
+    expect(await daysOf()).toEqual(before)
+    const show = async (cookie: string) =>
+      (await get(`/api/plan-runs/${id}?today=2027-01-06`, cookie)).json()
+    expect(await show(grace)).toMatchObject({
+      canChangeDates: false,
+      startedBy: "Joshua",
+    })
+
+    expect(await change(id)).toBe(200)
+    expect(await plansOn("2027-01-06", grace)).toMatchObject([
+      { next: { date: "2027-01-10" } },
+    ])
+    await post(`/api/plan-runs/${id}/end`, {}, joshua)
+    expect(await show(grace)).toMatchObject({ startedBy: null })
+  })
+
   it("moves the whole plan before it has started", async () => {
     const id = await startAndGetId()
 
@@ -412,6 +458,9 @@ describe("one plan", () => {
     expect(await (await show(id, "2027-01-05")).json()).toEqual({
       id,
       planName: "New Testament",
+      others: [],
+      canChangeDates: true,
+      startedBy: null,
       hasStarted: true,
       next: { date: "2027-01-05", references: ["Matthew 3"] },
       readingsLeft: 258,
