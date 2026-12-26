@@ -101,8 +101,12 @@ export type ReflectionContent = {
 
 export type Reflection = ReflectionContent & { id: string }
 
-/** Something another person has shared. */
-export type SharedReflection = { id: string; author: string; body: string }
+/** What other people have shared about a reading. */
+export type SharedReflections = {
+  /** The passages they are about, such as "Matthew 3". */
+  references: string[]
+  reflections: { id: string; author: string; body: string }[]
+}
 
 export type Reading = {
   passages: Passage[]
@@ -144,8 +148,9 @@ export const editReflection = (
     visibility,
   })
 
+/** Fails with 404 until the person has finished that reading. */
 export const getSharedReflections = (planRunId: string, date: string) =>
-  request<SharedReflection[]>(
+  request<SharedReflections>(
     `/api/plan-runs/${encodeURIComponent(planRunId)}/shared-reflections?date=${date}`,
   )
 

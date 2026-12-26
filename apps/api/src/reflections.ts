@@ -1,6 +1,6 @@
 import { type Db, reflections, users } from "@lifetogether/db"
 import { and, asc, eq, ne } from "drizzle-orm"
-import { findDay } from "./plan-runs.ts"
+import { findDay, findReading } from "./plan-runs.ts"
 
 type Content = { body: string; visibility: "private" | "shared" }
 
@@ -33,16 +33,16 @@ export async function findOwnReflection(
 }
 
 /**
- * What others have shared about the reading on `date`, oldest first. Returns
- * null if this person has no such reading, or has not finished it.
+ * The reading on `date` and what others have shared about it, oldest first.
+ * Returns null if this person has no such reading, or has not finished it.
  */
 export async function listSharedReflections(
   db: Db,
   run: { id: string; userId: string; date: string },
 ) {
-  const found = await findDay(db, run)
-  if (!found?.completedAt) return null
-  return db
+  const reading = await findReading(db, run)
+  if (!reading?.finished) return null
+  const shared = await db
     .select({
       id: reflections.id,
       author: users.name,
@@ -53,12 +53,13 @@ export async function listSharedReflections(
     .where(
       and(
         eq(reflections.planRunId, run.id),
-        eq(reflections.day, found.day),
+        eq(reflections.day, reading.day),
         ne(reflections.authorId, run.userId),
         eq(reflections.visibility, "shared"),
       ),
     )
     .orderBy(asc(reflections.createdAt))
+  return { references: reading.references, reflections: shared }
 }
 
 /**

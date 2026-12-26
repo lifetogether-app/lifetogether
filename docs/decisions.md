@@ -40,8 +40,8 @@ _Life Together_.
   can read it.
 - Notes are private unless "Share with others" is ticked. Shared notes are seen
   by everyone reading the plan.
-- Other people's notes stay out of sight until someone finishes the reading and
-  opens "Read notes from others".
+- Other people's notes are on their own page, which opens from "Read others'
+  notes" once someone has finished the reading.
 - Starting a plan means choosing a start date and the weekdays to read on.
 - "Edit plan" moves the remaining readings to new dates. Past dates and finished
   readings stay. Only the person who started the plan can do this, because it

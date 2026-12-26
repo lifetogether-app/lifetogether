@@ -107,12 +107,16 @@ const finish = (date: string, cookie: string) =>
 const sharedOn = (date: string, cookie: string) =>
   app.get(`/api/plan-runs/${runId}/shared-reflections?date=${date}`, cookie)
 
+const notesSharedOn = async (date: string, cookie: string) =>
+  ((await (await sharedOn(date, cookie)).json()) as { reflections: object[] })
+    .reflections
+
 it("are only seen by others in the run once shared", async () => {
   await finish("2027-01-05", grace)
   await finish("2027-01-06", grace)
   await finish("2027-01-05", joshua)
   const id = await addAndGetId()
-  expect(await (await sharedOn("2027-01-05", grace)).json()).toEqual([])
+  expect(await notesSharedOn("2027-01-05", grace)).toEqual([])
 
   await app.post(
     `/api/reflections/${id}`,
@@ -121,11 +125,11 @@ it("are only seen by others in the run once shared", async () => {
   )
 
   expect(await reflectionOn("2027-01-05", grace)).toBeNull()
-  expect(await (await sharedOn("2027-01-05", grace)).json()).toEqual([
+  expect(await notesSharedOn("2027-01-05", grace)).toEqual([
     { id: expect.any(String), author: "Joshua", body: "Shared" },
   ])
-  expect(await (await sharedOn("2027-01-06", grace)).json()).toEqual([])
-  expect(await (await sharedOn("2027-01-05", joshua)).json()).toEqual([])
+  expect(await notesSharedOn("2027-01-06", grace)).toEqual([])
+  expect(await notesSharedOn("2027-01-05", joshua)).toEqual([])
 })
 
 it("are not shown to someone who has not finished the reading", async () => {
@@ -133,7 +137,10 @@ it("are not shown to someone who has not finished the reading", async () => {
 
   expect((await sharedOn("2027-01-05", grace)).status).toBe(404)
   await finish("2027-01-05", grace)
-  expect((await sharedOn("2027-01-05", grace)).status).toBe(200)
+  expect(await (await sharedOn("2027-01-05", grace)).json()).toMatchObject({
+    references: ["Matthew 3"],
+    reflections: [{ author: "Joshua" }],
+  })
 })
 
 it("are hidden again when made private", async () => {
@@ -146,7 +153,7 @@ it("are hidden again when made private", async () => {
     joshua,
   )
 
-  expect(await (await sharedOn("2027-01-05", grace)).json()).toEqual([])
+  expect(await notesSharedOn("2027-01-05", grace)).toEqual([])
 })
 
 it("are not shown to anyone outside the run", async () => {
@@ -166,7 +173,7 @@ it("stay shared after their author leaves", async () => {
   await add({ visibility: "shared" })
   await app.post(`/api/plan-runs/${runId}/end`, {}, joshua)
 
-  expect(await (await sharedOn("2027-01-05", grace)).json()).toHaveLength(1)
+  expect(await notesSharedOn("2027-01-05", grace)).toHaveLength(1)
 })
 
 it("come with whether anyone else is reading", async () => {
