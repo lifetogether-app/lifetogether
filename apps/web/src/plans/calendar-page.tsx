@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { LoadError } from "@/components/load-error"
 import { PageTitle } from "@/components/page-title"
 import type { PlanRunDay } from "@/lib/api"
 import { isDate } from "@/lib/dates"
@@ -14,7 +15,11 @@ export function CalendarPage() {
   const { id = "", date = "" } = useParams()
   const today = useToday()
   const navigate = useNavigate()
-  const { data: calendar, isLoadingError } = useQuery(planRunDaysQuery(id))
+  const {
+    data: calendar,
+    isLoadingError,
+    refetch,
+  } = useQuery(planRunDaysQuery(id))
   const selected = isDate(date) ? date : openingDate(calendar?.days, today)
 
   return (
@@ -28,9 +33,7 @@ export function CalendarPage() {
           </p>
         )}
         {isLoadingError && (
-          <p role="alert" className="mt-5">
-            Couldn't load the calendar. Please try again.
-          </p>
+          <LoadError onRetry={refetch}>Couldn't load the calendar.</LoadError>
         )}
       </div>
       {calendar && (

@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { ErrorMessage } from "@/components/error-message"
+import { LoadError } from "@/components/load-error"
 import { Button } from "@/components/ui/button"
 import { createInvite } from "@/lib/api"
 import { planRunQuery } from "@/lib/queries"
@@ -12,16 +14,18 @@ import { PlanFormLayout } from "@/plans/plan-form-layout"
 export function InvitePage() {
   const { id = "" } = useParams()
   const today = useToday()
-  const { data: run, isLoadingError } = useQuery(planRunQuery(id, today))
+  const {
+    data: run,
+    isLoadingError,
+    refetch,
+  } = useQuery(planRunQuery(id, today))
 
   return (
     <>
       <BackLink to="/your-plans">Your plans</BackLink>
       <PlanFormLayout title="Invite others" planName={run?.planName}>
         {isLoadingError && (
-          <p role="alert" className="mt-4">
-            Couldn't load this plan. Please try again.
-          </p>
+          <LoadError onRetry={refetch}>Couldn't load this plan.</LoadError>
         )}
         {run && (
           <>
@@ -41,26 +45,29 @@ export function InvitePage() {
 function InviteLink({ planRunId }: { planRunId: string }) {
   const [link, setLink] = useState<string>()
   const [pending, setPending] = useState(false)
-  const [message, setMessage] = useState<string>()
+  const [copied, setCopied] = useState(false)
+  const [problem, setProblem] = useState<string>()
 
   async function create() {
-    setMessage(undefined)
+    setProblem(undefined)
     setPending(true)
     try {
       const { code } = await createInvite(planRunId)
       setLink(`${window.location.origin}/join/${code}`)
     } catch {
-      setMessage("Couldn't make a link. Please try again.")
+      setProblem("Couldn't make a link. Please try again.")
     }
     setPending(false)
   }
 
   async function copy(text: string) {
+    setProblem(undefined)
     try {
       await navigator.clipboard.writeText(text)
-      setMessage("Link copied.")
+      setCopied(true)
     } catch {
-      setMessage("Couldn't copy the link. You can select it and copy it.")
+      setCopied(false)
+      setProblem("Couldn't copy the link. You can select it and copy it.")
     }
   }
 
@@ -106,8 +113,9 @@ function InviteLink({ planRunId }: { planRunId: string }) {
         </Button>
       )}
       <p role="status" className="mt-4">
-        {message}
+        {copied && "Link copied."}
       </p>
+      {problem && <ErrorMessage>{problem}</ErrorMessage>}
     </>
   )
 }

@@ -81,6 +81,8 @@ Calm, soft and simple, like a well-made Bible.
   titles. Only Home and the sign-in page have larger lettering of their own.
 - White cards hold a plan, a list, or an error on the blue background. A plan's
   other actions are tiles with an icon and a label.
+- Errors have a small icon and dark text. One that keeps a page from loading has
+  a "Try again" button.
 - Plans are drawn as plain books. Only the Bible on the sign-in page has a
   cross.
 - The reading page has no top bar, and its text is centred on wide screens. The

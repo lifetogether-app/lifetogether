@@ -4,6 +4,8 @@ import { useEffect, useState } from "react"
 import { Link, useBeforeUnload, useBlocker, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { ErrorMessage } from "@/components/error-message"
+import { LoadError } from "@/components/load-error"
 import { TextLink } from "@/components/text-link"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { finishReading, type Passage, undoFinishReading } from "@/lib/api"
@@ -33,7 +35,11 @@ export function ReadingPage() {
   if (date !== day && !hasUnsavedNote) setDate(day)
 
   // Null on a day without a reading.
-  const { data: reading, isLoadingError } = useQuery(readingQuery(id, date))
+  const {
+    data: reading,
+    isLoadingError,
+    refetch,
+  } = useQuery(readingQuery(id, date))
 
   const queryClient = useQueryClient()
   function setFinished(finished: boolean) {
@@ -94,9 +100,7 @@ export function ReadingPage() {
             {hasText && " · ESV"}
           </p>
           {isLoadingError && (
-            <p role="alert" className="mt-4">
-              Couldn't load this reading. Please try again.
-            </p>
+            <LoadError onRetry={refetch}>Couldn't load this reading.</LoadError>
           )}
           {reading === null && (
             <p className="mt-4">
@@ -217,9 +221,9 @@ function Finish({
         </Button>
       )}
       {failed && (
-        <p role="alert" className="mt-4">
+        <ErrorMessage>
           Couldn't save that you've finished. Please try again.
-        </p>
+        </ErrorMessage>
       )}
     </div>
   )

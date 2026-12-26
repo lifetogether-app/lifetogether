@@ -1,6 +1,7 @@
 import { Toggle } from "@base-ui/react/toggle"
 import { ToggleGroup } from "@base-ui/react/toggle-group"
 import { type FormEvent, useState } from "react"
+import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
 import type { Schedule } from "@/lib/api"
 import { finishDate, formatFullDate } from "@/lib/dates"
@@ -105,11 +106,7 @@ export function DatesForm({
       >
         {submitLabel}
       </Button>
-      {failed && (
-        <p role="alert" className="mt-4">
-          {failedMessage}
-        </p>
-      )}
+      {failed && <ErrorMessage>{failedMessage}</ErrorMessage>}
     </form>
   )
 }

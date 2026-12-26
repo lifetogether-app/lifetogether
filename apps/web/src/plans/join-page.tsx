@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router"
 import { SignInButton } from "@/account/sign-in-button"
+import { ErrorMessage } from "@/components/error-message"
+import { LoadError } from "@/components/load-error"
 import { PageTitle } from "@/components/page-title"
 import { Button } from "@/components/ui/button"
 import { type ApiError, acceptInvite } from "@/lib/api"
@@ -13,16 +15,16 @@ const expired = "This link has expired. Ask for a new one."
 /** Where an invite link leads, whether or not someone is signed in. */
 export function JoinPage({ signedIn }: { signedIn: boolean }) {
   const { code = "" } = useParams()
-  const { data: invite, isLoadingError, error } = useQuery(inviteQuery(code))
+  const {
+    data: invite,
+    isLoadingError,
+    refetch,
+    error,
+  } = useQuery(inviteQuery(code))
 
   if (isLoadingError) {
-    return (
-      <p role="alert">
-        {error.status === 404
-          ? expired
-          : "Couldn't load this invite. Please try again."}
-      </p>
-    )
+    if (error.status === 404) return <ErrorMessage>{expired}</ErrorMessage>
+    return <LoadError onRetry={refetch}>Couldn't load this invite.</LoadError>
   }
   if (!invite) return null
   return (
@@ -71,11 +73,7 @@ function Join({ code }: { code: string }) {
       <Button className="mt-8 w-full md:w-48" disabled={pending} onClick={join}>
         Join
       </Button>
-      {problem && (
-        <p role="alert" className="mt-4">
-          {problem}
-        </p>
-      )}
+      {problem && <ErrorMessage>{problem}</ErrorMessage>}
     </>
   )
 }

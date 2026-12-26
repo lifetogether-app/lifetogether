@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Lock, Users } from "lucide-react"
 import { Link } from "react-router"
+import { ErrorMessage } from "@/components/error-message"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { type PlanRunDay, undoFinishReading } from "@/lib/api"
 import { formatDate } from "@/lib/dates"
@@ -106,9 +107,9 @@ function MarkAsNotRead({
         Mark as not read
       </Button>
       {isError && (
-        <p role="alert" className="mt-2">
+        <ErrorMessage className="mt-2">
           Couldn't mark it as not read. Please try again.
-        </p>
+        </ErrorMessage>
       )}
     </>
   )

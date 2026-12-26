@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Navigate, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { LoadError } from "@/components/load-error"
 import { PageTitle } from "@/components/page-title"
 import { sharedReflectionsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
@@ -12,6 +13,7 @@ export function OthersNotesPage() {
   const {
     data: shared,
     isLoadingError,
+    refetch,
     error,
   } = useQuery(sharedReflectionsQuery(id, date))
 
@@ -30,9 +32,7 @@ export function OthersNotesPage() {
         <main className="mt-5 md:mt-8">
           <PageTitle>Others' notes</PageTitle>
           {isLoadingError && (
-            <p role="alert" className="mt-4">
-              Couldn't load their notes. Please try again.
-            </p>
+            <LoadError onRetry={refetch}>Couldn't load their notes.</LoadError>
           )}
           {shared?.reflections.length === 0 && (
             <p className="mt-4">Nobody else has shared a note yet.</p>

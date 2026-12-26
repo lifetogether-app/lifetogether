@@ -3,6 +3,7 @@ import { CalendarDays, type LucideIcon, Pencil, UserPlus } from "lucide-react"
 import { Link, type LinkProps } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { Card } from "@/components/card"
+import { LoadError } from "@/components/load-error"
 import { PageTitle } from "@/components/page-title"
 import { buttonVariants } from "@/components/ui/button"
 import type { ListedPlanRun } from "@/lib/api"
@@ -15,16 +16,14 @@ import { PlanCover } from "@/plans/plan-cover"
 /** Every plan someone is following, to read, edit or add to. */
 export function YourPlansPage() {
   const today = useToday()
-  const { data: runs, isLoadingError } = useQuery(planRunsQuery(today))
+  const { data: runs, isLoadingError, refetch } = useQuery(planRunsQuery(today))
 
   return (
     <>
       <BackLink to="/">Home</BackLink>
       <PageTitle>Your plans</PageTitle>
       {isLoadingError && (
-        <p role="alert" className="mt-5">
-          Couldn't load your plans. Please try again.
-        </p>
+        <LoadError onRetry={refetch}>Couldn't load your plans.</LoadError>
       )}
       {runs && (
         <>

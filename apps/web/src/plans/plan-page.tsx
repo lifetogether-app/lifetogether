@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { Card } from "@/components/card"
+import { LoadError } from "@/components/load-error"
 import { PageTitle } from "@/components/page-title"
 import { buttonVariants } from "@/components/ui/button"
 import type { PlanDetails } from "@/lib/api"
@@ -11,15 +12,13 @@ import { PlanCover } from "@/plans/plan-cover"
 
 export function PlanPage() {
   const { id = "" } = useParams()
-  const { data: plan, isLoadingError } = useQuery(planQuery(id))
+  const { data: plan, isLoadingError, refetch } = useQuery(planQuery(id))
 
   return (
     <>
       <BackLink to="/plans">Plans</BackLink>
       {isLoadingError && (
-        <p role="alert" className="mt-4">
-          Couldn't load this plan. Please try again.
-        </p>
+        <LoadError onRetry={refetch}>Couldn't load this plan.</LoadError>
       )}
       {plan && <Details {...plan} />}
     </>

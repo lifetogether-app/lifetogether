@@ -1,6 +1,7 @@
 import { Lock, Pencil, Users } from "lucide-react"
 import { type FormEvent, useEffect, useState } from "react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
 import {
   type ApiError,
@@ -214,11 +215,7 @@ function NoteForm({
           />
         </div>
       )}
-      {problem && (
-        <p role="alert" className="mt-4">
-          {problem}
-        </p>
-      )}
+      {problem && <ErrorMessage>{problem}</ErrorMessage>}
     </form>
   )
 }

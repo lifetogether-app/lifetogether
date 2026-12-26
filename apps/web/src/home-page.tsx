@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
+import { LoadError } from "@/components/load-error"
 import { PageBody } from "@/components/page-body"
 import { TextLink } from "@/components/text-link"
 import { buttonVariants } from "@/components/ui/button"
@@ -14,12 +15,12 @@ import { PlanCover } from "@/plans/plan-cover"
 /** Opens on one reading, however many plans someone has. */
 export function HomePage() {
   const today = useToday()
-  const { data: runs, isLoadingError } = useQuery(planRunsQuery(today))
+  const { data: runs, isLoadingError, refetch } = useQuery(planRunsQuery(today))
 
   if (isLoadingError) {
     return (
       <PageBody>
-        <p role="alert">Couldn't load your plans. Please try again.</p>
+        <LoadError onRetry={refetch}>Couldn't load your plans.</LoadError>
       </PageBody>
     )
   }

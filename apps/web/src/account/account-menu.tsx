@@ -1,6 +1,7 @@
 import { Avatar } from "@base-ui/react/avatar"
 import { Menu } from "@base-ui/react/menu"
 import { useState } from "react"
+import { ErrorMessage } from "@/components/error-message"
 import { authClient } from "@/lib/auth"
 
 export type User = { name: string; image?: string | null }
@@ -48,9 +49,9 @@ export function AccountMenu({ user }: { user: User }) {
               </Menu.Item>
             </Menu.Group>
             {failed && (
-              <p role="alert" className="px-3 py-2">
+              <ErrorMessage className="px-3 py-2">
                 Sign-out didn't work. Please try again.
-              </p>
+              </ErrorMessage>
             )}
           </Menu.Popup>
         </Menu.Positioner>

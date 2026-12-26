@@ -1,19 +1,18 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
+import { LoadError } from "@/components/load-error"
 import { PageTitle } from "@/components/page-title"
 import { plansQuery } from "@/lib/queries"
 import { PlanCover } from "@/plans/plan-cover"
 
 export function ChoosePlan() {
-  const { data: plans, isLoadingError } = useQuery(plansQuery)
+  const { data: plans, isLoadingError, refetch } = useQuery(plansQuery)
 
   return (
     <>
       <PageTitle>Choose a plan</PageTitle>
       {isLoadingError && (
-        <p role="alert" className="mt-5">
-          Couldn't load the plans. Please try again.
-        </p>
+        <LoadError onRetry={refetch}>Couldn't load the plans.</LoadError>
       )}
       <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-7 md:mt-9 md:grid-cols-4 md:gap-12">
         {plans?.map((plan) => (

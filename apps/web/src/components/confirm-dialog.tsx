@@ -1,5 +1,6 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { useState } from "react"
+import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
 
 /** Asks whether something is really wanted before doing it. */
@@ -60,11 +61,7 @@ export function ConfirmDialog({
           <AlertDialog.Description className="mt-3">
             {description}
           </AlertDialog.Description>
-          {failed && (
-            <p role="alert" className="mt-4">
-              {failedMessage}
-            </p>
-          )}
+          {failed && <ErrorMessage>{failedMessage}</ErrorMessage>}
           <div className="mt-6 grid gap-3">
             <Button
               variant={destructive ? "destructive" : "default"}
