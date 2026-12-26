@@ -4,24 +4,37 @@ import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth"
 
-export function SignInButton({ returnTo }: { returnTo: string }) {
+const messages: Record<string, string> = {
+  invite_only:
+    "LifeTogether is invite-only for now. Ask someone who uses it for a new link.",
+}
+
+export function SignInButton({
+  returnTo,
+  invite,
+}: {
+  returnTo: string
+  /** The code of an invite, which someone new needs to get in. */
+  invite?: string
+}) {
   // A sign-in that fails at Google comes back with ?error=<code>.
-  const [failed, setFailed] = useState(() =>
-    new URLSearchParams(window.location.search).has("error"),
+  const [problem, setProblem] = useState(() =>
+    new URLSearchParams(window.location.search).get("error"),
   )
   const [pending, setPending] = useState(false)
 
   async function signIn() {
-    setFailed(false)
+    setProblem(null)
     setPending(true)
     // On success this leaves for Google, so the button stays disabled.
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: returnTo,
       errorCallbackURL: returnTo,
+      additionalData: { invite },
     })
     if (error) {
-      setFailed(true)
+      setProblem("failed")
       setPending(false)
     }
   }
@@ -36,8 +49,10 @@ export function SignInButton({ returnTo }: { returnTo: string }) {
         <img src={googleLogo} alt="" className="size-5" />
         Sign in with Google
       </Button>
-      {failed && (
-        <ErrorMessage>Sign-in didn't work. Please try again.</ErrorMessage>
+      {problem && (
+        <ErrorMessage className="max-w-100">
+          {messages[problem] ?? "Sign-in didn't work. Please try again."}
+        </ErrorMessage>
       )}
     </>
   )

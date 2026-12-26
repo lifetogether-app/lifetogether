@@ -22,6 +22,9 @@ _Life Together_.
 ## How it works
 
 - People sign in with Google only.
+- The app is invite-only for now. Someone new needs an invite link, to a plan or
+  to the app, or an email on the approved list. The API's `SIGN_UPS` setting
+  opens it to anyone. Before that, limit how much ESV text each person can load.
 - Home opens on one reading: the next one that isn't finished, from today on.
   "Calendar" and "Your plans" are small links below it. Someone without a plan
   sees the plans to choose from.
@@ -55,6 +58,8 @@ _Life Together_.
   others" gives a link that works for 7 days. Anyone reading the plan can send
   one, and it shows who it is from before signing in. Someone who joins late
   starts from that day's reading.
+- "Invite a friend", in the account menu, gives a link to the app itself. The
+  friend chooses their own plan. It also works for 7 days.
 - "Your plans" names the others reading each plan.
 - Ending a plan archives it. Plan runs are never deleted, because notes belong to
   them. When others are reading it too, this is called leaving, and they carry

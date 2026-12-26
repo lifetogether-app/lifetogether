@@ -16,6 +16,7 @@ export function stubGoogle(person: {
   sub: string
   name: string
   email: string
+  email_verified?: boolean
 }) {
   const now = Math.floor(Date.now() / 1000)
   const unsigned = `${encode({ alg: "RS256", kid: "test" })}.${encode({

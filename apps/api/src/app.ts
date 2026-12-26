@@ -1,6 +1,7 @@
 import type { Db } from "@lifetogether/db"
 import { Hono } from "hono"
 import { z } from "zod"
+import { createAppInvite, findAppInvite } from "./app-invites.ts"
 import type { Auth } from "./auth.ts"
 import { type EsvClient, esvUrl } from "./bible/esv.ts"
 import { acceptInvite, createInvite, findInvite } from "./plans/invites.ts"
@@ -74,7 +75,9 @@ export function createApp({ db, auth, esv }: Dependencies) {
 
   // Someone invited sees what to before they sign in.
   app.get("/api/invites/:code", async (c) => {
-    const invite = await findInvite(db, c.req.param("code"))
+    const code = c.req.param("code")
+    const invite =
+      (await findInvite(db, code)) ?? (await findAppInvite(db, code))
     return invite ? c.json(invite) : c.json({ error: "No such invite" }, 404)
   })
 
@@ -235,6 +238,10 @@ export function createApp({ db, auth, esv }: Dependencies) {
       ? c.json(invite, 201)
       : c.json({ error: "No such plan run" }, 404)
   })
+
+  app.post("/api/invites", async (c) =>
+    c.json(await createAppInvite(db, c.get("userId")), 201),
+  )
 
   app.post("/api/invites/:code/accept", async (c) => {
     const joined = await acceptInvite(db, {

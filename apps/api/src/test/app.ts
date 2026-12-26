@@ -1,6 +1,7 @@
 import type { Db } from "@lifetogether/db"
 import { createApp } from "../app.ts"
 import type { EsvClient } from "../bible/esv.ts"
+import type { SignUps } from "../sign-ups.ts"
 import { APP_URL, createTestAuth } from "./auth.ts"
 import { stubGoogle } from "./fake-google.ts"
 
@@ -15,8 +16,9 @@ export const cookiesFrom = (res: Response) =>
 export function createTestApp(
   db: Db,
   esv: EsvClient = { getPassageText: async () => null },
+  signUps?: SignUps,
 ) {
-  const app = createApp({ db, auth: createTestAuth(db), esv })
+  const app = createApp({ db, auth: createTestAuth(db, signUps), esv })
 
   const get = (path: string, cookie = "") =>
     app.request(`${APP_URL}${path}`, { headers: { cookie } })
@@ -28,10 +30,11 @@ export function createTestApp(
       body: JSON.stringify(body),
     })
 
-  async function startSignIn() {
+  async function startSignIn(invite?: string) {
     const res = await post("/api/auth/sign-in/social", {
       provider: "google",
       callbackURL: "/",
+      additionalData: { invite },
     })
     const { url } = (await res.json()) as { url: string }
     return { googleUrl: new URL(url), cookie: cookiesFrom(res) }
@@ -41,9 +44,12 @@ export function createTestApp(
     get(`/api/auth/callback/google?${new URLSearchParams(query)}`, cookie)
 
   /** Signs in through a stand-in Google. Undo with vi.unstubAllGlobals(). */
-  async function signIn(person: Parameters<typeof stubGoogle>[0]) {
+  async function signIn(
+    person: Parameters<typeof stubGoogle>[0],
+    invite?: string,
+  ) {
     stubGoogle(person)
-    const { googleUrl, cookie } = await startSignIn()
+    const { googleUrl, cookie } = await startSignIn(invite)
     const state = googleUrl.searchParams.get("state") ?? ""
     return returnFromGoogle({ code: "test-code", state }, cookie)
   }

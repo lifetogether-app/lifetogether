@@ -1,8 +1,12 @@
 import { Avatar } from "@base-ui/react/avatar"
 import { Menu } from "@base-ui/react/menu"
 import { useState } from "react"
+import { Link } from "react-router"
 import { ErrorMessage } from "@/components/error-message"
 import { authClient } from "@/lib/auth"
+
+const item =
+  "flex min-h-11 cursor-pointer items-center rounded-lg px-3 outline-none data-highlighted:bg-background"
 
 export type User = { name: string; image?: string | null }
 
@@ -39,11 +43,18 @@ export function AccountMenu({ user }: { user: User }) {
               <Menu.GroupLabel className="truncate px-3 py-2 font-medium">
                 {user.name}
               </Menu.GroupLabel>
+              <Menu.LinkItem
+                closeOnClick
+                render={<Link to="/invite-friend" />}
+                className={item}
+              >
+                Invite a friend
+              </Menu.LinkItem>
               {/* Stays open so that a failed sign-out can be seen. */}
               <Menu.Item
                 closeOnClick={false}
                 onClick={signOut}
-                className="flex min-h-11 cursor-pointer items-center rounded-lg px-3 outline-none data-highlighted:bg-background"
+                className={item}
               >
                 Sign out
               </Menu.Item>

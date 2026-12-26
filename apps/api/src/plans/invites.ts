@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto"
 import {
   type Db,
   planRunInvites,
@@ -8,9 +7,8 @@ import {
   users,
 } from "@lifetogether/db"
 import { and, eq, gt } from "drizzle-orm"
+import { inviteExpiry, newInviteCode } from "../invite-codes.ts"
 import { isFollowing } from "./plan-runs.ts"
-
-const lifetime = 7 * 24 * 60 * 60 * 1000
 
 /** Returns null if this person is not following the run. */
 export async function createInvite(
@@ -25,12 +23,12 @@ export async function createInvite(
     )
   if (!following) return null
 
-  const code = randomBytes(16).toString("base64url")
+  const code = newInviteCode()
   await db.insert(planRunInvites).values({
     code,
     planRunId: run.id,
     createdBy: run.userId,
-    expiresAt: new Date(Date.now() + lifetime),
+    expiresAt: inviteExpiry(),
   })
   return { code }
 }

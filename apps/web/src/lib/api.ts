@@ -177,7 +177,14 @@ export const createInvite = (planRunId: string) =>
     {},
   )
 
-export type Invite = { invitedBy: string; planName: string }
+/** Makes a link to the app itself. */
+export const createAppInvite = () => post<{ code: string }>("/api/invites", {})
+
+export type Invite = {
+  invitedBy: string
+  /** Null for an invite to the app itself. */
+  planName: string | null
+}
 
 /** Fails with 404 once the invite has expired. */
 export const getInvite = (code: string) =>

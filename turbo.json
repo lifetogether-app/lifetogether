@@ -11,12 +11,14 @@
       "persistent": true,
       "passThroughEnv": [
         "APP_URL",
+        "APPROVED_EMAILS",
         "BETTER_AUTH_SECRET",
         "DATABASE_URL",
         "ESV_API_KEY",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
-        "PORT"
+        "PORT",
+        "SIGN_UPS"
       ]
     },
     "typecheck": {

@@ -1,5 +1,6 @@
 import { Link, Navigate, Outlet, Route, Routes } from "react-router"
 import { AccountMenu, type User } from "@/account/account-menu"
+import { InviteFriendPage } from "@/account/invite-friend-page"
 import { SignInPage } from "@/account/sign-in-page"
 import { BackLink } from "@/components/back-link"
 import { LoadError } from "@/components/load-error"
@@ -96,6 +97,7 @@ function MainScreens({ user }: { user: User }) {
           <Route path="/plans/:id/start" element={<StartPlanPage />} />
           <Route path="/your-plans" element={<YourPlansPage />} />
           <Route path="/edit/:id" element={<EditPlanPage />} />
+          <Route path="/invite-friend" element={<InviteFriendPage />} />
           <Route path="/invite/:id" element={<InvitePage />} />
           <Route path="/join/:code" element={<JoinPage signedIn />} />
         </Route>
