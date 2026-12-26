@@ -41,9 +41,7 @@ export function YourNotes({
 
   return (
     <section>
-      <h2 className="font-heading text-[28px] leading-tight tracking-[-0.02em] md:text-3xl">
-        Your notes
-      </h2>
+      <h2 className="heading-section">Your notes</h2>
       {!note && (
         <NoteForm
           key="new"

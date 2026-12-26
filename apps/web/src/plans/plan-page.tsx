@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { PageTitle } from "@/components/page-title"
 import { buttonVariants } from "@/components/ui/button"
 import type { PlanDetails } from "@/lib/api"
 import { planQuery } from "@/lib/queries"
@@ -31,9 +32,7 @@ function Details({ id, name, days, description, sections }: PlanDetails) {
         <PlanCover name={name} className="w-29 md:w-60" />
       </div>
       <div className="md:col-start-2">
-        <h1 className="font-heading text-[34px] leading-tight tracking-[-0.025em] md:text-6xl">
-          {name}
-        </h1>
+        <PageTitle>{name}</PageTitle>
         <p className="mt-2 text-muted-foreground">{days} readings</p>
       </div>
       <div className="col-span-2 md:col-span-1 md:col-start-2">

@@ -90,7 +90,7 @@ export function DatesForm({
         {finish ? (
           <>
             You'll finish on{" "}
-            <span className="block font-heading text-[32px] text-foreground leading-tight tracking-[-0.02em] md:text-4xl">
+            <span className="block heading-section text-foreground">
               {formatFullDate(finish)}
             </span>
           </>

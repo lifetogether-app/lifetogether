@@ -27,7 +27,7 @@ export function CalendarDay({
       </p>
       {day ? (
         <>
-          <h2 className="mt-1 text-balance font-heading text-[40px] leading-[1.1] tracking-[-0.03em]">
+          <h2 className="mt-1 text-balance heading-reference md:text-[44px]">
             {day.references.join(", ")}
           </h2>
           {day.reflection && <Note {...day.reflection} />}

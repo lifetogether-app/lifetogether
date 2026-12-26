@@ -77,6 +77,8 @@ Calm, soft and simple, like a well-made Bible.
 - Colours are defined in `apps/web/src/index.css`. The soft red, `ribbon`, is an
   accent.
 - Newsreader is for headings and Scripture. Instrument Sans is for the rest.
+- Headings come in three sizes: Bible references, page titles and section
+  titles. Only Home and the sign-in page have larger lettering of their own.
 - Plans are drawn as plain books. Only the Bible on the sign-in page has a
   cross.
 - The reading page has no top bar, and its text is centred on wide screens. The

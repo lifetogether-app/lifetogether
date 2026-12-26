@@ -148,7 +148,7 @@ export function ReadingPage() {
 function PassageSection({ reference, url, text }: Passage) {
   return (
     <section className="mb-10">
-      <h1 className="mt-1 mb-6 pr-12 font-heading text-[44px] leading-tight tracking-[-0.025em] md:mb-9 md:text-6xl">
+      <h1 className="mt-1 mb-6 pr-12 text-balance heading-reference md:mb-9">
         {reference}
       </h1>
       {text ? (

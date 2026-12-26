@@ -55,9 +55,7 @@ function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
     <li className="flex items-center gap-4.5 border-b py-3.5 md:block md:border-0 md:py-0">
       <PlanCover name={run.planName} className="w-18 md:w-44" />
       <div className="min-w-0 flex-1 md:mt-2">
-        <h2 className="font-heading text-[25px] leading-tight tracking-[-0.02em] md:text-3xl">
-          {run.planName}
-        </h2>
+        <h2 className="heading-section">{run.planName}</h2>
         <p className="mt-1 text-muted-foreground">
           {describeNextReading(run, today)}
           {reference && `, ${reference}`}
