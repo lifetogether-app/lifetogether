@@ -118,9 +118,9 @@ export type Reading = {
 }
 
 /** Null on a day without a reading. */
-export const getReading = (planRunId: string, today: string) =>
+export const getReading = (planRunId: string, date: string) =>
   request<Reading | null>(
-    `/api/plan-runs/${encodeURIComponent(planRunId)}/reading?today=${today}`,
+    `/api/plan-runs/${encodeURIComponent(planRunId)}/reading?date=${date}`,
   )
 
 export const finishReading = (planRunId: string, date: string) =>

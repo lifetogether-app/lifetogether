@@ -84,7 +84,7 @@ const addAndGetId = async () =>
 
 async function reflectionOn(date: string, cookie = joshua) {
   const res = await app.get(
-    `/api/plan-runs/${runId}/reading?today=${date}`,
+    `/api/plan-runs/${runId}/reading?date=${date}`,
     cookie,
   )
   return ((await res.json()) as { reflection: object | null }).reflection
@@ -178,7 +178,7 @@ it("stay shared after their author leaves", async () => {
 
 it("come with whether anyone else is reading", async () => {
   const hasOthers = async () => {
-    const path = `/api/plan-runs/${runId}/reading?today=2027-01-05`
+    const path = `/api/plan-runs/${runId}/reading?date=2027-01-05`
     const res = await app.get(path, joshua)
     return ((await res.json()) as { hasOthers: boolean }).hasOthers
   }

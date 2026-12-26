@@ -173,7 +173,7 @@ describe("the reading", () => {
   const readingOn = async (today: string, cookie = joshua) => {
     const [run] = await db.select().from(planRuns)
     const res = await get(
-      `/api/plan-runs/${run?.id}/reading?today=${today}`,
+      `/api/plan-runs/${run?.id}/reading?date=${today}`,
       cookie,
     )
     expect(res.status).toBe(200)
@@ -246,7 +246,7 @@ describe("the reading", () => {
     const statusOf = async (path: string) =>
       (await get(`/api/plan-runs/${path}`, joshua)).status
 
-    expect(await statusOf("nonsense/reading?today=2027-01-05")).toBe(400)
+    expect(await statusOf("nonsense/reading?date=2027-01-05")).toBe(400)
     expect(await statusOf(`${id}/reading`)).toBe(400)
   })
 })
@@ -261,7 +261,7 @@ const finish = async (id: string, date: string, cookie = joshua) =>
 
 describe("finishing a reading", () => {
   const isFinished = async (id: string, date: string, cookie = joshua) => {
-    const res = await get(`/api/plan-runs/${id}/reading?today=${date}`, cookie)
+    const res = await get(`/api/plan-runs/${id}/reading?date=${date}`, cookie)
     return ((await res.json()) as { finished: boolean }).finished
   }
 
@@ -355,7 +355,7 @@ describe("undoing a finished reading", () => {
     ])
     expect(await db.select().from(completedDays)).toMatchObject([{ day: 2 }])
     const res = await get(
-      `/api/plan-runs/${id}/reading?today=2027-01-05`,
+      `/api/plan-runs/${id}/reading?date=2027-01-05`,
       joshua,
     )
     expect(await res.json()).toMatchObject({
@@ -599,7 +599,7 @@ describe("ending a plan", () => {
 
     expect(await plansOn("2027-01-05")).toEqual([])
     const reading = await get(
-      `/api/plan-runs/${id}/reading?today=2027-01-05`,
+      `/api/plan-runs/${id}/reading?date=2027-01-05`,
       joshua,
     )
     expect(await reading.json()).toBeNull()
