@@ -18,6 +18,7 @@ const run = {
   hasStarted: true,
   next: { date: "2027-01-05", references: ["Matthew 3"] },
   readingsLeft: 258,
+  earliestDate: "2027-01-05",
   weekdays: [1, 2, 3, 4, 5],
 }
 
@@ -65,6 +66,18 @@ it("moves the rest of the plan to other dates, then goes home", async () => {
     startDate: "2027-01-10",
     weekdays: [2, 3, 4, 5],
   })
+})
+
+it("cannot move readings onto a day that is already finished", async () => {
+  vi.mocked(getPlanRun).mockResolvedValue({
+    ...run,
+    next: { date: "2027-01-06", references: ["Matthew 4"] },
+    earliestDate: "2027-01-06",
+  })
+  openPage()
+
+  const date = await screen.findByLabelText("Continue from")
+  expect(date).toHaveProperty("min", "2027-01-06")
 })
 
 it("moves the start of a plan that has not begun", async () => {

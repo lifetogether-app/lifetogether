@@ -192,3 +192,26 @@ export const planRunParticipants = pgTable(
     index().on(t.userId),
   ],
 )
+
+/** The days each person has finished reading. A missed day has no row. */
+export const completedDays = pgTable(
+  "completed_days",
+  {
+    planRunId: uuid("plan_run_id")
+      .notNull()
+      .references(() => planRuns.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // Has no foreign key to plan_run_days, because changing a run's dates
+    // replaces those rows.
+    day: integer("day").notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.planRunId, t.userId, t.day] }),
+    index().on(t.userId),
+  ],
+)

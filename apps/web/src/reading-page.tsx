@@ -1,27 +1,32 @@
 import { useEffect, useState } from "react"
-import { useParams } from "react-router"
+import { Link, useParams } from "react-router"
 import { BackLink } from "@/back-link"
-import { getReading, type Passage } from "@/lib/api"
+import { Button, buttonVariants } from "@/components/ui/button"
+import {
+  finishReading,
+  getReading,
+  type Passage,
+  type Reading,
+} from "@/lib/api"
 import { formatDate } from "@/lib/dates"
 import { useToday } from "@/lib/use-today"
+import { cn } from "@/lib/utils"
 import { PassageText } from "@/passage-text"
 
 export function ReadingPage() {
   const { id = "" } = useParams()
   const today = useToday()
-  const [passages, setPassages] = useState<Passage[]>()
+  // Null on a day without a reading.
+  const [reading, setReading] = useState<Reading | null>()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     setFailed(false)
-    setPassages(undefined)
-    getReading(id, today).then(
-      (reading) => setPassages(reading?.passages ?? []),
-      () => setFailed(true),
-    )
+    setReading(undefined)
+    getReading(id, today).then(setReading, () => setFailed(true))
   }, [id, today])
 
-  const hasText = passages?.some(({ text }) => text)
+  const hasText = reading?.passages.some(({ text }) => text)
 
   return (
     <div className="min-h-dvh bg-card px-6 pt-2 pb-12 md:pt-5 md:pb-20">
@@ -38,12 +43,26 @@ export function ReadingPage() {
               Couldn't load today's reading. Please try again.
             </p>
           )}
-          {passages?.length === 0 && (
+          {reading === null && (
             <p className="mt-4">There's no reading today.</p>
           )}
-          {passages?.map((passage) => (
+          {reading?.passages.map((passage) => (
             <PassageSection key={passage.reference} {...passage} />
           ))}
+          {reading && (
+            <Finish
+              finished={reading.finished}
+              onFinish={async () => {
+                await finishReading(id, today)
+                // Leaves the page alone if it has moved on to another day.
+                setReading((current) =>
+                  current === reading
+                    ? { ...reading, finished: true }
+                    : current,
+                )
+              }}
+            />
+          )}
           {hasText && <EsvCopyright />}
         </main>
       </div>
@@ -71,6 +90,61 @@ function PassageSection({ reference, url, text }: Passage) {
         {text ? "Open on ESV.org" : "Read it on ESV.org"}
       </a>
     </section>
+  )
+}
+
+function Finish({
+  finished,
+  onFinish,
+}: {
+  finished: boolean
+  onFinish: () => Promise<void>
+}) {
+  const [pending, setPending] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function finish() {
+    setFailed(false)
+    setPending(true)
+    try {
+      await onFinish()
+    } catch {
+      setFailed(true)
+    }
+    setPending(false)
+  }
+
+  return (
+    <div className="mb-10 border-t pt-8" aria-live="polite">
+      {finished ? (
+        <>
+          <p>You've finished today's reading.</p>
+          <Link
+            to="/"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "mt-5 w-full border-navy text-navy md:w-auto",
+            )}
+          >
+            Back to Home
+          </Link>
+        </>
+      ) : (
+        <Button
+          onClick={finish}
+          disabled={pending}
+          focusableWhenDisabled
+          className="h-14 w-full md:w-48"
+        >
+          Finish reading
+        </Button>
+      )}
+      {failed && (
+        <p role="alert" className="mt-4">
+          Couldn't save that you've finished. Please try again.
+        </p>
+      )}
+    </div>
   )
 }
 
