@@ -39,7 +39,6 @@ it.each([
 
 it.each([
   [404, /has expired/],
-  [409, /You've left this plan/],
   [503, /Couldn't join/],
 ])("says so when joining answers %s", async (status, text) => {
   vi.mocked(acceptInvite).mockRejectedValue(failure(status))

@@ -13,7 +13,7 @@ const leavePlan = {
   action: "Leave plan",
   title: "Leave this plan?",
   description:
-    "The others will carry on reading. You won't be able to join again.",
+    "The others will carry on reading. You'll need an invite link to join again.",
   failedMessage: "Couldn't leave the plan. Please try again.",
 }
 

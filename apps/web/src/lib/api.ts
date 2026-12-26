@@ -160,6 +160,5 @@ export type Invite = { invitedBy: string; planName: string }
 export const getInvite = (code: string) =>
   request<Invite>(`/api/invites/${encodeURIComponent(code)}`)
 
-/** Fails with 409 for someone who has left the plan. */
 export const acceptInvite = (code: string) =>
   post(`/api/invites/${encodeURIComponent(code)}/accept`, {})
