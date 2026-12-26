@@ -20,6 +20,7 @@ const run = {
   planName: "New Testament",
   hasStarted: true,
   next: { date: "2027-01-05", references: ["Matthew 3"] },
+  finishedToday: null,
 }
 const renderHome = () => render(<Home />, { wrapper: MemoryRouter })
 
@@ -111,4 +112,18 @@ it("says so when the plans cannot be loaded", async () => {
   expect((await screen.findByRole("alert")).textContent).toMatch(
     /Couldn't load/,
   )
+})
+
+it("leads back to today's reading once it is finished", async () => {
+  vi.mocked(getPlanRuns).mockResolvedValue([
+    {
+      ...run,
+      next: { date: "2027-01-06", references: ["Matthew 4"] },
+      finishedToday: ["Matthew 3"],
+    },
+  ])
+  renderHome()
+
+  const back = await screen.findByRole("link", { name: "Back to Matthew 3" })
+  expect(back.getAttribute("href")).toBe("/read/run")
 })

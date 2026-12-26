@@ -15,6 +15,11 @@ export type PlanRun = {
   next: { date: string; references: string[] } | null
 }
 
+export type ListedPlanRun = PlanRun & {
+  /** What today's reading was, once it is finished. */
+  finishedToday: string[] | null
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, init)
   if (!res.ok) throw new Error(`${path} answered ${res.status}`)
@@ -27,7 +32,7 @@ export const getPlan = (id: string) =>
   request<PlanDetails>(`/api/plans/${encodeURIComponent(id)}`)
 
 export const getPlanRuns = (today: string) =>
-  request<PlanRun[]>(`/api/plan-runs?today=${today}`)
+  request<ListedPlanRun[]>(`/api/plan-runs?today=${today}`)
 
 export type PlanRunDetails = PlanRun & {
   readingsLeft: number

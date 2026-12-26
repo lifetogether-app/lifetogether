@@ -213,7 +213,7 @@ export async function endPlanRun(db: Db, run: { id: string; userId: string }) {
 
 /**
  * The plans this person is following, newest first. Each comes with its next
- * unfinished reading, from `today` on.
+ * unfinished reading, from `today` on, and today's if it is finished.
  */
 export async function listPlanRuns(db: Db, userId: string, today: string) {
   const runs = await db
@@ -227,6 +227,7 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
   return Promise.all(
     runs.map(async ({ id, planId, planName }) => {
       const [next] = await findDaysLeft(db, { id, userId, today }).limit(1)
+      const todays = await findReading(db, { id, userId, date: today })
       return {
         id,
         planName,
@@ -238,6 +239,7 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
               references: await findReferences(db, planId, next.day),
             }
           : null,
+        finishedToday: todays?.finished ? todays.references : null,
       }
     }),
   )

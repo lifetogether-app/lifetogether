@@ -29,6 +29,8 @@ _Life Together_.
   plan.
 - "Finish reading" is a button at the end of the chapter. It works on the day
   itself, and can't be undone from the reading page.
+- Once today's reading is finished, Home and "Your plans" link back to it until
+  the day is over.
 - After finishing, people can write under "Your notes", with the hint "A
   reflection, a prayer, or a question". Notes are saved with a Save button, not
   by themselves. They are private, and can be edited or deleted.
