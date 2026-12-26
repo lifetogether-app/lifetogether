@@ -59,7 +59,7 @@ function MainScreens({ user }: { user: User }) {
 function Page({ user, children }: { user?: User; children: React.ReactNode }) {
   return (
     <>
-      <header className="border-b">
+      <header>
         <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-6 md:h-18">
           <Link
             to="/"
