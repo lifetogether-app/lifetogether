@@ -25,21 +25,21 @@ git push origin main:production
 
 One project with two environments, `staging` and `production`. In each:
 
-1. Add a Postgres 17 database.
+1. Add a Postgres 18 database.
 2. Add a service from this repository, on the environment's branch. It finds the
    `Dockerfile` and [`railway.json`](../railway.json) at the root.
 3. Set its variables, which [`.env.example`](../.env.example) describes:
 
-   | Variable               | Value                                                  |
-   | ---------------------- | ------------------------------------------------------ |
-   | `DATABASE_URL`         | `${{Postgres.DATABASE_URL}}`                           |
-   | `APP_URL`              | The web address, with `https://` and no slash after    |
-   | `BETTER_AUTH_SECRET`   | A new one for each environment                         |
-   | `GOOGLE_CLIENT_ID`     | From the environment's own Google client               |
-   | `GOOGLE_CLIENT_SECRET` | From the same client                                   |
-   | `APPROVED_EMAILS`      | At least one, or nobody can get in to invite others    |
-   | `SIGN_UPS`             | Leave out                                              |
-   | `ESV_API_KEY`          | Production only, so that testing doesn't use its quota |
+   | Variable               | Value                                               |
+   | ---------------------- | --------------------------------------------------- |
+   | `DATABASE_URL`         | `${{Postgres.DATABASE_URL}}`                        |
+   | `APP_URL`              | The web address, with `https://` and no slash after |
+   | `BETTER_AUTH_SECRET`   | A new one for each environment                      |
+   | `GOOGLE_CLIENT_ID`     | From the environment's own Google client            |
+   | `GOOGLE_CLIENT_SECRET` | From the same client                                |
+   | `APPROVED_EMAILS`      | At least one, or nobody can get in to invite others |
+   | `SIGN_UPS`             | Leave out                                           |
+   | `ESV_API_KEY`          | The same one everywhere                             |
 
    Railway sets `PORT` itself.
 

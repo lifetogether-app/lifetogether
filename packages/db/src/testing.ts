@@ -4,7 +4,7 @@ import { runMigrations } from "./migrate.ts"
 
 /** Starts a throwaway, fully migrated Postgres. Needs Docker. */
 export async function startTestDatabase() {
-  const container = await new PostgreSqlContainer("postgres:17-alpine").start()
+  const container = await new PostgreSqlContainer("postgres:18-alpine").start()
   const url = container.getConnectionUri()
   await runMigrations(url)
   const db = createDb(url)
