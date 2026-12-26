@@ -59,11 +59,7 @@ function Join({ code }: { code: string }) {
     } catch (error) {
       const { status } = error as ApiError
       setProblem(
-        status === 404
-          ? expired
-          : status === 409
-            ? "You've left this plan, so you can't join it again."
-            : "Couldn't join the plan. Please try again.",
+        status === 404 ? expired : "Couldn't join the plan. Please try again.",
       )
       setPending(false)
     }

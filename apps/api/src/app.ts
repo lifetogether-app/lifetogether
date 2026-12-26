@@ -211,15 +211,11 @@ export function createApp({ db, auth, esv }: Dependencies) {
   })
 
   app.post("/api/invites/:code/accept", async (c) => {
-    const result = await acceptInvite(db, {
+    const joined = await acceptInvite(db, {
       code: c.req.param("code"),
       userId: c.get("userId"),
     })
-    if (result === "expired") return c.json({ error: "No such invite" }, 404)
-    if (result === "left") {
-      return c.json({ error: "This person has left the plan" }, 409)
-    }
-    return c.json({})
+    return joined ? c.json({}) : c.json({ error: "No such invite" }, 404)
   })
 
   /** What others have shared about one day's reading. */

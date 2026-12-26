@@ -68,7 +68,7 @@ Plans and Bible books are added by migrations.
 - Someone can follow several plans, but the app is designed around one.
 - Ending a plan sets the participant's `ended_at`. Runs, their days and their
   participants are never deleted for this, because reflections will belong to
-  them. An ended plan can't be picked up again.
+  them. An ended plan can only be picked up again through an invite link.
 
 **Planned** fields:
 
@@ -91,7 +91,8 @@ Plans and Bible books are added by migrations.
   does.
 - Anyone following the run can create a link. It shows the run's plan and who
   made the link, even to someone who isn't signed in.
-- A link doesn't bring back someone who has left the run.
+- A link also brings back someone who has left the run, which empties their
+  `ended_at`. Their completed days and reflections are still there.
 - These links are for runs without a group. A group's runs are joined through
   the group.
 

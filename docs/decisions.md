@@ -49,7 +49,7 @@ _Life Together_.
 - "Your plans" names the others reading each plan.
 - Ending a plan archives it. Plan runs are never deleted, because notes belong to
   them. When others are reading it too, this is called leaving, and they carry
-  on.
+  on. An invite link lets someone back in.
 
 ## Planned
 

@@ -126,14 +126,26 @@ it("changes nothing for someone already reading", async () => {
   expect(await db.select().from(planRunParticipants)).toEqual(before)
 })
 
-it("does not bring back someone who has left", async () => {
+it("brings back someone who has left, with what they had finished", async () => {
   const code = await inviteCode()
   const grace = await signInAs("Grace")
   await accept(code, grace)
+  await app.post(
+    `/api/plan-runs/${runId}/finish`,
+    { date: "2027-01-05" },
+    grace,
+  )
   await app.post(`/api/plan-runs/${runId}/end`, {}, grace)
-
-  expect(await accept(code, grace)).toBe(409)
   expect(await plansOn("2027-01-05", grace)).toEqual([])
+
+  expect(await accept(code, grace)).toBe(200)
+
+  expect(await plansOn("2027-01-05", grace)).toMatchObject([
+    { id: runId, finishedToday: ["Matthew 3"] },
+  ])
+  expect(await plansOn("2027-01-05", joshua)).toMatchObject([
+    { others: ["Grace"] },
+  ])
 })
 
 it("can be made by anyone reading the plan, and nobody else", async () => {

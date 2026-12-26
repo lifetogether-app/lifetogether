@@ -47,7 +47,10 @@ export async function findInvite(db: Db, code: string) {
   return invite ?? null
 }
 
-/** Joining a run again changes nothing, even for someone who has left it. */
+/**
+ * Adds this person to the run, or brings them back if they had left it. Returns
+ * false if the invite does not exist or has expired.
+ */
 export async function acceptInvite(
   db: Db,
   { code, userId }: { code: string; userId: string },
@@ -56,20 +59,16 @@ export async function acceptInvite(
     .select({ planRunId: planRunInvites.planRunId })
     .from(planRunInvites)
     .where(isCurrent(code))
-  if (!invite) return "expired"
+  if (!invite) return false
 
-  const { planRunId } = invite
   await db
     .insert(planRunParticipants)
-    .values({ planRunId, userId })
-    .onConflictDoNothing()
-  const [following] = await db
-    .select({ id: planRunParticipants.planRunId })
-    .from(planRunParticipants)
-    .where(
-      and(eq(planRunParticipants.planRunId, planRunId), isFollowing(userId)),
-    )
-  return following ? "joined" : "left"
+    .values({ planRunId: invite.planRunId, userId })
+    .onConflictDoUpdate({
+      target: [planRunParticipants.planRunId, planRunParticipants.userId],
+      set: { endedAt: null },
+    })
+  return true
 }
 
 const isCurrent = (code: string) =>
