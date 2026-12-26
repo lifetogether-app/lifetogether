@@ -38,6 +38,10 @@ _Life Together_.
 - "Edit plan" moves the remaining readings to new dates. Past dates and finished
   readings stay. Only the person who started the plan can do this, because it
   moves everyone's readings.
+- People read together by joining the same plan, on the same dates. "Invite
+  others" gives a link that works for 7 days. Anyone reading the plan can send
+  one, and it shows who it is from before signing in. Someone who joins late
+  starts from that day's reading.
 - "Your plans" names the others reading each plan.
 - Ending a plan archives it. Plan runs are never deleted, because notes belong to
   them. When others are reading it too, this is called leaving, and they carry
@@ -51,9 +55,6 @@ Agreed, but not built:
   sees it. Unchecking a day belongs here.
 - **Past readings:** a way to go back to an earlier day.
 - **Sharing notes:** a "Share with others" checkbox on each note.
-- **Reading together:** someone invites others to their plan with a link, and
-  everyone reads it on the same dates. Only the person who started the plan can
-  change its dates.
 - **Other people's notes:** out of sight until opened from a link.
 - **Groups:** for people who read several plans together. They come after the
   first release, as a second section beside the plans. There are no tabs until

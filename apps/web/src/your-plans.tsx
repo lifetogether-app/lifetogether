@@ -83,10 +83,19 @@ function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
         <Link
           to={`/edit/${run.id}`}
           aria-label={`Edit plan: ${run.planName}`}
-          className="inline-flex min-h-11 items-center font-medium text-navy"
+          className="mr-6 inline-flex min-h-11 items-center font-medium text-navy"
         >
           Edit plan
         </Link>
+        {run.next && (
+          <Link
+            to={`/invite/${run.id}`}
+            aria-label={`Invite others: ${run.planName}`}
+            className="inline-flex min-h-11 items-center font-medium text-navy"
+          >
+            Invite others
+          </Link>
+        )}
       </div>
       {run.next?.date === today && (
         <Link

@@ -96,3 +96,16 @@ it("names the others reading a plan", async () => {
 
   expect(await screen.findByText("With Grace, Joshua and Mei")).toBeDefined()
 })
+
+it("invites others to a plan until it is over", async () => {
+  vi.mocked(getPlanRuns).mockResolvedValue([
+    run,
+    { ...run, id: "over", next: null },
+  ])
+  openPage()
+
+  const invite = await screen.findAllByRole("link", { name: /^Invite others/ })
+  expect(invite.map((link) => link.getAttribute("href"))).toEqual([
+    "/invite/run",
+  ])
+})
