@@ -6,7 +6,7 @@ import { BackLink } from "@/components/back-link"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { finishReading, type Passage, undoFinishReading } from "@/lib/api"
-import { formatDate } from "@/lib/dates"
+import { formatDate, isDate } from "@/lib/dates"
 import { forgetPlanRuns, readingQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
@@ -17,13 +17,15 @@ const finishedToast = "finished"
 /** Longer than usual, so there is time to read it and reach the button. */
 const undoTime = 10_000
 
+/** Opens the date in the address, or today's reading without one. */
 export function ReadingPage() {
-  const { id = "" } = useParams()
+  const { id = "", date: chosen } = useParams()
   const today = useToday()
-  const [date, setDate] = useState(today)
+  const day = chosen && isDate(chosen) ? chosen : today
+  const [date, setDate] = useState(day)
   const [hasUnsavedNote, setHasUnsavedNote] = useState(false)
   // Moving on to a new day would throw away a note that isn't saved yet.
-  if (date !== today && !hasUnsavedNote) setDate(today)
+  if (date !== day && !hasUnsavedNote) setDate(day)
 
   // Null on a day without a reading.
   const { data: reading, isLoadingError } = useQuery(readingQuery(id, date))
@@ -88,11 +90,13 @@ export function ReadingPage() {
           </p>
           {isLoadingError && (
             <p role="alert" className="mt-4">
-              Couldn't load today's reading. Please try again.
+              Couldn't load this reading. Please try again.
             </p>
           )}
           {reading === null && (
-            <p className="mt-4">There's no reading today.</p>
+            <p className="mt-4">
+              There's no reading {date === today ? "today" : "on this day"}.
+            </p>
           )}
           {reading?.passages.map((passage) => (
             <PassageSection key={passage.reference} {...passage} />

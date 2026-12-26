@@ -27,9 +27,11 @@ _Life Together_.
   to choose from.
 - When several plans have an unfinished reading that day, Home shows the newest
   plan.
-- "Finish reading" is a button at the end of the chapter. It works on the day
-  itself. "Marked as finished" shows for 10 seconds with an Undo, and goes away
+- "Finish reading" is a button at the end of the chapter. It works on any day of
+  the plan, early or late. "Marked as finished" shows for 10 seconds with an Undo, and goes away
   early if someone starts writing a note.
+- The reading page opens today's reading, or another day's when the date is in
+  its address, as in `/read/<plan run>/2027-01-05`.
 - Once today's reading is finished, Home and "Your plans" link back to it until
   the day is over.
 - After finishing, people can write under "Your notes", with the hint "A

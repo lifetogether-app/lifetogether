@@ -53,6 +53,7 @@ export function App() {
     <Toaster>
       <Routes>
         <Route path="/read/:id" element={<ReadingPage />} />
+        <Route path="/read/:id/:date" element={<ReadingPage />} />
         <Route path="/read/:id/notes/:date" element={<OthersNotesPage />} />
         <Route path="*" element={<MainScreens user={session.user} />} />
       </Routes>

@@ -117,20 +117,20 @@ export function createApp({ db, auth, esv }: Dependencies) {
   })
 
   /**
-   * Today's passages with their text, and what the person wrote about them. Null
-   * on a day without a reading.
+   * One day's passages with their text, and what the person wrote about them.
+   * Null on a day without a reading.
    */
   app.get("/api/plan-runs/:id/reading", async (c) => {
     const id = z.uuid().safeParse(c.req.param("id"))
-    const today = calendarDate.safeParse(c.req.query("today"))
-    if (!id.success || !today.success) {
+    const date = calendarDate.safeParse(c.req.query("date"))
+    if (!id.success || !date.success) {
       return c.json({ error: "Invalid plan run or date" }, 400)
     }
 
     const reading = await findReading(db, {
       id: id.data,
       userId: c.get("userId"),
-      date: today.data,
+      date: date.data,
     })
     if (!reading) return c.json(null)
 
