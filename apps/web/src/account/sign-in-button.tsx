@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { Link } from "react-router"
 import googleLogo from "@/assets/google.svg"
 import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
@@ -54,6 +55,12 @@ export function SignInButton({
           {messages[problem] ?? "Sign-in didn't work. Please try again."}
         </ErrorMessage>
       )}
+      <Link
+        to="/privacy"
+        className="mt-3 flex min-h-11 w-fit items-center text-muted-foreground text-sm underline underline-offset-4"
+      >
+        Privacy
+      </Link>
     </>
   )
 }

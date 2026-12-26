@@ -192,3 +192,33 @@ it("takes a friend who is signed in to the plans", async () => {
     await screen.findByRole("heading", { name: "Choose a plan" }),
   ).toBeDefined()
 })
+
+it.each([
+  ["signed out", {}],
+  ["signed in", { data: { user: { name: "Joshua" } } }],
+  ["offline from the server", { error: { status: 503 } }],
+])("shows the privacy page to someone %s", (_, session) => {
+  givenSession(session)
+  renderApp("/privacy")
+
+  expect(screen.getByRole("heading", { name: "Privacy" })).toBeDefined()
+})
+
+it("links to the privacy page before sign-in", () => {
+  givenSession({})
+  renderApp()
+
+  fireEvent.click(screen.getByRole("link", { name: "Privacy" }))
+
+  expect(screen.getByRole("heading", { name: "Privacy" })).toBeDefined()
+})
+
+it("links to the privacy page from the account menu", async () => {
+  givenSession({ data: { user: { name: "Joshua" } } })
+  renderApp()
+
+  fireEvent.click(screen.getByRole("button", { name: "Your account" }))
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Privacy" }))
+
+  expect(await screen.findByRole("heading", { name: "Privacy" })).toBeDefined()
+})
