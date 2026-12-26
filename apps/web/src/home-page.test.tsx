@@ -1,7 +1,7 @@
 import { act, cleanup, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { Home } from "@/home"
+import { HomePage } from "@/home-page"
 import { getPlanRuns, getPlans } from "@/lib/api"
 import { renderWithQueries } from "@/test-utils"
 
@@ -27,7 +27,7 @@ const run = {
 const renderHome = () =>
   renderWithQueries(
     <MemoryRouter>
-      <Home />
+      <HomePage />
     </MemoryRouter>,
   )
 

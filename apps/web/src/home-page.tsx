@@ -11,7 +11,7 @@ import { describeNextReading } from "@/plans/next-reading"
 import { PlanCover } from "@/plans/plan-cover"
 
 /** Opens on one reading, however many plans someone has. */
-export function Home() {
+export function HomePage() {
   const today = useToday()
   const { data: runs, isLoadingError } = useQuery(planRunsQuery(today))
 

@@ -2,7 +2,7 @@ import { cleanup, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { getPlanRuns } from "@/lib/api"
-import { YourPlans } from "@/plans/your-plans"
+import { YourPlansPage } from "@/plans/your-plans-page"
 import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
@@ -27,7 +27,7 @@ const run = {
 const openPage = () =>
   renderWithQueries(
     <MemoryRouter>
-      <YourPlans />
+      <YourPlansPage />
     </MemoryRouter>,
   )
 

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { changePlanRunDates, endPlanRun, getPlanRun } from "@/lib/api"
-import { EditPlan } from "@/plans/edit-plan"
+import { EditPlanPage } from "@/plans/edit-plan-page"
 import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
@@ -34,7 +34,7 @@ const openPage = () =>
   renderWithQueries(
     <MemoryRouter initialEntries={["/edit/run"]}>
       <Routes>
-        <Route path="/edit/:id" element={<EditPlan />} />
+        <Route path="/edit/:id" element={<EditPlanPage />} />
         <Route path="/" element={<p>Home</p>} />
       </Routes>
     </MemoryRouter>,

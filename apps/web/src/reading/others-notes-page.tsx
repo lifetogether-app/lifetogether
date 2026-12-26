@@ -6,7 +6,7 @@ import { sharedReflectionsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 
 /** What others have shared about one day's reading. */
-export function OthersNotes() {
+export function OthersNotesPage() {
   const { id = "", date = "" } = useParams()
   const today = useToday()
   const {

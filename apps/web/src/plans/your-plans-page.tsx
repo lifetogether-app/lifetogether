@@ -11,7 +11,7 @@ import { describeNextReading } from "@/plans/next-reading"
 import { PlanCover } from "@/plans/plan-cover"
 
 /** Every plan someone is following, to read, edit or add to. */
-export function YourPlans() {
+export function YourPlansPage() {
   const today = useToday()
   const { data: runs, isLoadingError } = useQuery(planRunsQuery(today))
 

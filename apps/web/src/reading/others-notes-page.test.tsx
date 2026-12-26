@@ -2,7 +2,7 @@ import { cleanup, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { getSharedReflections } from "@/lib/api"
-import { OthersNotes } from "@/reading/others-notes"
+import { OthersNotesPage } from "@/reading/others-notes-page"
 import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
@@ -21,7 +21,7 @@ const openPage = (date = "2027-01-05") =>
     <MemoryRouter initialEntries={[`/read/run/notes/${date}`]}>
       <Routes>
         <Route path="/read/:id" element={<p>The reading</p>} />
-        <Route path="/read/:id/notes/:date" element={<OthersNotes />} />
+        <Route path="/read/:id/notes/:date" element={<OthersNotesPage />} />
       </Routes>
     </MemoryRouter>,
   )

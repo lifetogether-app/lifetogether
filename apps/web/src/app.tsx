@@ -1,19 +1,19 @@
 import { Link, Navigate, Outlet, Route, Routes } from "react-router"
 import { AccountMenu, type User } from "@/account/account-menu"
-import { SignIn } from "@/account/sign-in"
+import { SignInPage } from "@/account/sign-in-page"
 import { BackLink } from "@/components/back-link"
 import { PageBody } from "@/components/page-body"
 import { Toaster } from "@/components/toaster"
-import { Home } from "@/home"
+import { HomePage } from "@/home-page"
 import { authClient } from "@/lib/auth"
 import { ChoosePlan } from "@/plans/choose-plan"
-import { EditPlan } from "@/plans/edit-plan"
+import { EditPlanPage } from "@/plans/edit-plan-page"
 import { InvitePage } from "@/plans/invite-page"
 import { JoinPage } from "@/plans/join-page"
 import { PlanPage } from "@/plans/plan-page"
-import { StartPlan } from "@/plans/start-plan"
-import { YourPlans } from "@/plans/your-plans"
-import { OthersNotes } from "@/reading/others-notes"
+import { StartPlanPage } from "@/plans/start-plan-page"
+import { YourPlansPage } from "@/plans/your-plans-page"
+import { OthersNotesPage } from "@/reading/others-notes-page"
 import { ReadingPage } from "@/reading/reading-page"
 
 export function App() {
@@ -45,7 +45,7 @@ export function App() {
             </Page>
           }
         />
-        <Route path="*" element={<SignIn />} />
+        <Route path="*" element={<SignInPage />} />
       </Routes>
     )
   }
@@ -53,7 +53,7 @@ export function App() {
     <Toaster>
       <Routes>
         <Route path="/read/:id" element={<ReadingPage />} />
-        <Route path="/read/:id/notes/:date" element={<OthersNotes />} />
+        <Route path="/read/:id/notes/:date" element={<OthersNotesPage />} />
         <Route path="*" element={<MainScreens user={session.user} />} />
       </Routes>
     </Toaster>
@@ -65,7 +65,7 @@ function MainScreens({ user }: { user: User }) {
   return (
     <Page user={user}>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<HomePage />} />
         <Route
           element={
             <PageBody>
@@ -83,9 +83,9 @@ function MainScreens({ user }: { user: User }) {
             }
           />
           <Route path="/plans/:id" element={<PlanPage />} />
-          <Route path="/plans/:id/start" element={<StartPlan />} />
-          <Route path="/your-plans" element={<YourPlans />} />
-          <Route path="/edit/:id" element={<EditPlan />} />
+          <Route path="/plans/:id/start" element={<StartPlanPage />} />
+          <Route path="/your-plans" element={<YourPlansPage />} />
+          <Route path="/edit/:id" element={<EditPlanPage />} />
           <Route path="/invite/:id" element={<InvitePage />} />
           <Route path="/join/:code" element={<JoinPage signedIn />} />
         </Route>

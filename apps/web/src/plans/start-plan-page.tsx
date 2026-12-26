@@ -5,10 +5,10 @@ import { startPlan } from "@/lib/api"
 import { localDate } from "@/lib/dates"
 import { forgetPlanRuns, planQuery } from "@/lib/queries"
 import { DatesForm } from "@/plans/dates-form"
-import { PlanFormPage } from "@/plans/plan-form-page"
+import { PlanFormLayout } from "@/plans/plan-form-layout"
 
 /** Where someone chooses when to read a plan, and starts it. */
-export function StartPlan() {
+export function StartPlanPage() {
   const { id = "" } = useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -21,7 +21,7 @@ export function StartPlan() {
   return (
     <>
       <BackLink to={`/plans/${plan.id}`}>{plan.name}</BackLink>
-      <PlanFormPage title="Choose your dates" planName={plan.name}>
+      <PlanFormLayout title="Choose your dates" planName={plan.name}>
         <DatesForm
           initial={{ startDate: localDate(), weekdays: [1, 2, 3, 4, 5] }}
           readings={plan.days}
@@ -33,7 +33,7 @@ export function StartPlan() {
             navigate("/")
           }}
         />
-      </PlanFormPage>
+      </PlanFormLayout>
     </>
   )
 }

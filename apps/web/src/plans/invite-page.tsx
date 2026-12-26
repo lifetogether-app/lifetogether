@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { createInvite } from "@/lib/api"
 import { planRunQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
-import { PlanFormPage } from "@/plans/plan-form-page"
+import { PlanFormLayout } from "@/plans/plan-form-layout"
 
 /** Where someone gets a link to send to the people they want to read with. */
 export function InvitePage() {
@@ -17,7 +17,7 @@ export function InvitePage() {
   return (
     <>
       <BackLink to="/your-plans">Your plans</BackLink>
-      <PlanFormPage title="Invite others" planName={run?.planName}>
+      <PlanFormLayout title="Invite others" planName={run?.planName}>
         {isLoadingError && (
           <p role="alert" className="mt-4">
             Couldn't load this plan. Please try again.
@@ -33,7 +33,7 @@ export function InvitePage() {
             <InviteLink planRunId={id} />
           </>
         )}
-      </PlanFormPage>
+      </PlanFormLayout>
     </>
   )
 }

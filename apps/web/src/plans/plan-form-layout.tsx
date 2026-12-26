@@ -2,7 +2,7 @@ import { PageTitle } from "@/components/page-title"
 import { PlanCover } from "@/plans/plan-cover"
 
 /** A form about one plan, with the plan's book beside it. */
-export function PlanFormPage({
+export function PlanFormLayout({
   title,
   planName,
   children,

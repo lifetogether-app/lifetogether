@@ -6,10 +6,10 @@ import { forgetPlanRuns, planRunQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { DatesForm } from "@/plans/dates-form"
 import { EndPlan } from "@/plans/end-plan"
-import { PlanFormPage } from "@/plans/plan-form-page"
+import { PlanFormLayout } from "@/plans/plan-form-layout"
 
 /** Where someone moves the rest of a plan to other dates. */
-export function EditPlan() {
+export function EditPlanPage() {
   const { id = "" } = useParams()
   const today = useToday()
   const { data: run, isLoadingError } = useQuery(planRunQuery(id, today))
@@ -17,14 +17,14 @@ export function EditPlan() {
   return (
     <>
       <BackLink to="/your-plans">Your plans</BackLink>
-      <PlanFormPage title="Edit plan" planName={run?.planName}>
+      <PlanFormLayout title="Edit plan" planName={run?.planName}>
         {isLoadingError && (
           <p role="alert" className="mt-4">
             Couldn't load this plan. Please try again.
           </p>
         )}
         {run && <Changes run={run} today={today} />}
-      </PlanFormPage>
+      </PlanFormLayout>
     </>
   )
 }
