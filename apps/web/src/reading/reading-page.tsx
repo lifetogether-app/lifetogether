@@ -15,6 +15,7 @@ import { forgetPlanRuns, readingQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
 import { PassageText } from "@/reading/passage-text"
+import { ReadingLayout } from "@/reading/reading-layout"
 import { YourNotes } from "@/reading/your-notes"
 
 const finishedToast = "finished"
@@ -82,7 +83,7 @@ export function ReadingPage() {
   const hasText = reading?.passages.some(({ text }) => text)
 
   return (
-    <div className="min-h-dvh bg-card px-6 pt-2 pb-12 md:pt-5 md:pb-20">
+    <ReadingLayout>
       <ConfirmDialog
         open={leaving.state === "blocked"}
         onOpenChange={(open) => !open && leaving.reset?.()}
@@ -93,62 +94,60 @@ export function ReadingPage() {
         failedMessage="Couldn't leave the page. Please try again."
         onConfirm={async () => leaving.proceed?.()}
       />
-      <div className="relative mx-auto max-w-160">
-        <Ribbon />
-        <BackLink to={back.to}>{back.name}</BackLink>
-        <main className="mt-5 md:mt-8">
-          <p className="text-muted-foreground md:text-[17px]">
-            {formatDate(date)}
-            {hasText && " · ESV"}
+      <Ribbon />
+      <BackLink to={back.to}>{back.name}</BackLink>
+      <main className="mt-5 md:mt-8">
+        <p className="text-muted-foreground md:text-[17px]">
+          {formatDate(date)}
+          {hasText && " · ESV"}
+        </p>
+        {isPending && <Loading />}
+        {isLoadingError && (
+          <LoadError onRetry={refetch}>Couldn't load this reading.</LoadError>
+        )}
+        {reading === null && (
+          <p className="mt-4">
+            There's no reading {date === today ? "today" : "on this day"}.
           </p>
-          {isPending && <Loading />}
-          {isLoadingError && (
-            <LoadError onRetry={refetch}>Couldn't load this reading.</LoadError>
-          )}
-          {reading === null && (
-            <p className="mt-4">
-              There's no reading {date === today ? "today" : "on this day"}.
-            </p>
-          )}
-          {reading?.passages.map((passage) => (
-            <PassageSection key={passage.reference} {...passage} />
-          ))}
-          {reading && (
-            <Finish
-              finished={reading.finished}
-              back={back}
-              onFinish={async () => {
-                await finishReading(id, date)
-                setFinished(true)
-                add({
-                  id: finishedToast,
-                  title: "Marked as finished",
-                  timeout: undoTime,
-                  actionProps: { children: "Undo", onClick: undoFinish },
-                })
-              }}
-            >
-              <YourNotes
-                planRunId={id}
-                date={date}
-                initial={reading.reflection}
-                hasOthers={reading.hasOthers}
-                onUnsavedChange={setHasUnsavedNote}
-              />
-              {reading.hasOthers && (
-                <TextLink
-                  to={`/read/${id}/notes/${date}`}
-                  className="mt-6 flex w-fit"
-                >
-                  Read others' notes
-                </TextLink>
-              )}
-            </Finish>
-          )}
-          {hasText && <EsvCopyright />}
-        </main>
-      </div>
-    </div>
+        )}
+        {reading?.passages.map((passage) => (
+          <PassageSection key={passage.reference} {...passage} />
+        ))}
+        {reading && (
+          <Finish
+            finished={reading.finished}
+            back={back}
+            onFinish={async () => {
+              await finishReading(id, date)
+              setFinished(true)
+              add({
+                id: finishedToast,
+                title: "Marked as finished",
+                timeout: undoTime,
+                actionProps: { children: "Undo", onClick: undoFinish },
+              })
+            }}
+          >
+            <YourNotes
+              planRunId={id}
+              date={date}
+              initial={reading.reflection}
+              hasOthers={reading.hasOthers}
+              onUnsavedChange={setHasUnsavedNote}
+            />
+            {reading.hasOthers && (
+              <TextLink
+                to={`/read/${id}/notes/${date}`}
+                className="mt-6 flex w-fit"
+              >
+                Read others' notes
+              </TextLink>
+            )}
+          </Finish>
+        )}
+        {hasText && <EsvCopyright />}
+      </main>
+    </ReadingLayout>
   )
 }
 

@@ -1,8 +1,12 @@
-import { Lock, Pencil, Users } from "lucide-react"
+import { Pencil } from "lucide-react"
 import { type FormEvent, useEffect, useState } from "react"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { ErrorMessage } from "@/components/error-message"
 import { Button } from "@/components/ui/button"
+import {
+  describeVisibility,
+  VisibilityIcon,
+} from "@/components/visibility-icon"
 import {
   type ApiError,
   addReflection,
@@ -82,17 +86,8 @@ export function YourNotes({
           </p>
           <div className="mt-2 flex min-h-11 items-center justify-between text-muted-foreground">
             <p className="flex items-center gap-2">
-              {note.visibility === "shared" ? (
-                <>
-                  <Users className="size-5 stroke-[1.75]" />
-                  Shared with others
-                </>
-              ) : (
-                <>
-                  <Lock className="size-5 stroke-[1.75]" />
-                  Only you can read this
-                </>
-              )}
+              <VisibilityIcon visibility={note.visibility} />
+              {describeVisibility(note.visibility)}
             </p>
             <Button
               variant="ghost"

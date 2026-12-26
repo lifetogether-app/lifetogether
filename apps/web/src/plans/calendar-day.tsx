@@ -1,8 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { Lock, Users } from "lucide-react"
 import { Link } from "react-router"
 import { ErrorMessage } from "@/components/error-message"
 import { Button, buttonVariants } from "@/components/ui/button"
+import {
+  describeVisibility,
+  VisibilityIcon,
+} from "@/components/visibility-icon"
 import { type PlanRunDay, undoFinishReading } from "@/lib/api"
 import { formatDate } from "@/lib/dates"
 import { forgetPlanRuns, planRunDaysQuery } from "@/lib/queries"
@@ -51,17 +54,13 @@ export function CalendarDay({
 }
 
 function Note({ body, visibility }: NonNullable<PlanRunDay["reflection"]>) {
-  const Icon = visibility === "shared" ? Users : Lock
   return (
     <div className="mt-3.5 flex gap-2.5">
-      <Icon
+      <VisibilityIcon
+        visibility={visibility}
         role="img"
-        aria-label={
-          visibility === "shared"
-            ? "Shared with others"
-            : "Only you can read this"
-        }
-        className="mt-0.5 size-5 shrink-0 stroke-[1.75] text-muted-foreground"
+        aria-label={describeVisibility(visibility)}
+        className="mt-0.5 text-muted-foreground"
       />
       <p className="line-clamp-4 min-w-0 whitespace-pre-wrap break-words">
         {body}
