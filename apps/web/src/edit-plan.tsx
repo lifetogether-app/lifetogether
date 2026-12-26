@@ -57,7 +57,7 @@ function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
             initial={{ startDate: next.date, weekdays }}
             readings={readingsLeft}
             dateLabel={hasStarted ? "Continue from" : "Start date"}
-            minDate={today}
+            minDate={run.earliestDate}
             submitLabel="Save changes"
             failedMessage="Couldn't save your changes. Please try again."
             onSubmit={async (schedule) => {

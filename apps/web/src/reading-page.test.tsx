@@ -1,7 +1,7 @@
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { getReading } from "@/lib/api"
+import { finishReading, getReading } from "@/lib/api"
 import { ReadingPage } from "@/reading-page"
 
 vi.mock("@/lib/api")
@@ -31,7 +31,10 @@ const openPage = () =>
   )
 
 it("shows today's passage, with the credit the ESV asks for", async () => {
-  vi.mocked(getReading).mockResolvedValue({ passages: [matthew3] })
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: false,
+  })
   openPage()
 
   expect(
@@ -49,6 +52,7 @@ it("shows today's passage, with the credit the ESV asks for", async () => {
 it("links to ESV.org when the text could not be fetched", async () => {
   vi.mocked(getReading).mockResolvedValue({
     passages: [{ ...matthew3, text: null }],
+    finished: false,
   })
   openPage()
 
@@ -64,15 +68,20 @@ it("says so on a day without a reading", async () => {
   openPage()
 
   expect(await screen.findByText("There's no reading today.")).toBeDefined()
+  expect(screen.queryByRole("button", { name: "Finish reading" })).toBeNull()
 })
 
 it("moves on to the new day when the app is reopened", async () => {
-  vi.mocked(getReading).mockResolvedValueOnce({ passages: [matthew3] })
+  vi.mocked(getReading).mockResolvedValueOnce({
+    passages: [matthew3],
+    finished: false,
+  })
   openPage()
   await screen.findByRole("heading", { name: "Matthew 3" })
 
   vi.mocked(getReading).mockResolvedValueOnce({
     passages: [{ ...matthew3, reference: "Matthew 4" }],
+    finished: false,
   })
   vi.setSystemTime(new Date(2027, 0, 6, 7))
   act(() => {
@@ -92,4 +101,59 @@ it("says so when the reading cannot be loaded", async () => {
   expect((await screen.findByRole("alert")).textContent).toMatch(
     /Couldn't load/,
   )
+})
+
+const finish = async () =>
+  fireEvent.click(await screen.findByRole("button", { name: "Finish reading" }))
+
+it("records the reading as finished, then leads home", async () => {
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: false,
+  })
+  vi.mocked(finishReading).mockResolvedValue({})
+  openPage()
+  await finish()
+
+  expect(
+    await screen.findByText("You've finished today's reading."),
+  ).toBeDefined()
+  expect(finishReading).toHaveBeenCalledWith("run", "2027-01-05")
+  expect(screen.queryByRole("button", { name: "Finish reading" })).toBeNull()
+  expect(
+    screen.getByRole("link", { name: "Back to Home" }).getAttribute("href"),
+  ).toBe("/")
+})
+
+it("remembers that the reading was finished", async () => {
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: true,
+  })
+  openPage()
+
+  expect(
+    await screen.findByText("You've finished today's reading."),
+  ).toBeDefined()
+  expect(screen.queryByRole("button", { name: "Finish reading" })).toBeNull()
+})
+
+it("lets someone try again when finishing could not be saved", async () => {
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: false,
+  })
+  vi.mocked(finishReading).mockRejectedValueOnce(new Error("503"))
+  openPage()
+  await finish()
+
+  expect((await screen.findByRole("alert")).textContent).toMatch(
+    /Couldn't save/,
+  )
+  vi.mocked(finishReading).mockResolvedValue({})
+  await finish()
+  expect(
+    await screen.findByText("You've finished today's reading."),
+  ).toBeDefined()
+  expect(screen.queryByRole("alert")).toBeNull()
 })

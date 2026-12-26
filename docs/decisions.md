@@ -22,11 +22,16 @@ _Life Together_.
 ## How it works
 
 - People sign in with Google only.
-- Home opens on one reading: today's, or the next one. "Your plans" is a small
-  link below it. Someone without a plan sees the plans to choose from.
-- When several plans have a reading that day, Home shows the newest plan.
+- Home opens on one reading: the next one that isn't finished, from today on.
+  "Your plans" is a small link below it. Someone without a plan sees the plans
+  to choose from.
+- When several plans have an unfinished reading that day, Home shows the newest
+  plan.
+- "Finish reading" is a button at the end of the chapter. It works on the day
+  itself, and can't be undone from the reading page.
 - Starting a plan means choosing a start date and the weekdays to read on.
-- "Edit plan" moves the remaining readings to new dates. Past dates stay.
+- "Edit plan" moves the remaining readings to new dates. Past dates and finished
+  readings stay.
 - Ending a plan archives it. Plan runs are never deleted, because notes will
   belong to them.
 
@@ -34,11 +39,8 @@ _Life Together_.
 
 Agreed, but not built:
 
-- **Finish reading:** a button at the end of the chapter. Unchecking a day
-  belongs in the calendar, not on the reading page. Once finished days are
-  recorded, Home opens on the first plan that is still unread that day.
 - **Calendar:** each person's own, showing the days they have read. Nobody else
-  sees it.
+  sees it. Unchecking a day belongs here.
 - **Past readings:** a way to go back to an earlier day.
 - **Notes:** after finishing, a box titled "Your notes" with the hint "A
   reflection, a prayer, or a question". It has a "Share with others" checkbox

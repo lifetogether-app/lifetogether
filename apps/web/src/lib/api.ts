@@ -11,7 +11,7 @@ export type PlanRun = {
   id: string
   planName: string
   hasStarted: boolean
-  /** Today's reading, or the next one. Null once the plan is over. */
+  /** The next unfinished reading, from today on. Null once there are none. */
   next: { date: string; references: string[] } | null
 }
 
@@ -31,6 +31,8 @@ export const getPlanRuns = (today: string) =>
 
 export type PlanRunDetails = PlanRun & {
   readingsLeft: number
+  /** The soonest that the readings left can be moved to. */
+  earliestDate: string
   weekdays: number[]
 }
 
@@ -56,7 +58,7 @@ export type Schedule = {
 export const startPlan = (run: Schedule & { planId: string }) =>
   post<{ id: string }>("/api/plan-runs", run)
 
-/** Moves the readings from `today` on. Earlier ones keep their dates. */
+/** Moves the unfinished readings from `today` on. Others keep their dates. */
 export const changePlanRunDates = (
   id: string,
   dates: Schedule & { today: string },
@@ -73,8 +75,13 @@ export type Passage = {
   text: string | null
 }
 
+export type Reading = { passages: Passage[]; finished: boolean }
+
 /** Null on a day without a reading. */
 export const getReading = (planRunId: string, today: string) =>
-  request<{ passages: Passage[] } | null>(
+  request<Reading | null>(
     `/api/plan-runs/${encodeURIComponent(planRunId)}/reading?today=${today}`,
   )
+
+export const finishReading = (planRunId: string, date: string) =>
+  post(`/api/plan-runs/${encodeURIComponent(planRunId)}/finish`, { date })
