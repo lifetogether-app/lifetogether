@@ -96,7 +96,12 @@ it("belongs to the person who started it", async () => {
   const { id } = (await res.json()) as { id: string }
   const [person] = await db.select().from(users)
   expect(await db.select().from(planRunParticipants)).toEqual([
-    { planRunId: id, userId: person?.id, joinedAt: expect.any(Date) },
+    {
+      planRunId: id,
+      userId: person?.id,
+      joinedAt: expect.any(Date),
+      endedAt: null,
+    },
   ])
 })
 
@@ -214,6 +219,56 @@ describe("the reading", () => {
 
     expect(await statusOf("nonsense/reading?today=2027-01-05")).toBe(400)
     expect(await statusOf(`${id}/reading`)).toBe(400)
+  })
+})
+
+describe("ending a plan", () => {
+  const startAndGetId = async () => {
+    const { id } = (await (await startPlan()).json()) as { id: string }
+    return id
+  }
+  const end = async (id: string, cookie = joshua) =>
+    (await post(`/api/plan-runs/${id}/end`, {}, cookie)).status
+
+  it("takes it off the list and closes its reading, but keeps the record", async () => {
+    const id = await startAndGetId()
+
+    expect(await end(id)).toBe(200)
+
+    expect(await plansOn("2027-01-05")).toEqual([])
+    const reading = await get(
+      `/api/plan-runs/${id}/reading?today=2027-01-05`,
+      joshua,
+    )
+    expect(await reading.json()).toBeNull()
+    expect(await db.$count(planRunDays)).toBe(260)
+    expect(await db.select().from(planRunParticipants)).toMatchObject([
+      { planRunId: id, endedAt: expect.any(Date) },
+    ])
+  })
+
+  it("leaves it going for the others in the run", async () => {
+    const id = await startAndGetId()
+    const grace = await signInAs("Grace")
+    const [other] = await db.select().from(users).where(eq(users.name, "Grace"))
+    await db
+      .insert(planRunParticipants)
+      .values({ planRunId: id, userId: other?.id ?? "" })
+
+    await end(id)
+
+    expect(await plansOn("2027-01-05", grace)).toMatchObject([{ id }])
+  })
+
+  it("only works on a plan the person is following", async () => {
+    const id = await startAndGetId()
+
+    expect(await end(id, await signInAs("Grace"))).toBe(404)
+    expect(await end("nonsense")).toBe(404)
+    expect(await plansOn("2027-01-05")).toHaveLength(1)
+
+    await end(id)
+    expect(await end(id)).toBe(404)
   })
 })
 

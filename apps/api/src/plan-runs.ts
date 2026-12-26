@@ -7,7 +7,7 @@ import {
   planRuns,
   plans,
 } from "@lifetogether/db"
-import { and, asc, desc, eq, gte } from "drizzle-orm"
+import { and, asc, desc, eq, gte, isNull } from "drizzle-orm"
 import { readingDates } from "./reading-dates.ts"
 import { formatReference } from "./reference.ts"
 
@@ -51,6 +51,28 @@ export function startPlanRun(db: Db, run: NewPlanRun) {
   })
 }
 
+/** Matches the runs this person is in and has not ended. */
+const isFollowing = (userId: string) =>
+  and(
+    eq(planRunParticipants.userId, userId),
+    isNull(planRunParticipants.endedAt),
+  )
+
+/**
+ * Ends a run for one person, keeping its record. Returns false if they are not
+ * following it.
+ */
+export async function endPlanRun(db: Db, run: { id: string; userId: string }) {
+  const ended = await db
+    .update(planRunParticipants)
+    .set({ endedAt: new Date() })
+    .where(
+      and(eq(planRunParticipants.planRunId, run.id), isFollowing(run.userId)),
+    )
+    .returning({ id: planRunParticipants.planRunId })
+  return ended.length > 0
+}
+
 /**
  * The plans this person is following, newest first. Each comes with its reading
  * for `today`, or else the next one.
@@ -61,7 +83,7 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
     .from(planRunParticipants)
     .innerJoin(planRuns, eq(planRuns.id, planRunParticipants.planRunId))
     .innerJoin(plans, eq(plans.id, planRuns.planId))
-    .where(eq(planRunParticipants.userId, userId))
+    .where(isFollowing(userId))
     .orderBy(desc(planRunParticipants.joinedAt))
 
   return Promise.all(
@@ -108,7 +130,7 @@ export async function findReferencesForDate(
       and(
         eq(planRunDays.planRunId, run.id),
         eq(planRunDays.date, run.today),
-        eq(planRunParticipants.userId, run.userId),
+        isFollowing(run.userId),
       ),
     )
   return found ? findReferences(db, found.planId, found.day) : null

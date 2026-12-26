@@ -185,6 +185,7 @@ export const planRunParticipants = pgTable(
     joinedAt: timestamp("joined_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
   },
   (t) => [
     primaryKey({ columns: [t.planRunId, t.userId] }),

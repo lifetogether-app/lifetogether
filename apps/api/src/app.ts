@@ -4,6 +4,7 @@ import { z } from "zod"
 import type { Auth } from "./auth.ts"
 import { type EsvClient, esvUrl } from "./esv.ts"
 import {
+  endPlanRun,
   findReferencesForDate,
   listPlanRuns,
   startPlanRun,
@@ -101,6 +102,14 @@ export function createApp({ db, auth, esv }: Dependencies) {
       userId: c.get("userId"),
     })
     return run ? c.json(run, 201) : c.json({ error: "No such plan" }, 404)
+  })
+
+  app.post("/api/plan-runs/:id/end", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const ended =
+      id.success &&
+      (await endPlanRun(db, { id: id.data, userId: c.get("userId") }))
+    return ended ? c.json({}) : c.json({ error: "No such plan run" }, 404)
   })
 
   return app
