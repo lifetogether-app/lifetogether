@@ -12,6 +12,7 @@ import {
   finishReading,
   listPlanRuns,
   startPlanRun,
+  undoFinishReading,
 } from "./plan-runs.ts"
 import { findPlan, listPlans } from "./plans.ts"
 import {
@@ -162,6 +163,21 @@ export function createApp({ db, auth, esv }: Dependencies) {
         userId: c.get("userId"),
       }))
     return finished ? c.json({}) : c.json({ error: "No such reading" }, 404)
+  })
+
+  app.post("/api/plan-runs/:id/undo-finish", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const body = finishedReading.safeParse(await c.req.json().catch(() => null))
+    if (!body.success) return c.json({ error: "Invalid date" }, 400)
+
+    const undone =
+      id.success &&
+      (await undoFinishReading(db, {
+        ...body.data,
+        id: id.data,
+        userId: c.get("userId"),
+      }))
+    return undone ? c.json({}) : c.json({ error: "No such reading" }, 404)
   })
 
   app.post("/api/plan-runs", async (c) => {
