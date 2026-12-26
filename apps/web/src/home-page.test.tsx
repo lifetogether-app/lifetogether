@@ -100,6 +100,8 @@ it("shows only the soonest reading, and the newest of several plans", async () =
   expect(headings.map((heading) => heading.textContent)).toEqual(["Proverbs 1"])
   const all = screen.getByRole("link", { name: "Your plans" })
   expect(all.getAttribute("href")).toBe("/your-plans")
+  const calendar = screen.getByRole("link", { name: "Calendar" })
+  expect(calendar.getAttribute("href")).toBe("/calendar/Proverbs 1")
 })
 
 it("offers the plans to someone without one", async () => {

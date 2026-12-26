@@ -22,6 +22,10 @@ export function ReadingPage() {
   const { id = "", date: chosen } = useParams()
   const today = useToday()
   const day = chosen && isDate(chosen) ? chosen : today
+  // Only the calendar leads to a chosen day.
+  const back = chosen
+    ? { to: `/calendar/${id}/${day}`, name: "Calendar" }
+    : { to: "/", name: "Home" }
   const [date, setDate] = useState(day)
   const [hasUnsavedNote, setHasUnsavedNote] = useState(false)
   // Moving on to a new day would throw away a note that isn't saved yet.
@@ -82,7 +86,7 @@ export function ReadingPage() {
       />
       <div className="relative mx-auto max-w-160">
         <Ribbon />
-        <BackLink to="/">Home</BackLink>
+        <BackLink to={back.to}>{back.name}</BackLink>
         <main className="mt-5 md:mt-8">
           <p className="text-muted-foreground md:text-[17px]">
             {formatDate(date)}
@@ -104,6 +108,7 @@ export function ReadingPage() {
           {reading && (
             <Finish
               finished={reading.finished}
+              back={back}
               onFinish={async () => {
                 await finishReading(id, date)
                 setFinished(true)
@@ -164,10 +169,12 @@ function PassageSection({ reference, url, text }: Passage) {
 
 function Finish({
   finished,
+  back,
   onFinish,
   children,
 }: {
   finished: boolean
+  back: { to: string; name: string }
   onFinish: () => Promise<void>
   /** Shown once the reading is finished. */
   children: React.ReactNode
@@ -192,13 +199,13 @@ function Finish({
         <>
           {children}
           <Link
-            to="/"
+            to={back.to}
             className={cn(
               buttonVariants({ variant: "outline" }),
               "mt-10 w-full border-navy text-navy md:w-auto",
             )}
           >
-            Back to Home
+            Back to {back.name}
           </Link>
         </>
       ) : (

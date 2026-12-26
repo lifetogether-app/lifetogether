@@ -111,8 +111,8 @@ row, and undoing it deletes the row.
 | `day`          | int         | Key. Must be a day in the run, which the API checks    |
 | `completed_at` | timestamptz | When they tapped it, which can be after the day's date |
 
-- Any day can be completed at any time, and will fill in its own date on the
-  calendar. The app only links to today's reading so far.
+- Any day can be completed at any time, and fills in its own date on the
+  calendar.
 - It covers the whole day, even when the day has several passages.
 - It counts for one run only.
 - Nobody else can see someone's calendar or totals. With `shares_completed` on,

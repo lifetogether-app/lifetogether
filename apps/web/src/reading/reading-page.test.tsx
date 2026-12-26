@@ -375,6 +375,11 @@ describe("on a day in the address", () => {
           .getByRole("link", { name: "Read others' notes" })
           .getAttribute("href"),
       ).toBe(`/read/run/notes/${date}`)
+      for (const name of ["Calendar", "Back to Calendar"]) {
+        expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(
+          `/calendar/run/${date}`,
+        )
+      }
     },
   )
 

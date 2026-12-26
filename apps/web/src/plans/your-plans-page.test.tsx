@@ -52,7 +52,7 @@ it("lists every plan, with a way to read the ones for today", async () => {
   expect(getPlanRuns).toHaveBeenCalledWith("2027-01-05")
 })
 
-it("lets every plan be edited, even one that is over", async () => {
+it("opens every plan's calendar and edits it, even once it is over", async () => {
   vi.mocked(getPlanRuns).mockResolvedValue([{ ...run, next: null }])
   openPage()
 
@@ -61,6 +61,8 @@ it("lets every plan be edited, even one that is over", async () => {
   ).toBeDefined()
   const edit = screen.getByRole("link", { name: /^Edit plan/ })
   expect(edit.getAttribute("href")).toBe("/edit/run")
+  const calendar = screen.getByRole("link", { name: /^Calendar/ })
+  expect(calendar.getAttribute("href")).toBe("/calendar/run")
 })
 
 it("leads to the plans to add", async () => {
