@@ -4,7 +4,7 @@ import { BackLink } from "@/back-link"
 import { DatesForm } from "@/dates-form"
 import { getPlan, type PlanDetails, startPlan } from "@/lib/api"
 import { localDate } from "@/lib/dates"
-import { PageTitle } from "@/page-title"
+import { PlanFormPage } from "@/plan-form-page"
 
 /** Where someone chooses when to read a plan, and starts it. */
 export function StartPlan() {
@@ -22,21 +22,20 @@ export function StartPlan() {
   }
   if (!plan) return null
   return (
-    <div className="mx-auto max-w-120">
+    <>
       <BackLink to={`/plans/${plan.id}`}>{plan.name}</BackLink>
-      <div className="mt-2">
-        <PageTitle>Choose your dates</PageTitle>
-      </div>
-      <DatesForm
-        initial={{ startDate: localDate(), weekdays: [1, 2, 3, 4, 5] }}
-        readings={plan.days}
-        submitLabel="Start plan"
-        failedMessage="Couldn't start the plan. Please try again."
-        onSubmit={async (schedule) => {
-          await startPlan({ planId: plan.id, ...schedule })
-          navigate("/")
-        }}
-      />
-    </div>
+      <PlanFormPage title="Choose your dates" planName={plan.name}>
+        <DatesForm
+          initial={{ startDate: localDate(), weekdays: [1, 2, 3, 4, 5] }}
+          readings={plan.days}
+          submitLabel="Start plan"
+          failedMessage="Couldn't start the plan. Please try again."
+          onSubmit={async (schedule) => {
+            await startPlan({ planId: plan.id, ...schedule })
+            navigate("/")
+          }}
+        />
+      </PlanFormPage>
+    </>
   )
 }

@@ -98,10 +98,9 @@ export function DatesForm({
         {finish ? (
           <>
             You'll finish on{" "}
-            <span className="font-medium text-foreground">
+            <span className="block font-heading text-[32px] text-foreground leading-tight tracking-[-0.02em] md:text-4xl">
               {formatFullDate(finish)}
             </span>
-            .
           </>
         ) : (
           "Choose a start date and at least one reading day."

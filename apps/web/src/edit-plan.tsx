@@ -10,7 +10,7 @@ import {
   type PlanRunDetails,
 } from "@/lib/api"
 import { useToday } from "@/lib/use-today"
-import { PageTitle } from "@/page-title"
+import { PlanFormPage } from "@/plan-form-page"
 
 /** Where someone moves the rest of a plan to other dates. */
 export function EditPlan() {
@@ -26,18 +26,17 @@ export function EditPlan() {
   }, [id, today])
 
   return (
-    <div className="mx-auto max-w-120">
+    <>
       <BackLink to="/your-plans">Your plans</BackLink>
-      <div className="mt-2">
-        <PageTitle>Edit plan</PageTitle>
-      </div>
-      {failed && (
-        <p role="alert" className="mt-4">
-          Couldn't load this plan. Please try again.
-        </p>
-      )}
-      {run && <Changes run={run} today={today} />}
-    </div>
+      <PlanFormPage title="Edit plan" planName={run?.planName}>
+        {failed && (
+          <p role="alert" className="mt-4">
+            Couldn't load this plan. Please try again.
+          </p>
+        )}
+        {run && <Changes run={run} today={today} />}
+      </PlanFormPage>
+    </>
   )
 }
 
