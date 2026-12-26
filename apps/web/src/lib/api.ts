@@ -117,6 +117,20 @@ export type Reading = {
   reflection: Reflection | null
 }
 
+/** One day in someone's own calendar. */
+export type PlanRunDay = {
+  date: string
+  references: string[]
+  finished: boolean
+  reflection: Reflection | null
+}
+
+/** Every day of a plan, soonest first. */
+export const getPlanRunDays = (planRunId: string) =>
+  request<{ planName: string; days: PlanRunDay[] }>(
+    `/api/plan-runs/${encodeURIComponent(planRunId)}/days`,
+  )
+
 /** Null on a day without a reading. */
 export const getReading = (planRunId: string, date: string) =>
   request<Reading | null>(

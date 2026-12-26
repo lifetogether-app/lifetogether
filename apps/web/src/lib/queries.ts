@@ -3,6 +3,7 @@ import {
   getInvite,
   getPlan,
   getPlanRun,
+  getPlanRunDays,
   getPlanRuns,
   getPlans,
   getReading,
@@ -32,6 +33,14 @@ export const planRunQuery = (id: string, today: string) =>
   queryOptions({
     queryKey: ["plan-run", id, today],
     queryFn: () => getPlanRun(id, today),
+    gcTime: 0,
+  })
+
+/** Loaded afresh each time, so that it never shows a reading as it was before. */
+export const planRunDaysQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["plan-run-days", id],
+    queryFn: () => getPlanRunDays(id),
     gcTime: 0,
   })
 
