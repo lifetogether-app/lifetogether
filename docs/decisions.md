@@ -1,0 +1,98 @@
+# Decisions
+
+What has been agreed about LifeTogether. The database has its own page:
+[schema.md](schema.md). When a decision changes, update it here.
+
+## What the app is for
+
+LifeTogether helps Christians live out spiritual disciplines together. It
+starts with Bible reading plans, and is named after Dietrich Bonhoeffer's book
+_Life Together_.
+
+- **Gospel-centred, never legalistic.** Reading is a gift, not a score. There
+  are no streaks, statistics or rankings, and nothing tells people they are
+  behind.
+- **The Bible text comes first.** Social features support the reading and stay
+  out of its way.
+- **The first users are family and close friends.** Leave out anything a handful
+  of people who trust each other don't need.
+- **Most people read on a phone,** and some are older. Text is large and
+  buttons are easy to tap.
+
+## How it works
+
+- People sign in with Google only.
+- Home opens on one reading: today's, or the next one. "Your plans" is a small
+  link below it. Someone without a plan sees the plans to choose from.
+- When several plans have a reading that day, Home shows the newest plan.
+- Starting a plan means choosing a start date and the weekdays to read on.
+- "Edit plan" moves the remaining readings to new dates. Past dates stay.
+- Ending a plan archives it. Plan runs are never deleted, because notes will
+  belong to them.
+
+## Planned
+
+Agreed, but not built:
+
+- **Finish reading:** a button at the end of the chapter. Unchecking a day
+  belongs in the calendar, not on the reading page. Once finished days are
+  recorded, Home opens on the first plan that is still unread that day.
+- **Calendar:** each person's own, showing the days they have read. Nobody else
+  sees it.
+- **Past readings:** a way to go back to an earlier day.
+- **Notes:** after finishing, a box titled "Your notes" with the hint "A
+  reflection, a prayer, or a question". It has a "Share with others" checkbox
+  and a Save button, and doesn't save by itself.
+- **Other people's notes:** out of sight until opened from a link.
+- **Groups:** a second section beside the plans. There are no tabs until groups
+  exist.
+
+## Look
+
+Calm, soft and simple, like a well-made Bible.
+
+- The background is pale blue on every screen except the reading page, which is
+  white. Text is navy or near-black. No beige or cream.
+- Colours are defined in `apps/web/src/index.css`. The soft red, `ribbon`, is an
+  accent.
+- Newsreader is for headings and Scripture. Instrument Sans is for the rest.
+- Plans are drawn as plain books. Only the Bible on the sign-in page has a
+  cross.
+- The reading page has no top bar, and its text is centred on wide screens. The
+  red ribbon is a bookmark, never a button. Verse numbers are grey.
+- Few icons and no emojis in the interface.
+- Components come from shadcn/ui on Base UI, restyled to fit. They shouldn't
+  look like the defaults.
+
+## Wording
+
+Plain and short, the way a person would say it. For example, the New Testament
+plan is described as "Read the New Testament from Matthew to Revelation." Avoid
+anything that sounds like marketing or AI.
+
+## ESV text
+
+The text comes from the ESV API. [Crossway's terms](https://api.esv.org/) shape
+how the app uses it:
+
+- Show "ESV" with the text, and the full copyright notice on the page.
+- Store no more than 500 verses, and no more than half of any book. The API
+  keeps only recent passages, in memory.
+- Never change the words.
+- The app has to stay non-commercial.
+- Keep the API key on the server.
+
+When the text can't be loaded, the page links to ESV.org instead.
+
+Use the World English Bible, which is in the public domain, for tests, mockups
+and screenshots. Don't give ESV text to AI tools.
+
+## Technology
+
+- A pnpm and Turborepo monorepo in TypeScript.
+- `apps/web`: React, Vite, Tailwind and React Router.
+- `apps/api`: Hono and Better Auth.
+- `packages/db`: Postgres with Drizzle.
+- Hosting is planned on Vercel for the web app, and Railway for the API and
+  database.
+- The licence is AGPL-3.0.
