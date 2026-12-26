@@ -2,8 +2,8 @@ import type { Db } from "@lifetogether/db"
 import { Hono } from "hono"
 import { z } from "zod"
 import type { Auth } from "./auth.ts"
-import { type EsvClient, esvUrl } from "./esv.ts"
-import { acceptInvite, createInvite, findInvite } from "./invites.ts"
+import { type EsvClient, esvUrl } from "./bible/esv.ts"
+import { acceptInvite, createInvite, findInvite } from "./plans/invites.ts"
 import {
   changePlanRunDates,
   endPlanRun,
@@ -13,15 +13,15 @@ import {
   listPlanRuns,
   startPlanRun,
   undoFinishReading,
-} from "./plan-runs.ts"
-import { findPlan, listPlans } from "./plans.ts"
+} from "./plans/plan-runs.ts"
+import { findPlan, listPlans } from "./plans/plans.ts"
 import {
   addReflection,
   deleteReflection,
   editReflection,
   findOwnReflection,
   listSharedReflections,
-} from "./reflections.ts"
+} from "./reading/reflections.ts"
 
 type Dependencies = {
   db: Db
