@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { BackLink } from "@/back-link"
 import { buttonVariants } from "@/components/ui/button"
-import { getPlanRuns, type ListedPlanRun } from "@/lib/api"
+import type { ListedPlanRun } from "@/lib/api"
 import { describeNextReading } from "@/lib/next-reading"
+import { planRunsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
 import { PageTitle } from "@/page-title"
@@ -12,24 +13,18 @@ import { PlanCover } from "@/plan-cover"
 /** Every plan someone is following, to read, edit or add to. */
 export function YourPlans() {
   const today = useToday()
-  const [runs, setRuns] = useState<ListedPlanRun[]>()
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    setFailed(false)
-    getPlanRuns(today).then(setRuns, () => setFailed(true))
-  }, [today])
+  const { data: runs, isLoadingError } = useQuery(planRunsQuery(today))
 
   return (
     <>
       <BackLink to="/">Home</BackLink>
       <PageTitle>Your plans</PageTitle>
-      {failed && (
+      {isLoadingError && (
         <p role="alert" className="mt-5">
           Couldn't load your plans. Please try again.
         </p>
       )}
-      {runs && !failed && (
+      {runs && (
         <>
           <ul className="mt-4 md:mt-9 md:grid md:grid-cols-3 md:gap-12">
             {runs.map((run) => (

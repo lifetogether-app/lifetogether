@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { useState } from "react"
 import { useParams } from "react-router"
 import { BackLink } from "@/back-link"
 import { Button } from "@/components/ui/button"
-import { createInvite, getPlanRun, type PlanRunDetails } from "@/lib/api"
+import { createInvite } from "@/lib/api"
+import { planRunQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { PlanFormPage } from "@/plan-form-page"
 
@@ -10,24 +12,18 @@ import { PlanFormPage } from "@/plan-form-page"
 export function InvitePage() {
   const { id = "" } = useParams()
   const today = useToday()
-  const [run, setRun] = useState<PlanRunDetails>()
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    setFailed(false)
-    getPlanRun(id, today).then(setRun, () => setFailed(true))
-  }, [id, today])
+  const { data: run, isLoadingError } = useQuery(planRunQuery(id, today))
 
   return (
     <>
       <BackLink to="/your-plans">Your plans</BackLink>
       <PlanFormPage title="Invite others" planName={run?.planName}>
-        {failed && (
+        {isLoadingError && (
           <p role="alert" className="mt-4">
             Couldn't load this plan. Please try again.
           </p>
         )}
-        {run && !failed && (
+        {run && (
           <>
             <p className="mt-2 text-muted-foreground">{run.planName}</p>
             <p className="mt-4">

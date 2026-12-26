@@ -2,7 +2,6 @@ import {
   act,
   cleanup,
   fireEvent,
-  render,
   screen,
   waitFor,
 } from "@testing-library/react"
@@ -15,6 +14,7 @@ import {
   undoFinishReading,
 } from "@/lib/api"
 import { ReadingPage } from "@/reading-page"
+import { renderWithQueries } from "@/test-utils"
 import { Toaster } from "@/toaster"
 
 vi.mock("@/lib/api")
@@ -42,7 +42,7 @@ function openPage() {
     ],
     { initialEntries: ["/", "/read/run"] },
   )
-  render(
+  renderWithQueries(
     <Toaster>
       <RouterProvider router={router} />
     </Toaster>,
@@ -239,6 +239,22 @@ it("stays on the day while a note is unsaved, then moves on", async () => {
     body: "Amen",
     visibility: "private",
   })
+})
+
+it("loads the text once, however often the app is reopened", async () => {
+  vi.mocked(getReading).mockResolvedValue({
+    passages: [matthew3],
+    finished: false,
+    hasOthers: false,
+    reflection: null,
+  })
+  openPage()
+  await screen.findByRole("heading", { name: "Matthew 3" })
+
+  act(() => {
+    fireEvent(window, new Event("visibilitychange"))
+  })
+  expect(getReading).toHaveBeenCalledTimes(1)
 })
 
 it("leads to notes from others only when there are others", async () => {

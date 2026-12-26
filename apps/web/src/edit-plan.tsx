@@ -1,14 +1,10 @@
-import { useEffect, useState } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router"
 import { BackLink } from "@/back-link"
 import { DatesForm } from "@/dates-form"
 import { EndPlan } from "@/end-plan"
-import {
-  changePlanRunDates,
-  endPlanRun,
-  getPlanRun,
-  type PlanRunDetails,
-} from "@/lib/api"
+import { changePlanRunDates, endPlanRun, type PlanRunDetails } from "@/lib/api"
+import { forgetPlanRuns, planRunQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { PlanFormPage } from "@/plan-form-page"
 
@@ -16,20 +12,13 @@ import { PlanFormPage } from "@/plan-form-page"
 export function EditPlan() {
   const { id = "" } = useParams()
   const today = useToday()
-  const [run, setRun] = useState<PlanRunDetails>()
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    setFailed(false)
-    setRun(undefined)
-    getPlanRun(id, today).then(setRun, () => setFailed(true))
-  }, [id, today])
+  const { data: run, isLoadingError } = useQuery(planRunQuery(id, today))
 
   return (
     <>
       <BackLink to="/your-plans">Your plans</BackLink>
       <PlanFormPage title="Edit plan" planName={run?.planName}>
-        {failed && (
+        {isLoadingError && (
           <p role="alert" className="mt-4">
             Couldn't load this plan. Please try again.
           </p>
@@ -42,6 +31,7 @@ export function EditPlan() {
 
 function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { id, planName, hasStarted, next, readingsLeft, weekdays } = run
 
   return (
@@ -71,6 +61,7 @@ function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
             failedMessage="Couldn't save your changes. Please try again."
             onSubmit={async (schedule) => {
               await changePlanRunDates(id, { today, ...schedule })
+              forgetPlanRuns(queryClient)
               navigate("/")
             }}
           />
@@ -82,6 +73,7 @@ function Changes({ run, today }: { run: PlanRunDetails; today: string }) {
           hasOthers={run.others.length > 0}
           onEnd={async () => {
             await endPlanRun(id)
+            forgetPlanRuns(queryClient)
             navigate("/")
           }}
         />

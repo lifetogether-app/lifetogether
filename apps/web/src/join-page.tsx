@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
 import { useNavigate, useParams } from "react-router"
 import { Button } from "@/components/ui/button"
-import { type ApiError, acceptInvite, getInvite, type Invite } from "@/lib/api"
+import { type ApiError, acceptInvite } from "@/lib/api"
+import { forgetPlanRuns, inviteQuery } from "@/lib/queries"
 import { PageTitle } from "@/page-title"
 import { PlanCover } from "@/plan-cover"
 import { SignInButton } from "@/sign-in-button"
@@ -11,20 +13,17 @@ const expired = "This link has expired. Ask for a new one."
 /** Where an invite link leads, whether or not someone is signed in. */
 export function JoinPage({ signedIn }: { signedIn: boolean }) {
   const { code = "" } = useParams()
-  const [invite, setInvite] = useState<Invite>()
-  const [problem, setProblem] = useState<string>()
+  const { data: invite, isLoadingError, error } = useQuery(inviteQuery(code))
 
-  useEffect(() => {
-    getInvite(code).then(setInvite, ({ status }: ApiError) =>
-      setProblem(
-        status === 404
+  if (isLoadingError) {
+    return (
+      <p role="alert">
+        {error.status === 404
           ? expired
-          : "Couldn't load this invite. Please try again.",
-      ),
+          : "Couldn't load this invite. Please try again."}
+      </p>
     )
-  }, [code])
-
-  if (problem) return <p role="alert">{problem}</p>
+  }
   if (!invite) return null
   return (
     <div className="md:flex md:items-center md:gap-16">
@@ -47,6 +46,7 @@ export function JoinPage({ signedIn }: { signedIn: boolean }) {
 
 function Join({ code }: { code: string }) {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [pending, setPending] = useState(false)
   const [problem, setProblem] = useState<string>()
 
@@ -55,6 +55,7 @@ function Join({ code }: { code: string }) {
     setPending(true)
     try {
       await acceptInvite(code)
+      forgetPlanRuns(queryClient)
       navigate("/")
     } catch (error) {
       const { status } = error as ApiError

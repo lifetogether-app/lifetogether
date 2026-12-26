@@ -1,11 +1,7 @@
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Navigate, useParams } from "react-router"
 import { BackLink } from "@/back-link"
-import {
-  type ApiError,
-  getSharedReflections,
-  type SharedReflections,
-} from "@/lib/api"
+import { sharedReflectionsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { PageTitle } from "@/page-title"
 
@@ -13,14 +9,11 @@ import { PageTitle } from "@/page-title"
 export function OthersNotes() {
   const { id = "", date = "" } = useParams()
   const today = useToday()
-  const [shared, setShared] = useState<SharedReflections>()
-  const [error, setError] = useState<ApiError>()
-
-  useEffect(() => {
-    setShared(undefined)
-    setError(undefined)
-    getSharedReflections(id, date).then(setShared, setError)
-  }, [id, date])
+  const {
+    data: shared,
+    isLoadingError,
+    error,
+  } = useQuery(sharedReflectionsQuery(id, date))
 
   // They haven't finished the reading yet.
   if (error?.status === 404) return <Navigate to={`/read/${id}`} replace />
@@ -36,7 +29,7 @@ export function OthersNotes() {
         )}
         <main className="mt-5 md:mt-8">
           <PageTitle>Others' notes</PageTitle>
-          {error && (
+          {isLoadingError && (
             <p role="alert" className="mt-4">
               Couldn't load their notes. Please try again.
             </p>

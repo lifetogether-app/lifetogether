@@ -1,14 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, expect, it, vi } from "vitest"
 import { getPlan } from "@/lib/api"
 import { PlanPage } from "@/plan-page"
+import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
 afterEach(cleanup)
 
 const renderPage = () =>
-  render(
+  renderWithQueries(
     <MemoryRouter initialEntries={["/plans/nt"]}>
       <Routes>
         <Route path="/plans/:id" element={<PlanPage />} />

@@ -1,24 +1,20 @@
-import { useEffect, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { BackLink } from "@/back-link"
 import { buttonVariants } from "@/components/ui/button"
-import { getPlan, type PlanDetails } from "@/lib/api"
+import type { PlanDetails } from "@/lib/api"
+import { planQuery } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import { PlanCover } from "@/plan-cover"
 
 export function PlanPage() {
   const { id = "" } = useParams()
-  const [plan, setPlan] = useState<PlanDetails>()
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    getPlan(id).then(setPlan, () => setFailed(true))
-  }, [id])
+  const { data: plan, isLoadingError } = useQuery(planQuery(id))
 
   return (
     <>
       <BackLink to="/plans">Plans</BackLink>
-      {failed && (
+      {isLoadingError && (
         <p role="alert" className="mt-4">
           Couldn't load this plan. Please try again.
         </p>

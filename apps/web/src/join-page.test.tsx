@@ -1,8 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { JoinPage } from "@/join-page"
 import { acceptInvite, getInvite } from "@/lib/api"
+import { renderWithQueries } from "@/test-utils"
 
 vi.mock("@/lib/api")
 
@@ -18,7 +19,7 @@ afterEach(cleanup)
 const failure = (status: number) => Object.assign(new Error(), { status })
 
 const openPage = () =>
-  render(
+  renderWithQueries(
     <MemoryRouter initialEntries={["/join/code"]}>
       <Routes>
         <Route path="/join/:code" element={<JoinPage signedIn />} />
