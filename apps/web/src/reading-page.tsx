@@ -27,7 +27,7 @@ export function ReadingPage() {
     <div className="min-h-dvh bg-card px-6 pt-2 pb-12 md:pt-5 md:pb-20">
       <div className="relative mx-auto max-w-160">
         <Ribbon />
-        <BackLink to="/">Your plans</BackLink>
+        <BackLink to="/">Home</BackLink>
         <main className="mt-5 md:mt-8">
           <p className="text-muted-foreground md:text-[17px]">
             {formatDate(today)}

@@ -27,7 +27,7 @@ export function EditPlan() {
 
   return (
     <div className="mx-auto max-w-120">
-      <BackLink to="/">Your plans</BackLink>
+      <BackLink to="/your-plans">Your plans</BackLink>
       <div className="mt-2">
         <PageTitle>Edit plan</PageTitle>
       </div>

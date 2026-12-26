@@ -60,22 +60,38 @@ it("moves on to the new day when the app is reopened", async () => {
 })
 
 it("opens the reading only on the day itself", async () => {
+  vi.mocked(getPlanRuns).mockResolvedValue([run])
+  renderHome()
+  const read = await screen.findByRole("link", { name: "Read" })
+  expect(read.getAttribute("href")).toBe("/read/run")
+  cleanup()
+
   vi.mocked(getPlanRuns).mockResolvedValue([
-    run,
-    { ...run, id: "later", next: { ...run.next, date: "2027-01-06" } },
+    { ...run, next: { ...run.next, date: "2027-01-06" } },
+  ])
+  renderHome()
+  await screen.findByText("Matthew 3")
+  expect(screen.queryByRole("link", { name: "Read" })).toBeNull()
+})
+
+it("shows only the soonest reading, and the newest of several plans", async () => {
+  const on = (date: string, reference: string) => ({
+    ...run,
+    id: reference,
+    next: { date, references: [reference] },
+  })
+  vi.mocked(getPlanRuns).mockResolvedValue([
+    { ...run, id: "over", next: null },
+    on("2027-01-06", "Psalm 1"),
+    on("2027-01-05", "Proverbs 1"),
+    on("2027-01-05", "Matthew 3"),
   ])
   renderHome()
 
-  const read = await screen.findByRole("link", { name: "Read" })
-  expect(read.getAttribute("href")).toBe("/read/run")
-})
-
-it("lets every plan be changed, even one that is over", async () => {
-  vi.mocked(getPlanRuns).mockResolvedValue([{ ...run, next: null }])
-  renderHome()
-
-  const edit = await screen.findByRole("link", { name: /^Edit plan/ })
-  expect(edit.getAttribute("href")).toBe("/edit/run")
+  const headings = await screen.findAllByRole("heading")
+  expect(headings.map((heading) => heading.textContent)).toEqual(["Proverbs 1"])
+  const all = screen.getByRole("link", { name: "Your plans" })
+  expect(all.getAttribute("href")).toBe("/your-plans")
 })
 
 it("offers the plans to someone without one", async () => {

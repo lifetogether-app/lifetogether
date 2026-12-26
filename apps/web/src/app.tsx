@@ -1,10 +1,11 @@
-import { Link, Navigate, Route, Routes } from "react-router"
+import { Link, Navigate, Outlet, Route, Routes } from "react-router"
 import { AccountMenu, type User } from "@/account-menu"
 import { BackLink } from "@/back-link"
 import { ChoosePlan } from "@/choose-plan"
 import { EditPlan } from "@/edit-plan"
 import { Home } from "@/home"
 import { authClient } from "@/lib/auth"
+import { PageBody } from "@/page-body"
 import { PlanPage } from "@/plan-page"
 import { ReadingPage } from "@/reading-page"
 import { SignIn } from "@/sign-in"
@@ -18,9 +19,12 @@ export function App() {
   if (error) {
     return (
       <Page>
-        <p role="alert">
-          LifeTogether can't be reached right now. Please try again in a moment.
-        </p>
+        <PageBody>
+          <p role="alert">
+            LifeTogether can't be reached right now. Please try again in a
+            moment.
+          </p>
+        </PageBody>
       </Page>
     )
   }
@@ -40,18 +44,26 @@ function MainScreens({ user }: { user: User }) {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route
-          path="/plans"
           element={
-            <>
-              <BackLink to="/">Home</BackLink>
-              <ChoosePlan />
-            </>
+            <PageBody>
+              <Outlet />
+            </PageBody>
           }
-        />
-        <Route path="/plans/:id" element={<PlanPage />} />
-        <Route path="/plans/:id/start" element={<StartPlan />} />
-        <Route path="/your-plans" element={<YourPlans />} />
-        <Route path="/edit/:id" element={<EditPlan />} />
+        >
+          <Route
+            path="/plans"
+            element={
+              <>
+                <BackLink to="/your-plans">Your plans</BackLink>
+                <ChoosePlan />
+              </>
+            }
+          />
+          <Route path="/plans/:id" element={<PlanPage />} />
+          <Route path="/plans/:id/start" element={<StartPlan />} />
+          <Route path="/your-plans" element={<YourPlans />} />
+          <Route path="/edit/:id" element={<EditPlan />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Page>
@@ -61,7 +73,7 @@ function MainScreens({ user }: { user: User }) {
 function Page({ user, children }: { user?: User; children: React.ReactNode }) {
   return (
     <>
-      <header>
+      <header className="relative z-10">
         <div className="mx-auto flex h-15 max-w-5xl items-center justify-between px-6 md:h-18">
           <Link
             to="/"
@@ -72,7 +84,7 @@ function Page({ user, children }: { user?: User; children: React.ReactNode }) {
           {user && <AccountMenu user={user} />}
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-7 md:py-14">{children}</main>
+      {children}
     </>
   )
 }

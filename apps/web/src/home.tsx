@@ -6,9 +6,10 @@ import { getPlanRuns, type PlanRun } from "@/lib/api"
 import { describeNextReading } from "@/lib/next-reading"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
-import { PageTitle } from "@/page-title"
+import { PageBody } from "@/page-body"
 import { PlanCover } from "@/plan-cover"
 
+/** Opens on one reading, however many plans someone has. */
 export function Home() {
   const today = useToday()
   const [runs, setRuns] = useState<PlanRun[]>()
@@ -20,70 +21,78 @@ export function Home() {
   }, [today])
 
   if (failed) {
-    return <p role="alert">Couldn't load your plans. Please try again.</p>
+    return (
+      <PageBody>
+        <p role="alert">Couldn't load your plans. Please try again.</p>
+      </PageBody>
+    )
   }
   if (!runs) return null
-  if (runs.length === 0) return <ChoosePlan />
 
-  return (
-    <>
-      <div className="flex items-center justify-between gap-3">
-        <PageTitle>Your plans</PageTitle>
-        <Link
-          to="/plans"
-          className="inline-flex min-h-11 items-center gap-2 font-medium text-navy"
-        >
-          <PlusIcon />
-          Add a plan
-        </Link>
-      </div>
-      <ul className="mt-5 grid gap-4 md:mt-7">
-        {runs.map((run) => (
-          <li
-            key={run.id}
-            className="flex flex-wrap gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
-          >
-            <PlanCover name={run.planName} className="w-23 md:w-33" />
-            <div className="min-w-0 flex-1">
-              <h2 className="font-semibold">{run.planName}</h2>
-              <p className="mt-2.5 text-muted-foreground md:mt-4">
-                {describeNextReading(run, today)}
-              </p>
-              <p className="font-heading text-[30px] leading-tight tracking-[-0.02em] md:text-[40px]">
-                {run.next?.references.join(", ")}
-              </p>
-              <Link
-                to={`/edit/${run.id}`}
-                aria-label={`Edit plan: ${run.planName}`}
-                className="mt-1 inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4"
-              >
-                Edit plan
-              </Link>
-            </div>
-            {run.next?.date === today && (
-              <Link
-                to={`/read/${run.id}`}
-                className={cn(buttonVariants(), "w-full md:w-auto")}
-              >
-                Read
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
-    </>
-  )
+  const run = soonest(runs)
+  if (!run) {
+    return (
+      <PageBody>
+        <ChoosePlan />
+      </PageBody>
+    )
+  }
+  return <NextReading run={run} today={today} />
 }
 
-function PlusIcon() {
+/** The plan to read next. Of several on the same day, the newest. */
+function soonest(runs: PlanRun[]) {
+  const [first] = runs
+    .filter(({ next }) => next)
+    .sort((a, b) => (a.next?.date ?? "").localeCompare(b.next?.date ?? ""))
+  return first ?? runs[0]
+}
+
+function NextReading({ run, today }: { run: PlanRun; today: string }) {
+  const isToday = run.next?.date === today
+  const title = run.next?.references.join(", ") ?? run.planName
+
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 20"
-      className="size-5 stroke-[1.7] stroke-current"
-      strokeLinecap="round"
-    >
-      <path d="M10 4v12M4 10h12" />
-    </svg>
+    // On wide screens the two halves reach up behind the top bar.
+    <main className="flex min-h-[calc(100dvh-3.75rem)] flex-col md:-mt-18 md:min-h-dvh md:flex-row-reverse">
+      <div className="flex grow items-center justify-center px-6 pt-2 md:w-1/2 md:grow-0 md:py-24">
+        <PlanCover
+          name={run.planName}
+          className="-mb-6 w-[clamp(7rem,calc((100dvh-23rem)*0.55),16.5rem)] md:mb-0 md:w-[min(40dvh,34vw,24rem)]"
+        />
+      </div>
+      <div className="flex flex-col justify-center bg-card px-6 pt-14 pb-6 md:w-1/2 md:py-24 md:pl-[max(1.5rem,calc(50vw-30.5rem))]">
+        <p className="text-muted-foreground md:text-lg">
+          {describeNextReading(run, today)}
+        </p>
+        <h1
+          className={cn(
+            "mt-1 text-balance font-heading leading-none tracking-[-0.035em]",
+            // The smaller size keeps "1 Thessalonians 5" on one line.
+            title.length > 13
+              ? "text-[clamp(2.25rem,11.5vw,2.8rem)] md:text-[clamp(2.75rem,4.4vw,3.6rem)]"
+              : "text-[clamp(2.75rem,14.3vw,3.5rem)] md:text-[clamp(3.5rem,6.4vw,5.25rem)]",
+          )}
+        >
+          {title}
+        </h1>
+        <div className="mt-6 md:mt-9 md:flex md:items-center md:gap-7">
+          {isToday && (
+            <Link
+              to={`/read/${run.id}`}
+              className={cn(buttonVariants(), "h-14 w-full md:w-48")}
+            >
+              Read
+            </Link>
+          )}
+          <Link
+            to="/your-plans"
+            className="mt-2 flex min-h-11 items-center justify-center font-medium text-navy md:mt-0"
+          >
+            Your plans
+          </Link>
+        </div>
+      </div>
+    </main>
   )
 }
