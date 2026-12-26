@@ -39,7 +39,7 @@ export function YourNotes({
   useEffect(() => onUnsavedChange(unsaved), [unsaved, onUnsavedChange])
 
   return (
-    <section className="mt-8">
+    <section>
       <h2 className="font-heading text-[28px] leading-tight tracking-[-0.02em] md:text-3xl">
         Your notes
       </h2>
