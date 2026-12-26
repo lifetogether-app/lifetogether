@@ -57,6 +57,7 @@ it("offers Google sign-in to someone signed out", () => {
     provider: "google",
     callbackURL: "/",
     errorCallbackURL: "/",
+    additionalData: { invite: undefined },
   })
   expect(screen.queryByRole("alert")).toBeNull()
 })
@@ -98,6 +99,14 @@ it("says so when sign-in failed at Google", () => {
   expect(screen.getByRole("alert").textContent).toMatch(/didn't work/)
 })
 
+it("explains that someone new needs an invite", () => {
+  window.history.replaceState(null, "", "/?error=invite_only")
+  givenSession({})
+  renderApp()
+
+  expect(screen.getByRole("alert").textContent).toMatch(/invite-only/)
+})
+
 it("says so when the server cannot be reached", () => {
   const refetch = vi.fn()
   givenSession({ error: { status: 503 }, refetch })
@@ -125,6 +134,7 @@ it("shows an invite before sign-in, and comes back to it after", async () => {
     provider: "google",
     callbackURL: "/join/code",
     errorCallbackURL: "/join/code",
+    additionalData: { invite: "code" },
   })
 })
 

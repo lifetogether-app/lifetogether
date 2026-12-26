@@ -7,15 +7,21 @@ import {
 } from "@lifetogether/db"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { getOAuthState } from "better-auth/api"
+import { maySignUp, type SignUps } from "./sign-ups.ts"
 
 export type AuthConfig = {
   /** Where people open the app. The web app forwards /api to this server. */
   appUrl: string
   secret: string
   google: { clientId: string; clientSecret: string }
+  signUps: SignUps
 }
 
-export function createAuth(db: Db, { appUrl, secret, google }: AuthConfig) {
+export function createAuth(
+  db: Db,
+  { appUrl, secret, google, signUps }: AuthConfig,
+) {
   return betterAuth({
     baseURL: appUrl,
     secret,
@@ -25,6 +31,18 @@ export function createAuth(db: Db, { appUrl, secret, google }: AuthConfig) {
       schema: { users, sessions, accounts, verifications },
     }),
     socialProviders: { google },
+    user: {
+      // Better Auth refuses the sign-in if this throws.
+      async validateUserInfo({ user, source }) {
+        if (source.action !== "create-user") return
+        const { email, emailVerified } = user
+        // What the web app sent along when the sign-in began.
+        const inviteCode = (await getOAuthState())?.invite
+        if (await maySignUp(db, signUps, { email, emailVerified, inviteCode }))
+          return
+        return { error: "invite_only" }
+      },
+    },
     // A failed sign-in returns to the app with ?error=<code> in the address.
     onAPIError: { errorURL: appUrl },
   })

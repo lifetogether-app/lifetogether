@@ -15,6 +15,10 @@ const auth = createAuth(db, {
     clientId: env.GOOGLE_CLIENT_ID,
     clientSecret: env.GOOGLE_CLIENT_SECRET,
   },
+  signUps: {
+    open: env.SIGN_UPS === "open",
+    approvedEmails: env.APPROVED_EMAILS,
+  },
 })
 const app = createApp({
   db,

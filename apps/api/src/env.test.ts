@@ -20,6 +20,21 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...valid, ESV_API_KEY: "key" }).ESV_API_KEY).toBe("key")
   })
 
+  it("only opens sign-ups when told to", () => {
+    expect(parseEnv(valid).SIGN_UPS).toBe("invite")
+    expect(parseEnv({ ...valid, SIGN_UPS: "" }).SIGN_UPS).not.toBe("open")
+    expect(parseEnv({ ...valid, SIGN_UPS: "open" }).SIGN_UPS).toBe("open")
+    expect(() => parseEnv({ ...valid, SIGN_UPS: "yes" })).toThrow(/SIGN_UPS/)
+  })
+
+  it("reads approved emails however they are typed", () => {
+    expect(parseEnv(valid).APPROVED_EMAILS).toEqual([])
+    expect(
+      parseEnv({ ...valid, APPROVED_EMAILS: "Mei@example.com, a@example.com," })
+        .APPROVED_EMAILS,
+    ).toEqual(["mei@example.com", "a@example.com"])
+  })
+
   it("names every setting that is missing or wrong", () => {
     const parse = () =>
       parseEnv({ ...valid, DATABASE_URL: undefined, PORT: "abc" })

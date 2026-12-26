@@ -41,7 +41,7 @@ export function JoinPage({ signedIn }: { signedIn: boolean }) {
           </p>
           <PageTitle>LifeTogether</PageTitle>
           <p className="mt-3">Read the Bible with family and friends.</p>
-          <SignInButton returnTo={returnTo} />
+          <SignInButton returnTo={returnTo} invite={code} />
         </div>
       </div>
     )
@@ -55,7 +55,11 @@ export function JoinPage({ signedIn }: { signedIn: boolean }) {
         </p>
         <PageTitle>{invite.planName}</PageTitle>
         <p className="mt-3">You'll read together on the same dates.</p>
-        {signedIn ? <Join code={code} /> : <SignInButton returnTo={returnTo} />}
+        {signedIn ? (
+          <Join code={code} />
+        ) : (
+          <SignInButton returnTo={returnTo} invite={code} />
+        )}
       </div>
     </div>
   )

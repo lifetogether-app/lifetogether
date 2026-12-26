@@ -22,6 +22,9 @@ _Life Together_.
 ## How it works
 
 - People sign in with Google only.
+- The app is invite-only for now. Someone new needs an invite link, to a plan or
+  to the app, or an email on the approved list. The API's `SIGN_UPS` setting
+  opens it to anyone. Before that, limit how much ESV text each person can load.
 - Home opens on one reading: the next one that isn't finished, from today on.
   "Calendar" and "Your plans" are small links below it. Someone without a plan
   sees the plans to choose from.
