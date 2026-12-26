@@ -3,6 +3,17 @@ import { startTestDatabase } from "@lifetogether/db/testing"
 import { describe, expect, it, onTestFinished, vi } from "vitest"
 import { createTestApp } from "./test/app.ts"
 
+it("keeps answers out of shared caches", async () => {
+  const { db, stop } = await startTestDatabase()
+  onTestFinished(stop)
+  const { get } = createTestApp(db)
+
+  for (const path of ["/api/auth/get-session", "/api/plans"]) {
+    const res = await get(path)
+    expect(res.headers.get("cache-control")).toBe("private, no-store")
+  }
+}, 120_000)
+
 describe("GET /health", () => {
   it("is ok when the database answers", async () => {
     const { db, stop } = await startTestDatabase()

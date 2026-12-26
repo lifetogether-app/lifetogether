@@ -71,6 +71,12 @@ export function createApp({ db, auth, esv }: Dependencies) {
     }
   })
 
+  // Vercel, which forwards these requests, may otherwise keep the answers.
+  app.use("/api/*", async (c, next) => {
+    await next()
+    c.header("Cache-Control", "private, no-store")
+  })
+
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
 
   // Someone invited sees what to before they sign in.
