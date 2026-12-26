@@ -76,6 +76,13 @@ function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
           </Link>
         )}
         <Link
+          to={`/calendar/${run.id}`}
+          aria-label={`Calendar: ${run.planName}`}
+          className="mr-6 inline-flex min-h-11 items-center font-medium text-navy"
+        >
+          Calendar
+        </Link>
+        <Link
           to={`/edit/${run.id}`}
           aria-label={`Edit plan: ${run.planName}`}
           className="mr-6 inline-flex min-h-11 items-center font-medium text-navy"

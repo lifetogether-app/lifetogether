@@ -91,12 +91,20 @@ function NextReading({ run, today }: { run: ListedPlanRun; today: string }) {
               Back to {run.finishedToday.join(", ")}
             </Link>
           )}
-          <Link
-            to="/your-plans"
-            className="mt-2 flex min-h-11 items-center justify-center font-medium text-navy md:mt-0"
-          >
-            Your plans
-          </Link>
+          <div className="mt-2 grid grid-cols-2 md:mt-0 md:flex md:gap-7">
+            <Link
+              to={`/calendar/${run.id}`}
+              className="flex min-h-11 items-center justify-center font-medium text-navy"
+            >
+              Calendar
+            </Link>
+            <Link
+              to="/your-plans"
+              className="flex min-h-11 items-center justify-center font-medium text-navy"
+            >
+              Your plans
+            </Link>
+          </div>
         </div>
       </div>
     </main>

@@ -10,6 +10,7 @@ import {
   findPlanRun,
   findReading,
   finishReading,
+  listPlanRunDays,
   listPlanRuns,
   startPlanRun,
   undoFinishReading,
@@ -114,6 +115,15 @@ export function createApp({ db, auth, esv }: Dependencies) {
         today: today.data,
       }))
     return run ? c.json(run) : c.json({ error: "No such plan run" }, 404)
+  })
+
+  // For the person's own calendar, so it never says what others have read.
+  app.get("/api/plan-runs/:id/days", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const days =
+      id.success &&
+      (await listPlanRunDays(db, { id: id.data, userId: c.get("userId") }))
+    return days ? c.json(days) : c.json({ error: "No such plan run" }, 404)
   })
 
   /**

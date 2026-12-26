@@ -7,6 +7,12 @@ export function localDate(now = new Date()) {
 export const isDate = (text: string) =>
   !Number.isNaN(new Date(`${text}T00:00:00Z`).getTime())
 
+/** Midnight on a date where the reader is. The opposite of `localDate`. */
+export function startOfDay(date: string) {
+  const [year = 0, month = 1, day = 1] = date.split("-").map(Number)
+  return new Date(year, month - 1, day)
+}
+
 /** Writes "2027-01-05" as "Tuesday 5 January". */
 export function formatDate(date: string) {
   const parts = new Intl.DateTimeFormat("en-GB", {

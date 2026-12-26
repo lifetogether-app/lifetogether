@@ -6,6 +6,7 @@ import { PageBody } from "@/components/page-body"
 import { Toaster } from "@/components/toaster"
 import { HomePage } from "@/home-page"
 import { authClient } from "@/lib/auth"
+import { CalendarPage } from "@/plans/calendar-page"
 import { ChoosePlan } from "@/plans/choose-plan"
 import { EditPlanPage } from "@/plans/edit-plan-page"
 import { InvitePage } from "@/plans/invite-page"
@@ -67,6 +68,7 @@ function MainScreens({ user }: { user: User }) {
     <Page user={user}>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/calendar/:id/:date?" element={<CalendarPage />} />
         <Route
           element={
             <PageBody>

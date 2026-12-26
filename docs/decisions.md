@@ -23,15 +23,17 @@ _Life Together_.
 
 - People sign in with Google only.
 - Home opens on one reading: the next one that isn't finished, from today on.
-  "Your plans" is a small link below it. Someone without a plan sees the plans
-  to choose from.
+  "Calendar" and "Your plans" are small links below it. Someone without a plan
+  sees the plans to choose from.
 - When several plans have an unfinished reading that day, Home shows the newest
   plan.
 - "Finish reading" is a button at the end of the chapter. It works on any day of
-  the plan, early or late. "Marked as finished" shows for 10 seconds with an Undo, and goes away
-  early if someone starts writing a note.
-- The reading page opens today's reading, or another day's when the date is in
-  its address, as in `/read/<plan run>/2027-01-05`.
+  the plan, early or late. "Marked as finished" shows for 10 seconds with an
+  Undo, and goes away early if someone starts writing a note.
+- Each plan has a calendar, which opens the reading of any day, past or future.
+  Everyone sees only their own. It shows the days they have read and where they
+  wrote a note. A day left unread looks the same as one still to come. "Mark as
+  not read" keeps the note.
 - Once today's reading is finished, Home and "Your plans" link back to it until
   the day is over.
 - After finishing, people can write under "Your notes", with the hint "A
@@ -62,9 +64,6 @@ _Life Together_.
 
 Agreed, but not built:
 
-- **Calendar:** each person's own, showing the days they have read. Nobody else
-  sees it. Unchecking a day belongs here.
-- **Past readings:** a way to go back to an earlier day.
 - **Groups:** for people who read several plans together. They come after the
   first release, as a second section beside the plans. There are no tabs until
   groups exist.

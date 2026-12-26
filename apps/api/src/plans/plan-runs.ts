@@ -7,6 +7,7 @@ import {
   planRunParticipants,
   planRuns,
   plans,
+  reflections,
   users,
 } from "@lifetogether/db"
 import { and, asc, desc, eq, gte, inArray, isNull, ne } from "drizzle-orm"
@@ -53,11 +54,8 @@ export function startPlanRun(db: Db, run: NewPlanRun) {
   })
 }
 
-/** One plan this person is following, or null if they are not. */
-export async function findPlanRun(
-  db: Db,
-  run: { id: string; userId: string; today: string },
-) {
+/** The plan of a run, if this person is following it. */
+async function findPlanOf(db: Db, run: { id: string; userId: string }) {
   const [found] = await db
     .select({
       planId: plans.id,
@@ -70,6 +68,15 @@ export async function findPlanRun(
     .where(
       and(eq(planRunParticipants.planRunId, run.id), isFollowing(run.userId)),
     )
+  return found
+}
+
+/** One plan this person is following, or null if they are not. */
+export async function findPlanRun(
+  db: Db,
+  run: { id: string; userId: string; today: string },
+) {
+  const found = await findPlanOf(db, run)
   if (!found) return null
 
   const { days, earliestDate } = await findDaysToReschedule(db, run)
@@ -362,9 +369,61 @@ export async function findDay(
   return found
 }
 
+/**
+ * Every day of a run, with whether this person has finished it and what they
+ * wrote about it. Returns null if they are not following the run.
+ */
+export async function listPlanRunDays(
+  db: Db,
+  run: { id: string; userId: string },
+) {
+  const found = await findPlanOf(db, run)
+  if (!found) return null
+
+  const references = await findReferencesByDay(db, found.planId)
+  const days = await db
+    .select({
+      day: planRunDays.day,
+      date: planRunDays.date,
+      completedAt: completedDays.completedAt,
+      reflection: {
+        id: reflections.id,
+        body: reflections.body,
+        visibility: reflections.visibility,
+      },
+    })
+    .from(planRunDays)
+    .leftJoin(completedDays, isCompletedBy(run.userId))
+    .leftJoin(
+      reflections,
+      and(
+        eq(reflections.planRunId, planRunDays.planRunId),
+        eq(reflections.day, planRunDays.day),
+        eq(reflections.authorId, run.userId),
+      ),
+    )
+    .where(eq(planRunDays.planRunId, run.id))
+    .orderBy(asc(planRunDays.date))
+  return {
+    planName: found.planName,
+    days: days.map(({ day, date, completedAt, reflection }) => ({
+      date,
+      references: references.get(day) ?? [],
+      finished: completedAt !== null,
+      reflection,
+    })),
+  }
+}
+
 async function findReferences(db: Db, planId: string, day: number) {
+  return (await findReferencesByDay(db, planId, day)).get(day) ?? []
+}
+
+/** The passages of every day of a plan, or of only one. */
+async function findReferencesByDay(db: Db, planId: string, day?: number) {
   const passages = await db
     .select({
+      day: planPassages.day,
       book: bibleBooks.name,
       bookChapters: bibleBooks.chapters,
       startChapter: planPassages.startChapter,
@@ -374,7 +433,18 @@ async function findReferences(db: Db, planId: string, day: number) {
     })
     .from(planPassages)
     .innerJoin(bibleBooks, eq(bibleBooks.code, planPassages.book))
-    .where(and(eq(planPassages.planId, planId), eq(planPassages.day, day)))
+    .where(
+      and(
+        eq(planPassages.planId, planId),
+        day === undefined ? undefined : eq(planPassages.day, day),
+      ),
+    )
     .orderBy(asc(planPassages.orderInDay))
-  return passages.map(formatReference)
+
+  const byDay = new Map<number, string[]>()
+  for (const { day, ...passage } of passages) {
+    const references = byDay.get(day) ?? []
+    byDay.set(day, [...references, formatReference(passage)])
+  }
+  return byDay
 }
