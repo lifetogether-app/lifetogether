@@ -75,7 +75,15 @@ export type Passage = {
   text: string | null
 }
 
-export type Reading = { passages: Passage[]; finished: boolean }
+/** What someone wrote about a reading. The app calls these notes. */
+export type Reflection = { id: string; body: string }
+
+export type Reading = {
+  passages: Passage[]
+  finished: boolean
+  /** The person's own, oldest first. */
+  reflections: Reflection[]
+}
 
 /** Null on a day without a reading. */
 export const getReading = (planRunId: string, today: string) =>
@@ -85,3 +93,18 @@ export const getReading = (planRunId: string, today: string) =>
 
 export const finishReading = (planRunId: string, date: string) =>
   post(`/api/plan-runs/${encodeURIComponent(planRunId)}/finish`, { date })
+
+export const addReflection = (
+  planRunId: string,
+  reflection: { date: string; body: string },
+) =>
+  post<Reflection>(
+    `/api/plan-runs/${encodeURIComponent(planRunId)}/reflections`,
+    reflection,
+  )
+
+export const editReflection = (id: string, body: string) =>
+  post<Reflection>(`/api/reflections/${encodeURIComponent(id)}`, { body })
+
+export const deleteReflection = (id: string) =>
+  post(`/api/reflections/${encodeURIComponent(id)}/delete`, {})

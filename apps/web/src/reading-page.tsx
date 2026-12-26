@@ -12,10 +12,16 @@ import { formatDate } from "@/lib/dates"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
 import { PassageText } from "@/passage-text"
+import { YourNotes } from "@/your-notes"
 
 export function ReadingPage() {
   const { id = "" } = useParams()
   const today = useToday()
+  const [date, setDate] = useState(today)
+  const [hasUnsavedNote, setHasUnsavedNote] = useState(false)
+  // Moving on to a new day would throw away a note that isn't saved yet.
+  if (date !== today && !hasUnsavedNote) setDate(today)
+
   // Null on a day without a reading.
   const [reading, setReading] = useState<Reading | null>()
   const [failed, setFailed] = useState(false)
@@ -23,8 +29,8 @@ export function ReadingPage() {
   useEffect(() => {
     setFailed(false)
     setReading(undefined)
-    getReading(id, today).then(setReading, () => setFailed(true))
-  }, [id, today])
+    getReading(id, date).then(setReading, () => setFailed(true))
+  }, [id, date])
 
   const hasText = reading?.passages.some(({ text }) => text)
 
@@ -35,7 +41,7 @@ export function ReadingPage() {
         <BackLink to="/">Home</BackLink>
         <main className="mt-5 md:mt-8">
           <p className="text-muted-foreground md:text-[17px]">
-            {formatDate(today)}
+            {formatDate(date)}
             {hasText && " · ESV"}
           </p>
           {failed && (
@@ -53,7 +59,7 @@ export function ReadingPage() {
             <Finish
               finished={reading.finished}
               onFinish={async () => {
-                await finishReading(id, today)
+                await finishReading(id, date)
                 // Leaves the page alone if it has moved on to another day.
                 setReading((current) =>
                   current === reading
@@ -61,7 +67,14 @@ export function ReadingPage() {
                     : current,
                 )
               }}
-            />
+            >
+              <YourNotes
+                planRunId={id}
+                date={date}
+                initial={reading.reflections}
+                onUnsavedChange={setHasUnsavedNote}
+              />
+            </Finish>
           )}
           {hasText && <EsvCopyright />}
         </main>
@@ -96,9 +109,12 @@ function PassageSection({ reference, url, text }: Passage) {
 function Finish({
   finished,
   onFinish,
+  children,
 }: {
   finished: boolean
   onFinish: () => Promise<void>
+  /** Shown once the reading is finished. */
+  children: React.ReactNode
 }) {
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -115,15 +131,16 @@ function Finish({
   }
 
   return (
-    <div className="mb-10 border-t pt-8" aria-live="polite">
+    <div className="mb-10 border-t pt-8">
       {finished ? (
         <>
-          <p>You've finished today's reading.</p>
+          <p role="status">You've finished today's reading.</p>
+          {children}
           <Link
             to="/"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "mt-5 w-full border-navy text-navy md:w-auto",
+              "mt-10 w-full border-navy text-navy md:w-auto",
             )}
           >
             Back to Home
