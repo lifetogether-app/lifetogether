@@ -242,7 +242,7 @@ export const reflections = pgTable(
     createdAt,
     editedAt: timestamp("edited_at", { withTimezone: true }),
   },
-  (t) => [index().on(t.planRunId, t.day), index().on(t.authorId)],
+  (t) => [unique().on(t.planRunId, t.day, t.authorId), index().on(t.authorId)],
 )
 
 /** Links that let people join a run until they expire. */

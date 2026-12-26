@@ -63,7 +63,7 @@ export async function listSharedReflections(
 
 /**
  * Saves what this person wrote about the reading on `date`. Returns null if
- * there is no such reading.
+ * there is no such reading, and "taken" if they have already written about it.
  */
 export async function addReflection(
   db: Db,
@@ -80,8 +80,9 @@ export async function addReflection(
       body: run.body,
       visibility: run.visibility,
     })
+    .onConflictDoNothing()
     .returning(shown)
-  return added ?? null
+  return added ?? "taken"
 }
 
 /** Returns null if this person has no such reflection. */

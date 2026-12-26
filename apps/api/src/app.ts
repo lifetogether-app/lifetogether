@@ -246,6 +246,7 @@ export function createApp({ db, auth, esv }: Dependencies) {
         id: id.data,
         userId: c.get("userId"),
       }))
+    if (added === "taken") return c.json({ error: "Already written" }, 409)
     return added
       ? c.json(added, 201)
       : c.json({ error: "No such reading" }, 404)
