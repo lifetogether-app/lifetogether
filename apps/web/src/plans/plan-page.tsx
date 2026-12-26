@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { Card } from "@/components/card"
 import { PageTitle } from "@/components/page-title"
 import { buttonVariants } from "@/components/ui/button"
 import type { PlanDetails } from "@/lib/api"
@@ -43,20 +44,19 @@ function Details({ id, name, days, description, sections }: PlanDetails) {
         >
           Start plan
         </Link>
-        <h2 className="mt-8 mb-1.5 font-semibold">What you'll read</h2>
-        <ul>
-          {sections.map(({ name, chapters }) => (
-            <li
-              key={name}
-              className="flex justify-between gap-4 border-b py-3.5"
-            >
-              {name}
-              <span className="text-muted-foreground">
-                {chapters} {chapters === 1 ? "chapter" : "chapters"}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <h2 className="mt-8 mb-3 font-semibold">What you'll read</h2>
+        <Card className="py-0.5">
+          <ul className="divide-y">
+            {sections.map(({ name, chapters }) => (
+              <li key={name} className="flex justify-between gap-4 px-2 py-3.5">
+                {name}
+                <span className="text-muted-foreground tabular-nums">
+                  {chapters} {chapters === 1 ? "chapter" : "chapters"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       </div>
     </article>
   )

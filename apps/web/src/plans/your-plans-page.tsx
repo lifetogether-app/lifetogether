@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "react-router"
+import { CalendarDays, type LucideIcon, Pencil, UserPlus } from "lucide-react"
+import { Link, type LinkProps } from "react-router"
 import { BackLink } from "@/components/back-link"
+import { Card } from "@/components/card"
 import { PageTitle } from "@/components/page-title"
 import { buttonVariants } from "@/components/ui/button"
 import type { ListedPlanRun } from "@/lib/api"
@@ -26,7 +28,7 @@ export function YourPlansPage() {
       )}
       {runs && (
         <>
-          <ul className="mt-4 md:mt-9 md:grid md:grid-cols-3 md:gap-12">
+          <ul className="mt-5 grid gap-4 md:mt-9 md:grid-cols-2 md:gap-6">
             {runs.map((run) => (
               <PlanItem key={run.id} run={run} today={today} />
             ))}
@@ -35,7 +37,7 @@ export function YourPlansPage() {
             to="/plans"
             className={cn(
               buttonVariants({ variant: "outline" }),
-              "mt-6 w-full md:mt-12 md:w-auto",
+              "mt-6 w-full md:mt-9 md:w-auto",
             )}
           >
             Add a plan
@@ -52,60 +54,82 @@ function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
   const reference = run.next?.references.join(", ")
 
   return (
-    <li className="flex items-center gap-4.5 border-b py-3.5 md:block md:border-0 md:py-0">
-      <PlanCover name={run.planName} className="w-18 md:w-44" />
-      <div className="min-w-0 flex-1 md:mt-2">
-        <h2 className="heading-section">{run.planName}</h2>
-        <p className="mt-1 text-muted-foreground">
-          {describeNextReading(run, today)}
-          {reference && `, ${reference}`}
-        </p>
-        {run.others.length > 0 && (
-          <p className="mt-1 text-muted-foreground">
-            With {names.format(run.others)}
-          </p>
+    <li>
+      <Card className="flex h-full flex-col gap-2">
+        <div className="mb-2 flex grow items-center gap-4 px-1 pt-1">
+          <PlanCover name={run.planName} className="w-19 md:w-28" />
+          <div className="min-w-0">
+            <h2 className="text-balance heading-section">{run.planName}</h2>
+            <p className="mt-1 text-balance text-muted-foreground">
+              {describeNextReading(run, today)}
+              {reference && `, ${reference}`}
+            </p>
+            {run.others.length > 0 && (
+              <p className="text-muted-foreground">
+                With {names.format(run.others)}
+              </p>
+            )}
+          </div>
+        </div>
+        {run.next?.date === today && (
+          <Link
+            to={`/read/${run.id}`}
+            aria-label={`Read ${reference}`}
+            className={buttonVariants()}
+          >
+            Read
+          </Link>
         )}
         {run.finishedToday && (
           <Link
             to={`/read/${run.id}`}
-            className="mr-6 inline-flex min-h-11 items-center font-medium text-navy"
+            className={buttonVariants({ variant: "outline" })}
           >
             Back to {run.finishedToday.join(", ")}
           </Link>
         )}
-        <Link
-          to={`/calendar/${run.id}`}
-          aria-label={`Calendar: ${run.planName}`}
-          className="mr-6 inline-flex min-h-11 items-center font-medium text-navy"
-        >
-          Calendar
-        </Link>
-        <Link
-          to={`/edit/${run.id}`}
-          aria-label={`Edit plan: ${run.planName}`}
-          className="mr-6 inline-flex min-h-11 items-center font-medium text-navy"
-        >
-          Edit plan
-        </Link>
-        {run.next && (
-          <Link
-            to={`/invite/${run.id}`}
-            aria-label={`Invite others: ${run.planName}`}
-            className="inline-flex min-h-11 items-center font-medium text-navy"
+        <div className="grid auto-cols-fr grid-flow-col gap-2">
+          <Tile
+            to={`/calendar/${run.id}`}
+            icon={CalendarDays}
+            aria-label={`Calendar: ${run.planName}`}
           >
-            Invite others
-          </Link>
-        )}
-      </div>
-      {run.next?.date === today && (
-        <Link
-          to={`/read/${run.id}`}
-          aria-label={`Read ${reference}`}
-          className={cn(buttonVariants({ size: "sm" }), "md:mt-1")}
-        >
-          Read
-        </Link>
-      )}
+            Calendar
+          </Tile>
+          {run.next && (
+            <Tile
+              to={`/invite/${run.id}`}
+              icon={UserPlus}
+              aria-label={`Invite others: ${run.planName}`}
+            >
+              Invite
+            </Tile>
+          )}
+          <Tile
+            to={`/edit/${run.id}`}
+            icon={Pencil}
+            aria-label={`Edit plan: ${run.planName}`}
+          >
+            Edit
+          </Tile>
+        </div>
+      </Card>
     </li>
+  )
+}
+
+function Tile({
+  icon: Icon,
+  children,
+  ...props
+}: LinkProps & { icon: LucideIcon }) {
+  return (
+    <Link
+      className="flex min-h-17 flex-col items-center justify-center gap-1 rounded-[10px] bg-primary/7 font-medium text-[15px] text-primary outline-ring transition-colors hover:bg-primary/12 focus-visible:outline-3 focus-visible:outline-offset-2"
+      {...props}
+    >
+      <Icon className="size-5.5 stroke-[1.75]" />
+      {children}
+    </Link>
   )
 }

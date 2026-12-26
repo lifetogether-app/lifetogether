@@ -79,6 +79,8 @@ Calm, soft and simple, like a well-made Bible.
 - Newsreader is for headings and Scripture. Instrument Sans is for the rest.
 - Headings come in three sizes: Bible references, page titles and section
   titles. Only Home and the sign-in page have larger lettering of their own.
+- White cards hold a plan, a list, or an error on the blue background. A plan's
+  other actions are tiles with an icon and a label.
 - Plans are drawn as plain books. Only the Bible on the sign-in page has a
   cross.
 - The reading page has no top bar, and its text is centred on wide screens. The
@@ -86,7 +88,7 @@ Calm, soft and simple, like a well-made Bible.
 - Buttons are solid navy for the main action, a navy outline for a second one,
   and underlined text for a quiet one. They have softly rounded corners, are
   50px tall, or 44px where space is short, and fill the width on phones. Aim for
-  one main button on a screen. Red is only for the last step of deleting a note.
+  one main button on a screen, or on each card. Red is only for the last step of deleting a note.
 - Links that stand on their own are underlined, except back links, which have an
   arrow.
 - Few icons and no emojis in the interface. They come from Lucide.

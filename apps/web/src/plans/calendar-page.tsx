@@ -48,7 +48,7 @@ export function CalendarPage() {
           </div>
           <section
             aria-live="polite"
-            className="grow bg-card px-6 pt-6 pb-8 md:rounded-[14px] md:p-8"
+            className="grow bg-card px-6 pt-6 pb-8 md:rounded-card md:p-8 md:shadow-card"
           >
             <CalendarDay
               key={selected}

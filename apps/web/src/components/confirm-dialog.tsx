@@ -53,7 +53,7 @@ export function ConfirmDialog({
       {trigger && <AlertDialog.Trigger render={trigger} />}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="fixed inset-0 bg-foreground/40" />
-        <AlertDialog.Popup className="fixed top-1/2 left-1/2 w-[calc(100%-3rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-[14px] bg-popover p-6 shadow-lg outline-none">
+        <AlertDialog.Popup className="fixed top-1/2 left-1/2 w-[calc(100%-3rem)] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-card bg-popover p-6 shadow-lg outline-none">
           <AlertDialog.Title className="heading-section">
             {title}
           </AlertDialog.Title>
