@@ -32,7 +32,7 @@ function Details({ id, name, days, description, sections }: PlanDetails) {
   return (
     <article className="mt-3 grid grid-cols-[auto_1fr] items-end gap-x-5 gap-y-6 md:mt-6 md:grid-rows-[auto_1fr] md:items-start md:gap-x-16">
       <div className="md:row-span-2">
-        <PlanCover name={name} size="large" />
+        <PlanCover name={name} className="w-29 md:w-60" />
       </div>
       <div className="md:col-start-2">
         <h1 className="font-heading text-[34px] leading-tight tracking-[-0.025em] md:text-6xl">

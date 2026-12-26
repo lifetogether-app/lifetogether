@@ -1,0 +1,87 @@
+import { useEffect, useState } from "react"
+import { Link } from "react-router"
+import { BackLink } from "@/back-link"
+import { buttonVariants } from "@/components/ui/button"
+import { getPlanRuns, type PlanRun } from "@/lib/api"
+import { describeNextReading } from "@/lib/next-reading"
+import { useToday } from "@/lib/use-today"
+import { cn } from "@/lib/utils"
+import { PageTitle } from "@/page-title"
+import { PlanCover } from "@/plan-cover"
+
+/** Every plan someone is following, to read, edit or add to. */
+export function YourPlans() {
+  const today = useToday()
+  const [runs, setRuns] = useState<PlanRun[]>()
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    setFailed(false)
+    getPlanRuns(today).then(setRuns, () => setFailed(true))
+  }, [today])
+
+  return (
+    <>
+      <BackLink to="/">Home</BackLink>
+      <PageTitle>Your plans</PageTitle>
+      {failed && (
+        <p role="alert" className="mt-5">
+          Couldn't load your plans. Please try again.
+        </p>
+      )}
+      {runs && !failed && (
+        <>
+          <ul className="mt-4 md:mt-9 md:grid md:grid-cols-3 md:gap-12">
+            {runs.map((run) => (
+              <PlanItem key={run.id} run={run} today={today} />
+            ))}
+          </ul>
+          <Link
+            to="/plans"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "mt-6 w-full border-navy text-navy md:mt-12 md:w-auto",
+            )}
+          >
+            Add a plan
+          </Link>
+        </>
+      )}
+    </>
+  )
+}
+
+function PlanItem({ run, today }: { run: PlanRun; today: string }) {
+  const reference = run.next?.references.join(", ")
+
+  return (
+    <li className="flex items-center gap-4.5 border-b py-3.5 md:block md:border-0 md:py-0">
+      <PlanCover name={run.planName} className="w-18 md:w-44" />
+      <div className="min-w-0 flex-1 md:mt-2">
+        <h2 className="font-heading text-[25px] leading-tight tracking-[-0.02em] md:text-3xl">
+          {run.planName}
+        </h2>
+        <p className="mt-1 text-muted-foreground">
+          {describeNextReading(run, today)}
+          {reference && `, ${reference}`}
+        </p>
+        <Link
+          to={`/edit/${run.id}`}
+          aria-label={`Edit plan: ${run.planName}`}
+          className="inline-flex min-h-11 items-center font-medium text-navy"
+        >
+          Edit plan
+        </Link>
+      </div>
+      {run.next?.date === today && (
+        <Link
+          to={`/read/${run.id}`}
+          aria-label={`Read ${reference}`}
+          className={cn(buttonVariants(), "px-5 md:mt-1 md:px-7")}
+        >
+          Read
+        </Link>
+      )}
+    </li>
+  )
+}
