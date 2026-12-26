@@ -53,11 +53,11 @@ export function Home() {
                 {run.next?.references.join(", ")}
               </p>
               <Link
-                to={`/change/${run.id}`}
-                aria-label={`Change plan: ${run.planName}`}
+                to={`/edit/${run.id}`}
+                aria-label={`Edit plan: ${run.planName}`}
                 className="mt-1 inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4"
               >
-                Change plan
+                Edit plan
               </Link>
             </div>
             {run.next?.date === today && (

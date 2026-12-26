@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { ChangePlan } from "@/change-plan"
+import { EditPlan } from "@/edit-plan"
 import { changePlanRunDates, endPlanRun, getPlanRun } from "@/lib/api"
 
 vi.mock("@/lib/api")
@@ -33,9 +33,9 @@ afterEach(() => {
 
 const openPage = () =>
   render(
-    <MemoryRouter initialEntries={["/change/run"]}>
+    <MemoryRouter initialEntries={["/edit/run"]}>
       <Routes>
-        <Route path="/change/:id" element={<ChangePlan />} />
+        <Route path="/edit/:id" element={<EditPlan />} />
         <Route path="/" element={<p>Home</p>} />
       </Routes>
     </MemoryRouter>,

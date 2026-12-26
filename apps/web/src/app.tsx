@@ -1,8 +1,8 @@
 import { Link, Navigate, Route, Routes } from "react-router"
 import { AccountMenu, type User } from "@/account-menu"
 import { BackLink } from "@/back-link"
-import { ChangePlan } from "@/change-plan"
 import { ChoosePlan } from "@/choose-plan"
+import { EditPlan } from "@/edit-plan"
 import { Home } from "@/home"
 import { authClient } from "@/lib/auth"
 import { PlanPage } from "@/plan-page"
@@ -49,7 +49,7 @@ function MainScreens({ user }: { user: User }) {
         />
         <Route path="/plans/:id" element={<PlanPage />} />
         <Route path="/plans/:id/start" element={<StartPlan />} />
-        <Route path="/change/:id" element={<ChangePlan />} />
+        <Route path="/edit/:id" element={<EditPlan />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Page>
