@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 12 232 417">
+  <title>Book with a ribbon</title>
+  <!-- Back cover and pages -->
+  <rect x="14" y="12" width="232" height="346" rx="11" fill="#213c57" />
+  <rect x="32" y="322" width="207" height="28" fill="#fff" />
+  <path d="M32 335H239M32 342.5H239" stroke="#c3ced5" stroke-width="1.5" />
+  <!-- Ribbon, from between the pages. The darker parts are shadow. -->
+  <path d="M200 335h22v94l-11-9-11 9z" fill="#b9566a" />
+  <path d="M216 335h6v94l-6-5zM200 335h22v4h-22z" fill="#1b2230" opacity="0.2" />
+  <!-- Front cover and spine -->
+  <path d="M25 12H235a11 11 0 0 1 11 11V328H14V23a11 11 0 0 1 11-11Z" fill="#365a7d" />
+  <path d="M25 12H42V328H14V23a11 11 0 0 1 11-11Z" fill="#2c4c6b" />
+</svg>

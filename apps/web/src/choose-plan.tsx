@@ -27,7 +27,7 @@ export function ChoosePlan() {
               to={`/plans/${plan.id}`}
               className="flex gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
             >
-              <PlanCover name={plan.name} />
+              <PlanCover name={plan.name} className="w-23 md:w-33" />
               <div>
                 <h2 className="font-heading text-[25px] leading-tight tracking-[-0.02em] md:text-[34px]">
                   {plan.name}

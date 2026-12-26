@@ -43,7 +43,7 @@ export function Home() {
             key={run.id}
             className="flex flex-wrap gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
           >
-            <PlanCover name={run.planName} />
+            <PlanCover name={run.planName} className="w-23 md:w-33" />
             <div className="min-w-0 flex-1">
               <h2 className="font-semibold">{run.planName}</h2>
               <p className="mt-2.5 text-muted-foreground md:mt-4">
