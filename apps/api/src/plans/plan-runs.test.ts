@@ -410,7 +410,7 @@ describe("changing the dates", () => {
       .from(planRunDays)
       .orderBy(asc(planRunDays.day))
 
-  it("moves the readings from today on and keeps the earlier ones", async () => {
+  it("reschedules the readings from today on and keeps the earlier ones", async () => {
     const id = await startAndGetId()
 
     expect(await change(id)).toBe(200)
@@ -434,7 +434,7 @@ describe("changing the dates", () => {
     const res = await get(`/api/plan-runs/${id}?today=2027-01-06`, joshua)
     expect(await res.json()).toMatchObject({
       next: { date: "2027-01-07", references: ["Matthew 5"] },
-      readingsLeft: 256,
+      readingsToReschedule: 256,
       earliestDate: "2027-01-07",
     })
     const everyDay = { weekdays: [0, 1, 2, 3, 4, 5, 6] }
@@ -447,6 +447,48 @@ describe("changing the dates", () => {
       { day: 4, date: "2027-01-06" },
       { day: 5, date: "2027-01-07" },
       { day: 6, date: "2027-01-08" },
+    ])
+  })
+
+  it("reschedules readings finished ahead of time with the rest, in order", async () => {
+    const id = await startAndGetId()
+    await finish(id, "2027-01-08")
+    await finish(id, "2027-02-01")
+
+    const res = await get(`/api/plan-runs/${id}?today=2027-01-06`, joshua)
+    expect(await res.json()).toMatchObject({
+      next: { date: "2027-01-06", references: ["Matthew 4"] },
+      earliestDate: "2027-01-06",
+    })
+    const finished = await db.select().from(completedDays)
+    expect(await change(id)).toBe(200)
+
+    expect((await daysOf()).slice(2, 7)).toEqual([
+      { day: 3, date: "2027-01-05" },
+      { day: 4, date: "2027-01-10" },
+      { day: 5, date: "2027-01-16" },
+      { day: 6, date: "2027-01-17" },
+      { day: 7, date: "2027-01-23" },
+    ])
+    expect(await db.select().from(completedDays)).toEqual(finished)
+    expect(await plansOn("2027-01-16")).toMatchObject([
+      { next: { references: ["Matthew 5"] } },
+    ])
+    await finish(id, "2027-01-16")
+    expect(await plansOn("2027-01-16")).toMatchObject([
+      { next: { date: "2027-01-23", references: ["Matthew 7"] } },
+    ])
+  })
+
+  it("keeps what someone else finished ahead of time", async () => {
+    const id = await startAndGetId()
+    const grace = await addToRun(id, "Grace")
+    await finish(id, "2027-01-06", grace)
+
+    expect(await change(id)).toBe(200)
+
+    expect(await plansOn("2027-01-06", grace)).toMatchObject([
+      { next: { date: "2027-01-16", references: ["Matthew 5"] } },
     ])
   })
 
@@ -472,7 +514,7 @@ describe("changing the dates", () => {
     expect(await show(grace)).toMatchObject({ startedBy: null })
   })
 
-  it("moves the whole plan before it has started", async () => {
+  it("reschedules the whole plan before it has started", async () => {
     const id = await startAndGetId()
 
     await change(id, { today: "2026-12-25", startDate: "2026-12-26" })
@@ -520,7 +562,7 @@ describe("one plan", () => {
       startedBy: null,
       hasStarted: true,
       next: { date: "2027-01-05", references: ["Matthew 3"] },
-      readingsLeft: 258,
+      readingsToReschedule: 258,
       earliestDate: "2027-01-05",
       weekdays: [1, 2, 3, 4, 5],
     })
@@ -531,7 +573,7 @@ describe("one plan", () => {
 
     expect(await (await show(id, "2027-12-31")).json()).toMatchObject({
       next: null,
-      readingsLeft: 0,
+      readingsToReschedule: 0,
       weekdays: [],
     })
   })

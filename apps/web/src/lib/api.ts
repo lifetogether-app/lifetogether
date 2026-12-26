@@ -47,8 +47,8 @@ export type PlanRunDetails = PlanRun & {
   canChangeDates: boolean
   /** Who else can change the dates, if anyone. */
   startedBy: string | null
-  readingsLeft: number
-  /** The soonest that the readings left can be moved to. */
+  readingsToReschedule: number
+  /** The soonest that they can be rescheduled to. */
   earliestDate: string
   weekdays: number[]
 }
@@ -75,7 +75,7 @@ export type Schedule = {
 export const startPlan = (run: Schedule & { planId: string }) =>
   post<{ id: string }>("/api/plan-runs", run)
 
-/** Moves the unfinished readings from `today` on. Others keep their dates. */
+/** Reschedules the readings from the next unfinished one on. */
 export const changePlanRunDates = (
   id: string,
   dates: Schedule & { today: string },

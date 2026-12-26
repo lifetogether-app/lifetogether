@@ -45,7 +45,7 @@ beforeEach(() => {
     ...run,
     canChangeDates: true,
     startedBy: null,
-    readingsLeft: 258,
+    readingsToReschedule: 258,
     earliestDate: "2027-01-05",
     weekdays: [1],
   })
@@ -76,7 +76,7 @@ const click = async (role: string, name: string) =>
 
 it.each([
   ["starting", "/plans/nt/start", () => click("button", "Start plan")],
-  ["moving", "/edit/run", () => click("button", "Save changes")],
+  ["rescheduling", "/edit/run", () => click("button", "Save changes")],
   [
     "ending",
     "/edit/run",

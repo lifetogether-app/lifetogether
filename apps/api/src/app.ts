@@ -205,7 +205,7 @@ export function createApp({ db, auth, esv }: Dependencies) {
       }))
     return changed
       ? c.json({})
-      : c.json({ error: "No readings to move to those dates" }, 404)
+      : c.json({ error: "No readings to reschedule to those dates" }, 404)
   })
 
   app.post("/api/plan-runs/:id/end", async (c) => {

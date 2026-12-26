@@ -23,7 +23,7 @@ beforeEach(() => {
     startedBy: null,
     hasStarted: true,
     next: { date: "2027-01-05", references: ["Matthew 3"] },
-    readingsLeft: 258,
+    readingsToReschedule: 258,
     earliestDate: "2027-01-05",
     weekdays: [1],
   })

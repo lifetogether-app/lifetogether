@@ -9,7 +9,7 @@ import {
   plans,
   users,
 } from "@lifetogether/db"
-import { and, asc, desc, eq, gte, inArray, isNull, max, ne } from "drizzle-orm"
+import { and, asc, desc, eq, gte, inArray, isNull, ne } from "drizzle-orm"
 import { formatReference } from "../bible/reference.ts"
 import { dayAfter, readingDates } from "./reading-dates.ts"
 
@@ -72,8 +72,8 @@ export async function findPlanRun(
     )
   if (!found) return null
 
-  const left = await findDaysLeft(db, run)
-  const [next] = left
+  const { days, earliestDate } = await findDaysToReschedule(db, run)
+  const [next] = days
   const others = await findOthers(db, run)
   return {
     id: run.id,
@@ -89,20 +89,21 @@ export async function findPlanRun(
           references: await findReferences(db, found.planId, next.day),
         }
       : null,
-    readingsLeft: left.length,
-    /** The soonest that the readings left can be moved to. */
-    earliestDate: await findEarliestDate(db, run),
+    /** From the next unfinished one on, even if some later ones are finished. */
+    readingsToReschedule: days.length,
+    /** The soonest that they can be rescheduled to. */
+    earliestDate,
     weekdays: [
-      ...new Set(left.map(({ date }) => new Date(date).getUTCDay())),
+      ...new Set(days.map(({ date }) => new Date(date).getUTCDay())),
     ].sort(),
   }
 }
 
 /**
- * Gives the unfinished readings from `today` on new dates, keeping the others
- * as they were. Returns false if the person did not start the run or is no
- * longer following it, it has no readings left, or the new dates start too
- * early.
+ * Reschedules the readings from the next unfinished one on, keeping the
+ * earlier ones as they were. Returns false if the person did not start the run
+ * or is no longer following it, it has no readings left, or the new dates start
+ * too early.
  */
 export function changePlanRunDates(
   db: Db,
@@ -133,24 +134,23 @@ export function changePlanRunDates(
       .for("update")
     if (!following) return false
 
-    const left = await findDaysLeft(tx, run)
-    if (left.length === 0) return false
-    if (run.startDate < (await findEarliestDate(tx, run))) return false
+    const { days, earliestDate } = await findDaysToReschedule(tx, run)
+    if (days.length === 0 || run.startDate < earliestDate) return false
 
-    const dates = readingDates(run.startDate, run.weekdays, left.length)
+    const dates = readingDates(run.startDate, run.weekdays, days.length)
     await tx.delete(planRunDays).where(
       and(
         eq(planRunDays.planRunId, run.id),
         inArray(
           planRunDays.day,
-          left.map(({ day }) => day),
+          days.map(({ day }) => day),
         ),
       ),
     )
     await tx.insert(planRunDays).values(
       dates.map((date, index) => ({
         planRunId: run.id,
-        day: left[index]?.day ?? 0,
+        day: days[index]?.day ?? 0,
         date,
       })),
     )
@@ -158,38 +158,34 @@ export function changePlanRunDates(
   })
 }
 
-/** The days from `today` on that this person has not finished, soonest first. */
-function findDaysLeft(
+/**
+ * The days from this person's next unfinished one on, `today` or later. Days
+ * finished ahead of time are among them, so that rescheduling them all keeps
+ * the plan in order.
+ */
+async function findDaysToReschedule(
   db: Pick<Db, "select">,
   run: { id: string; userId: string; today: string },
 ) {
-  return db
-    .select({ day: planRunDays.day, date: planRunDays.date })
+  const days = await db
+    .select({
+      day: planRunDays.day,
+      date: planRunDays.date,
+      completedAt: completedDays.completedAt,
+    })
     .from(planRunDays)
     .leftJoin(completedDays, isCompletedBy(run.userId))
     .where(
-      and(
-        eq(planRunDays.planRunId, run.id),
-        gte(planRunDays.date, run.today),
-        isNull(completedDays.day),
-      ),
-    )
-    .orderBy(asc(planRunDays.date))
-}
-
-/** Today, or the day after the last finished reading if that is later. */
-async function findEarliestDate(
-  db: Pick<Db, "select">,
-  run: { id: string; userId: string; today: string },
-) {
-  const [finished] = await db
-    .select({ lastDate: max(planRunDays.date) })
-    .from(planRunDays)
-    .innerJoin(completedDays, isCompletedBy(run.userId))
-    .where(
       and(eq(planRunDays.planRunId, run.id), gte(planRunDays.date, run.today)),
     )
-  return finished?.lastDate ? dayAfter(finished.lastDate) : run.today
+    .orderBy(asc(planRunDays.date))
+  const firstLeft = days.findIndex(({ completedAt }) => !completedAt)
+  const start = firstLeft === -1 ? days.length : firstLeft
+  const finished = days[start - 1]
+  return {
+    days: days.slice(start),
+    earliestDate: finished ? dayAfter(finished.date) : run.today,
+  }
 }
 
 /** Joins a run's days to the ones this person has finished. */
@@ -259,7 +255,8 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
 
   return Promise.all(
     runs.map(async ({ id, planId, planName }) => {
-      const [next] = await findDaysLeft(db, { id, userId, today }).limit(1)
+      const { days } = await findDaysToReschedule(db, { id, userId, today })
+      const [next] = days
       const todays = await findReading(db, { id, userId, date: today })
       const others = await findOthers(db, { id, userId })
       return {
