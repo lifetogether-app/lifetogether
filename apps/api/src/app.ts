@@ -7,7 +7,8 @@ import {
   changePlanRunDates,
   endPlanRun,
   findPlanRun,
-  findReferencesForDate,
+  findReading,
+  finishReading,
   listPlanRuns,
   startPlanRun,
 } from "./plan-runs.ts"
@@ -36,6 +37,8 @@ const newPlanRun = schedule.extend({ planId: z.uuid() })
 const newDates = schedule
   .extend({ today: calendarDate })
   .refine(({ startDate, today }) => startDate >= today)
+
+const finishedReading = z.object({ date: calendarDate })
 
 export function createApp({ db, auth, esv }: Dependencies) {
   const app = new Hono<{ Variables: { userId: string } }>()
@@ -99,21 +102,36 @@ export function createApp({ db, auth, esv }: Dependencies) {
       return c.json({ error: "Invalid plan run or date" }, 400)
     }
 
-    const references = await findReferencesForDate(db, {
+    const reading = await findReading(db, {
       id: id.data,
       userId: c.get("userId"),
-      today: today.data,
+      date: today.data,
     })
-    if (!references) return c.json(null)
+    if (!reading) return c.json(null)
 
     const passages = await Promise.all(
-      references.map(async (reference) => ({
+      reading.references.map(async (reference) => ({
         reference,
         url: esvUrl(reference),
         text: await esv.getPassageText(reference),
       })),
     )
-    return c.json({ passages })
+    return c.json({ passages, finished: reading.finished })
+  })
+
+  app.post("/api/plan-runs/:id/finish", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const body = finishedReading.safeParse(await c.req.json().catch(() => null))
+    if (!body.success) return c.json({ error: "Invalid date" }, 400)
+
+    const finished =
+      id.success &&
+      (await finishReading(db, {
+        ...body.data,
+        id: id.data,
+        userId: c.get("userId"),
+      }))
+    return finished ? c.json({}) : c.json({ error: "No such reading" }, 404)
   })
 
   app.post("/api/plan-runs", async (c) => {
@@ -141,7 +159,7 @@ export function createApp({ db, auth, esv }: Dependencies) {
       }))
     return changed
       ? c.json({})
-      : c.json({ error: "No readings left to change" }, 404)
+      : c.json({ error: "No readings to move to those dates" }, 404)
   })
 
   app.post("/api/plan-runs/:id/end", async (c) => {

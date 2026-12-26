@@ -1,3 +1,10 @@
+/** The calendar date after `date`. */
+export function dayAfter(date: string) {
+  const next = new Date(`${date}T00:00:00Z`)
+  next.setUTCDate(next.getUTCDate() + 1)
+  return next.toISOString().slice(0, 10)
+}
+
 /**
  * The dates of a plan's days, on or after `startDate`, using only `weekdays`
  * (0 is Sunday). Dates are calendar dates like "2027-01-01", so time zones play

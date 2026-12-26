@@ -11,7 +11,7 @@ the first release.
 - A **plan** lists what to read on day 1, day 2 and so on. It has no dates.
 - A **plan run** is one time through a plan, by one person or several together.
   It gives every day of the plan a date.
-- People **take part** in a run. Later they will also **complete** its days and
+- People **take part** in a run and **complete** its days. Later they will also
   write **reflections** on them.
 
 For example, a family reads the New Testament on weekdays from 1 January 2027.
@@ -32,7 +32,7 @@ participants and reflections, and carries on if its group is deleted.
 | `plan_runs`             | Each time through a plan                | Built   |
 | `plan_run_days`         | The date of each day in a run           | Built   |
 | `plan_run_participants` | Who is following a run                  | Built   |
-| `completed_days`        | Which days each person has completed    | Planned |
+| `completed_days`        | Which days each person has completed    | Built   |
 | `plan_run_invites`      | Links for joining a run                 | Planned |
 | `groups`                | Groups of people who read together      | Later   |
 | `group_members`         | Who is in each group                    | Later   |
@@ -60,7 +60,8 @@ Plans and Bible books are added by migrations.
 - Starting a run takes a start date and the weekdays to read on, and gives
   every day of the plan a date.
 - A run has at most one day on any date.
-- Readings from today on can move to new dates. Earlier ones stay as they were.
+- Unfinished readings from today on can move to new dates. Earlier and completed
+  ones stay as they were.
 - "Today" is the reader's own local date, which the app sends to the API.
 - Someone can follow several plans, but the app is designed around one.
 - Ending a plan sets the participant's `ended_at`. Runs, their days and their
@@ -93,7 +94,7 @@ everyone's readings.
 - These links are for runs without a group. A group's runs are joined through
   the group.
 
-## Completed days (planned)
+## Completed days
 
 ### `completed_days`
 
@@ -104,11 +105,11 @@ row, and undoing it deletes the row.
 | -------------- | ----------- | ------------------------------------------------------ |
 | `plan_run_id`  | → plan_runs | Key                                                    |
 | `user_id`      | → users     | Key                                                    |
-| `day`          | int         | Key. Must be a day in the run                          |
+| `day`          | int         | Key. Must be a day in the run, which the API checks    |
 | `completed_at` | timestamptz | When they tapped it, which can be after the day's date |
 
-- Any day can be completed at any time, and fills in its own date on the
-  calendar.
+- Any day can be completed at any time, and will fill in its own date on the
+  calendar. The app only offers this for today's reading so far.
 - It covers the whole day, even when the day has several passages.
 - It counts for one run only.
 - Nobody else can see someone's calendar or totals. With `shares_completed` on,

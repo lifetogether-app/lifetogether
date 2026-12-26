@@ -1,5 +1,6 @@
 import {
   bibleBooks,
+  completedDays,
   type Db,
   planPassages,
   planRunDays,
@@ -7,8 +8,8 @@ import {
   planRuns,
   plans,
 } from "@lifetogether/db"
-import { and, asc, desc, eq, gte, isNull } from "drizzle-orm"
-import { readingDates } from "./reading-dates.ts"
+import { and, asc, desc, eq, gte, inArray, isNull, max } from "drizzle-orm"
+import { dayAfter, readingDates } from "./reading-dates.ts"
 import { formatReference } from "./reference.ts"
 
 type NewPlanRun = {
@@ -66,7 +67,7 @@ export async function findPlanRun(
     )
   if (!found) return null
 
-  const left = await findDaysLeft(db, run.id, run.today)
+  const left = await findDaysLeft(db, run)
   const [next] = left
   return {
     id: run.id,
@@ -79,6 +80,8 @@ export async function findPlanRun(
         }
       : null,
     readingsLeft: left.length,
+    /** The soonest that the readings left can be moved to. */
+    earliestDate: await findEarliestDate(db, run),
     weekdays: [
       ...new Set(left.map(({ date }) => new Date(date).getUTCDay())),
     ].sort(),
@@ -86,9 +89,9 @@ export async function findPlanRun(
 }
 
 /**
- * Gives the readings from `today` on new dates, keeping the earlier ones as
- * they were. Returns false if the person is not following the run or it has no
- * readings left.
+ * Gives the unfinished readings from `today` on new dates, keeping the others
+ * as they were. Returns false if the person is not following the run, it has no
+ * readings left, or the new dates start too early.
  */
 export function changePlanRunDates(
   db: Db,
@@ -113,18 +116,20 @@ export function changePlanRunDates(
       .for("update")
     if (!following) return false
 
-    const left = await findDaysLeft(tx, run.id, run.today)
+    const left = await findDaysLeft(tx, run)
     if (left.length === 0) return false
+    if (run.startDate < (await findEarliestDate(tx, run))) return false
 
     const dates = readingDates(run.startDate, run.weekdays, left.length)
-    await tx
-      .delete(planRunDays)
-      .where(
-        and(
-          eq(planRunDays.planRunId, run.id),
-          gte(planRunDays.date, run.today),
+    await tx.delete(planRunDays).where(
+      and(
+        eq(planRunDays.planRunId, run.id),
+        inArray(
+          planRunDays.day,
+          left.map(({ day }) => day),
         ),
-      )
+      ),
+    )
     await tx.insert(planRunDays).values(
       dates.map((date, index) => ({
         planRunId: run.id,
@@ -136,20 +141,47 @@ export function changePlanRunDates(
   })
 }
 
-/** The days of a run from `today` on, soonest first. */
+/** The days from `today` on that this person has not finished, soonest first. */
 function findDaysLeft(
   db: Pick<Db, "select">,
-  planRunId: string,
-  today: string,
+  run: { id: string; userId: string; today: string },
 ) {
   return db
     .select({ day: planRunDays.day, date: planRunDays.date })
     .from(planRunDays)
+    .leftJoin(completedDays, isCompletedBy(run.userId))
     .where(
-      and(eq(planRunDays.planRunId, planRunId), gte(planRunDays.date, today)),
+      and(
+        eq(planRunDays.planRunId, run.id),
+        gte(planRunDays.date, run.today),
+        isNull(completedDays.day),
+      ),
     )
     .orderBy(asc(planRunDays.date))
 }
+
+/** Today, or the day after the last finished reading if that is later. */
+async function findEarliestDate(
+  db: Pick<Db, "select">,
+  run: { id: string; userId: string; today: string },
+) {
+  const [finished] = await db
+    .select({ lastDate: max(planRunDays.date) })
+    .from(planRunDays)
+    .innerJoin(completedDays, isCompletedBy(run.userId))
+    .where(
+      and(eq(planRunDays.planRunId, run.id), gte(planRunDays.date, run.today)),
+    )
+  return finished?.lastDate ? dayAfter(finished.lastDate) : run.today
+}
+
+/** Joins a run's days to the ones this person has finished. */
+const isCompletedBy = (userId: string) =>
+  and(
+    eq(completedDays.planRunId, planRunDays.planRunId),
+    eq(completedDays.day, planRunDays.day),
+    eq(completedDays.userId, userId),
+  )
 
 /** Whether a run has begun, given its next day. */
 const hasStarted = (
@@ -180,8 +212,8 @@ export async function endPlanRun(db: Db, run: { id: string; userId: string }) {
 }
 
 /**
- * The plans this person is following, newest first. Each comes with its reading
- * for `today`, or else the next one.
+ * The plans this person is following, newest first. Each comes with its next
+ * unfinished reading, from `today` on.
  */
 export async function listPlanRuns(db: Db, userId: string, today: string) {
   const runs = await db
@@ -194,7 +226,7 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
 
   return Promise.all(
     runs.map(async ({ id, planId, planName }) => {
-      const [next] = await findDaysLeft(db, id, today).limit(1)
+      const [next] = await findDaysLeft(db, { id, userId, today }).limit(1)
       return {
         id,
         planName,
@@ -212,29 +244,63 @@ export async function listPlanRuns(db: Db, userId: string, today: string) {
 }
 
 /**
- * What this person reads in one run on `today`. Returns null if there is no
- * reading that day or the run is not theirs.
+ * What this person reads in one run on `date`, and whether they have finished
+ * it. Returns null if there is no reading that day or the run is not theirs.
  */
-export async function findReferencesForDate(
+export async function findReading(
   db: Db,
-  run: { id: string; userId: string; today: string },
+  run: { id: string; userId: string; date: string },
+) {
+  const found = await findDay(db, run)
+  if (!found) return null
+  return {
+    references: await findReferences(db, found.planId, found.day),
+    finished: found.completedAt !== null,
+  }
+}
+
+/**
+ * Records that this person has finished the reading on `date`. Doing it again
+ * changes nothing. Returns false if there is no such reading.
+ */
+export async function finishReading(
+  db: Db,
+  run: { id: string; userId: string; date: string },
+) {
+  const found = await findDay(db, run)
+  if (!found) return false
+  await db
+    .insert(completedDays)
+    .values({ planRunId: run.id, userId: run.userId, day: found.day })
+    .onConflictDoNothing()
+  return true
+}
+
+async function findDay(
+  db: Db,
+  run: { id: string; userId: string; date: string },
 ) {
   const [found] = await db
-    .select({ planId: planRuns.planId, day: planRunDays.day })
+    .select({
+      planId: planRuns.planId,
+      day: planRunDays.day,
+      completedAt: completedDays.completedAt,
+    })
     .from(planRunDays)
     .innerJoin(planRuns, eq(planRuns.id, planRunDays.planRunId))
     .innerJoin(
       planRunParticipants,
       eq(planRunParticipants.planRunId, planRunDays.planRunId),
     )
+    .leftJoin(completedDays, isCompletedBy(run.userId))
     .where(
       and(
         eq(planRunDays.planRunId, run.id),
-        eq(planRunDays.date, run.today),
+        eq(planRunDays.date, run.date),
         isFollowing(run.userId),
       ),
     )
-  return found ? findReferences(db, found.planId, found.day) : null
+  return found
 }
 
 async function findReferences(db: Db, planId: string, day: number) {

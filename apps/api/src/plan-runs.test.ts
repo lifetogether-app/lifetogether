@@ -1,4 +1,5 @@
 import {
+  completedDays,
   type Db,
   planPassages,
   planRunDays,
@@ -165,6 +166,7 @@ describe("the reading", () => {
           text: "Text of Matthew 3",
         },
       ],
+      finished: false,
     })
   })
 
@@ -227,6 +229,80 @@ async function startAndGetId() {
   return id
 }
 
+const finish = async (id: string, date: string, cookie = joshua) =>
+  (await post(`/api/plan-runs/${id}/finish`, { date }, cookie)).status
+
+describe("finishing a reading", () => {
+  const isFinished = async (id: string, date: string, cookie = joshua) => {
+    const res = await get(`/api/plan-runs/${id}/reading?today=${date}`, cookie)
+    return ((await res.json()) as { finished: boolean }).finished
+  }
+
+  it("records the day and moves on to the next reading", async () => {
+    const id = await startAndGetId()
+
+    expect(await finish(id, "2027-01-01")).toBe(200)
+
+    expect(await isFinished(id, "2027-01-01")).toBe(true)
+    expect(await isFinished(id, "2027-01-04")).toBe(false)
+    expect(await plansOn("2027-01-01")).toMatchObject([
+      {
+        hasStarted: true,
+        next: { date: "2027-01-04", references: ["Matthew 2"] },
+      },
+    ])
+  })
+
+  it("changes nothing the second time", async () => {
+    const id = await startAndGetId()
+    await finish(id, "2027-01-05")
+    const before = await db.select().from(completedDays)
+
+    expect(await finish(id, "2027-01-05")).toBe(200)
+
+    expect(before).toHaveLength(1)
+    expect(await db.select().from(completedDays)).toEqual(before)
+  })
+
+  it("ends the plan's readings on the last day", async () => {
+    const id = await startAndGetId()
+
+    await finish(id, "2027-12-30")
+
+    expect(await plansOn("2027-12-30")).toMatchObject([{ next: null }])
+  })
+
+  it("counts only for the person who finished, in that run", async () => {
+    const id = await startAndGetId()
+    const otherRun = await startAndGetId()
+    const grace = await signInAs("Grace")
+    const [other] = await db.select().from(users).where(eq(users.name, "Grace"))
+    await db
+      .insert(planRunParticipants)
+      .values({ planRunId: id, userId: other?.id ?? "" })
+
+    await finish(id, "2027-01-05")
+
+    expect(await isFinished(id, "2027-01-05", grace)).toBe(false)
+    expect(await isFinished(otherRun, "2027-01-05")).toBe(false)
+    expect(await plansOn("2027-01-05", grace)).toMatchObject([
+      { next: { date: "2027-01-05" } },
+    ])
+  })
+
+  it("needs a day with a reading, in a plan the person is following", async () => {
+    const id = await startAndGetId()
+
+    expect(await finish(id, "2027-01-02")).toBe(404)
+    expect(await finish(id, "2027-01-05", await signInAs("Grace"))).toBe(404)
+    expect(await finish("nonsense", "2027-01-05")).toBe(404)
+    expect(await finish(id, "soon")).toBe(400)
+    await post(`/api/plan-runs/${id}/end`, {}, joshua)
+    expect(await finish(id, "2027-01-05")).toBe(404)
+    expect(await db.$count(completedDays)).toBe(0)
+  })
+})
+
 describe("changing the dates", () => {
   const change = async (id: string, body: object = {}, cookie = joshua) =>
     (
@@ -261,6 +337,29 @@ describe("changing the dates", () => {
       { day: 4, date: "2027-01-10" },
       { day: 5, date: "2027-01-16" },
       { day: 6, date: "2027-01-17" },
+    ])
+  })
+
+  it("keeps today's reading where it is once it is finished", async () => {
+    const id = await startAndGetId()
+    await finish(id, "2027-01-06")
+
+    const res = await get(`/api/plan-runs/${id}?today=2027-01-06`, joshua)
+    expect(await res.json()).toMatchObject({
+      next: { date: "2027-01-07", references: ["Matthew 5"] },
+      readingsLeft: 256,
+      earliestDate: "2027-01-07",
+    })
+    const everyDay = { weekdays: [0, 1, 2, 3, 4, 5, 6] }
+    const before = await daysOf()
+    expect(await change(id, { startDate: "2027-01-06", ...everyDay })).toBe(404)
+    expect(await daysOf()).toEqual(before)
+
+    expect(await change(id, { startDate: "2027-01-07", ...everyDay })).toBe(200)
+    expect((await daysOf()).slice(3, 6)).toEqual([
+      { day: 4, date: "2027-01-06" },
+      { day: 5, date: "2027-01-07" },
+      { day: 6, date: "2027-01-08" },
     ])
   })
 
@@ -310,6 +409,7 @@ describe("one plan", () => {
       hasStarted: true,
       next: { date: "2027-01-05", references: ["Matthew 3"] },
       readingsLeft: 258,
+      earliestDate: "2027-01-05",
       weekdays: [1, 2, 3, 4, 5],
     })
   })
