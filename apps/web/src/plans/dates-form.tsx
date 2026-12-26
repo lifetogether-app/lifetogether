@@ -2,6 +2,7 @@ import { Toggle } from "@base-ui/react/toggle"
 import { ToggleGroup } from "@base-ui/react/toggle-group"
 import { type FormEvent, useState } from "react"
 import { ErrorMessage } from "@/components/error-message"
+import { TextField } from "@/components/text-field"
 import { Button } from "@/components/ui/button"
 import type { Schedule } from "@/lib/api"
 import { finishDate, formatFullDate } from "@/lib/dates"
@@ -54,18 +55,14 @@ export function DatesForm({
 
   return (
     <form onSubmit={submit} className="mt-6">
-      <label htmlFor="start-date" className="font-semibold">
-        {dateLabel}
-      </label>
-      <input
-        id="start-date"
+      <TextField
+        label={dateLabel}
         type="date"
         required
         min={minDate}
         max="2100-01-01"
         value={startDate}
         onChange={(event) => setStartDate(event.target.value)}
-        className="mt-2 h-12.5 w-full rounded-[10px] border border-field bg-card px-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       <fieldset className="mt-7">
         <legend className="font-semibold">Reading days</legend>
@@ -80,7 +77,7 @@ export function DatesForm({
               key={value}
               value={String(value)}
               aria-label={name}
-              className="h-12 cursor-pointer rounded-[10px] border border-field bg-card font-medium text-[15px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-pressed:border-navy data-pressed:bg-navy data-pressed:text-white"
+              className="h-12 cursor-pointer rounded-[10px] border border-field bg-card font-medium text-[15px] outline-ring focus-visible:outline-3 focus-visible:outline-offset-2 data-pressed:border-navy data-pressed:bg-navy data-pressed:text-white"
             >
               {name.slice(0, 3)}
             </Toggle>

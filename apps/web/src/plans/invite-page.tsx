@@ -5,6 +5,7 @@ import { BackLink } from "@/components/back-link"
 import { ErrorMessage } from "@/components/error-message"
 import { LoadError } from "@/components/load-error"
 import { Loading } from "@/components/loading"
+import { TextField } from "@/components/text-field"
 import { Button } from "@/components/ui/button"
 import { createInvite } from "@/lib/api"
 import { planRunQuery } from "@/lib/queries"
@@ -78,12 +79,12 @@ function InviteLink({ planRunId }: { planRunId: string }) {
     <>
       {link ? (
         <>
-          <input
-            aria-label="Invite link"
+          <TextField
+            label="Invite link"
             readOnly
             value={link}
             onFocus={(event) => event.target.select()}
-            className="mt-6 h-12.5 w-full rounded-[10px] border border-field bg-card px-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="mt-6"
           />
           <div className="mt-3 flex gap-3">
             {/* Only some browsers can open the device's own share menu. */}
