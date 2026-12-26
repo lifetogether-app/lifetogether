@@ -36,7 +36,8 @@ _Life Together_.
   by themselves. They are private, and can be edited or deleted.
 - Starting a plan means choosing a start date and the weekdays to read on.
 - "Edit plan" moves the remaining readings to new dates. Past dates and finished
-  readings stay.
+  readings stay. Only the person who started the plan can do this, because it
+  moves everyone's readings.
 - "Your plans" names the others reading each plan.
 - Ending a plan archives it. Plan runs are never deleted, because notes belong to
   them. When others are reading it too, this is called leaving, and they carry

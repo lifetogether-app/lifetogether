@@ -16,6 +16,8 @@ const run = {
   id: "run",
   planName: "New Testament",
   others: [] as string[],
+  canChangeDates: true,
+  startedBy: null,
   hasStarted: true,
   next: { date: "2027-01-05", references: ["Matthew 3"] },
   readingsLeft: 258,
@@ -79,6 +81,24 @@ it("cannot move readings onto a day that is already finished", async () => {
 
   const date = await screen.findByLabelText("Continue from")
   expect(date).toHaveProperty("min", "2027-01-06")
+})
+
+it.each([
+  ["Grace", /Only Grace can change the dates/],
+  [null, /has left/],
+])("keeps the dates from someone who joined, started by %s", async (...row) => {
+  const [startedBy, text] = row
+  vi.mocked(getPlanRun).mockResolvedValue({
+    ...run,
+    others: ["Grace"],
+    canChangeDates: false,
+    startedBy,
+  })
+  openPage()
+
+  expect(await screen.findByText(text)).toBeDefined()
+  expect(screen.queryByLabelText("Continue from")).toBeNull()
+  expect(screen.getByRole("button", { name: "Leave plan" })).toBeDefined()
 })
 
 it("moves the start of a plan that has not begun", async () => {

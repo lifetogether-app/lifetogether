@@ -37,6 +37,9 @@ export const getPlanRuns = (today: string) =>
   request<ListedPlanRun[]>(`/api/plan-runs?today=${today}`)
 
 export type PlanRunDetails = PlanRun & {
+  canChangeDates: boolean
+  /** Who else can change the dates, if anyone. */
+  startedBy: string | null
   readingsLeft: number
   /** The soonest that the readings left can be moved to. */
   earliestDate: string

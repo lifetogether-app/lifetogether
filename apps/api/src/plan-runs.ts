@@ -33,7 +33,7 @@ export function startPlanRun(db: Db, run: NewPlanRun) {
 
     const [created] = await tx
       .insert(planRuns)
-      .values({ planId: run.planId })
+      .values({ planId: run.planId, createdBy: run.userId })
       .returning({ id: planRuns.id })
     if (!created) throw new Error("The plan run was not created")
     const planRunId = created.id
@@ -59,7 +59,11 @@ export async function findPlanRun(
   run: { id: string; userId: string; today: string },
 ) {
   const [found] = await db
-    .select({ planId: plans.id, planName: plans.name })
+    .select({
+      planId: plans.id,
+      planName: plans.name,
+      createdBy: planRuns.createdBy,
+    })
     .from(planRunParticipants)
     .innerJoin(planRuns, eq(planRuns.id, planRunParticipants.planRunId))
     .innerJoin(plans, eq(plans.id, planRuns.planId))
@@ -75,6 +79,9 @@ export async function findPlanRun(
     id: run.id,
     planName: found.planName,
     others: others.map(({ name }) => name),
+    canChangeDates: found.createdBy === run.userId,
+    /** Who else can change the dates. Null if nobody else following it can. */
+    startedBy: others.find(({ id }) => id === found.createdBy)?.name ?? null,
     hasStarted: hasStarted(next, run.today),
     next: next
       ? {
@@ -93,8 +100,9 @@ export async function findPlanRun(
 
 /**
  * Gives the unfinished readings from `today` on new dates, keeping the others
- * as they were. Returns false if the person is not following the run, it has no
- * readings left, or the new dates start too early.
+ * as they were. Returns false if the person did not start the run or is no
+ * longer following it, it has no readings left, or the new dates start too
+ * early.
  */
 export function changePlanRunDates(
   db: Db,
@@ -115,7 +123,13 @@ export function changePlanRunDates(
         planRunParticipants,
         eq(planRunParticipants.planRunId, planRuns.id),
       )
-      .where(and(eq(planRuns.id, run.id), isFollowing(run.userId)))
+      .where(
+        and(
+          eq(planRuns.id, run.id),
+          eq(planRuns.createdBy, run.userId),
+          isFollowing(run.userId),
+        ),
+      )
       .for("update")
     if (!following) return false
 

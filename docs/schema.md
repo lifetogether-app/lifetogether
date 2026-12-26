@@ -62,6 +62,8 @@ Plans and Bible books are added by migrations.
 - A run has at most one day on any date.
 - Unfinished readings from today on can move to new dates. Earlier and completed
   ones stay as they were.
+- Only the person in the run's `created_by` can move them, while they are still
+  following it. It is empty once that person deletes their account.
 - "Today" is the reader's own local date, which the app sends to the API.
 - Someone can follow several plans, but the app is designed around one.
 - Ending a plan sets the participant's `ended_at`. Runs, their days and their
@@ -73,11 +75,7 @@ Plans and Bible books are added by migrations.
 | Table                   | Field              | Type               | Notes                                                                          |
 | ----------------------- | ------------------ | ------------------ | ------------------------------------------------------------------------------ |
 | `plan_runs`             | `group_id`         | → groups, optional | Later. Empty without a group, or once the group is deleted                     |
-| `plan_runs`             | `created_by`       | → users, optional  | Empty once that person deletes their account                                   |
 | `plan_run_participants` | `shares_completed` | boolean            | Whether others in the run can see that this person completed a day. Starts off |
-
-Only the person in `created_by` can change a run's dates, because that moves
-everyone's readings.
 
 ### `plan_run_invites` (planned)
 

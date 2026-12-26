@@ -152,6 +152,10 @@ export const planRuns = pgTable("plan_runs", {
   planId: uuid("plan_id")
     .notNull()
     .references(() => plans.id),
+  /** Empty once that person deletes their account. */
+  createdBy: text("created_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
   createdAt,
 })
 

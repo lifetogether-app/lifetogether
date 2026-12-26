@@ -393,6 +393,28 @@ describe("changing the dates", () => {
     ])
   })
 
+  it("is only for the person who started the plan", async () => {
+    const id = await startAndGetId()
+    const grace = await addToRun(id, "Grace")
+    const before = await daysOf()
+
+    expect(await change(id, {}, grace)).toBe(404)
+    expect(await daysOf()).toEqual(before)
+    const show = async (cookie: string) =>
+      (await get(`/api/plan-runs/${id}?today=2027-01-06`, cookie)).json()
+    expect(await show(grace)).toMatchObject({
+      canChangeDates: false,
+      startedBy: "Joshua",
+    })
+
+    expect(await change(id)).toBe(200)
+    expect(await plansOn("2027-01-06", grace)).toMatchObject([
+      { next: { date: "2027-01-10" } },
+    ])
+    await post(`/api/plan-runs/${id}/end`, {}, joshua)
+    expect(await show(grace)).toMatchObject({ startedBy: null })
+  })
+
   it("moves the whole plan before it has started", async () => {
     const id = await startAndGetId()
 
@@ -437,6 +459,8 @@ describe("one plan", () => {
       id,
       planName: "New Testament",
       others: [],
+      canChangeDates: true,
+      startedBy: null,
       hasStarted: true,
       next: { date: "2027-01-05", references: ["Matthew 3"] },
       readingsLeft: 258,
