@@ -135,6 +135,6 @@ and screenshots. Don't give ESV text to AI tools.
 - Code is grouped by feature, such as `plans` and `reading`. In `apps/web`, what
   several features share goes in `components` if it draws something, and in `lib`
   if it doesn't.
-- Hosting is planned on Vercel for the web app, and Railway for the API and
-  database.
+- Vercel hosts the web app, and Railway the API and database. There is a staging
+  copy of everything. [deployment.md](deployment.md) says how it is set up.
 - The licence is AGPL-3.0.
