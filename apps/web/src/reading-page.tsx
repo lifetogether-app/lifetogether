@@ -11,6 +11,7 @@ import {
 import { formatDate } from "@/lib/dates"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
+import { OthersNotes } from "@/others-notes"
 import { PassageText } from "@/passage-text"
 import { YourNotes } from "@/your-notes"
 
@@ -72,8 +73,10 @@ export function ReadingPage() {
                 planRunId={id}
                 date={date}
                 initial={reading.reflections}
+                hasOthers={reading.hasOthers}
                 onUnsavedChange={setHasUnsavedNote}
               />
+              {reading.hasOthers && <OthersNotes planRunId={id} date={date} />}
             </Finish>
           )}
           {hasText && <EsvCopyright />}

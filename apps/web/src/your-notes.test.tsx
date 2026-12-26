@@ -6,7 +6,12 @@ import {
   waitFor,
 } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { addReflection, deleteReflection, editReflection } from "@/lib/api"
+import {
+  addReflection,
+  deleteReflection,
+  editReflection,
+  type Reflection,
+} from "@/lib/api"
 import { YourNotes } from "@/your-notes"
 
 vi.mock("@/lib/api")
@@ -16,14 +21,19 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-const note = { id: "note", body: "Lord, teach me to repent." }
+const note: Reflection = {
+  id: "note",
+  body: "Lord, teach me to repent.",
+  visibility: "private",
+}
 
-const show = (initial = [note]) =>
+const show = (initial = [note], hasOthers = true) =>
   render(
     <YourNotes
       planRunId="run"
       date="2027-01-05"
       initial={initial}
+      hasOthers={hasOthers}
       onUnsavedChange={() => {}}
     />,
   )
@@ -34,7 +44,10 @@ const write = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
 it("saves a note only when asked, then clears the box", async () => {
-  vi.mocked(addReflection).mockResolvedValue({ id: "new", body: "Amen" })
+  vi.mocked(addReflection).mockResolvedValue({
+    ...note,
+    body: "Amen",
+  })
   show([])
   expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
     "disabled",
@@ -49,6 +62,7 @@ it("saves a note only when asked, then clears the box", async () => {
   expect(addReflection).toHaveBeenCalledWith("run", {
     date: "2027-01-05",
     body: "Amen",
+    visibility: "private",
   })
   expect(screen.getByLabelText("Write a note")).toHaveProperty("value", "")
 })
@@ -74,7 +88,10 @@ it("edits a note", async () => {
   click("Save")
 
   expect(await screen.findByText("Changed")).toBeDefined()
-  expect(editReflection).toHaveBeenCalledWith("note", "Changed")
+  expect(editReflection).toHaveBeenCalledWith("note", {
+    ...note,
+    body: "Changed",
+  })
   expect(screen.getByLabelText("Write a note")).toBeDefined()
 })
 
@@ -111,4 +128,49 @@ it("keeps a note that could not be deleted", async () => {
     /Couldn't delete/,
   )
   expect(screen.getByText(note.body)).toBeDefined()
+})
+
+const shareBox = () =>
+  screen.getByRole("checkbox", { name: "Share with others" })
+
+it("shares a note when asked, and starts the next one as private", async () => {
+  vi.mocked(addReflection).mockResolvedValue({
+    ...note,
+    body: "Amen",
+    visibility: "shared",
+  })
+  show([])
+  expect(shareBox()).toHaveProperty("checked", false)
+  write("Write a note", "Amen")
+  fireEvent.click(shareBox())
+  click("Save")
+
+  expect((await screen.findByRole("listitem")).textContent).toMatch(
+    /Shared with others/,
+  )
+  expect(addReflection).toHaveBeenCalledWith("run", {
+    date: "2027-01-05",
+    body: "Amen",
+    visibility: "shared",
+  })
+  expect(shareBox()).toHaveProperty("checked", false)
+})
+
+it("stops sharing a note", async () => {
+  vi.mocked(editReflection).mockResolvedValue(note)
+  show([{ ...note, visibility: "shared" }])
+  click("Edit")
+  expect(shareBox()).toHaveProperty("checked", true)
+  fireEvent.click(shareBox())
+  click("Save")
+
+  await screen.findByRole("button", { name: "Edit" })
+  expect(editReflection).toHaveBeenCalledWith("note", note)
+  expect(screen.queryByText("Shared with others", { selector: "p" })).toBeNull()
+})
+
+it("does not offer to share when reading alone", () => {
+  show([], false)
+
+  expect(screen.queryByRole("checkbox")).toBeNull()
 })
