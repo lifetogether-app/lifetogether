@@ -82,33 +82,39 @@ const add = (change: object = {}, cookie = joshua, id = runId) =>
 const addAndGetId = async () =>
   ((await (await add()).json()) as { id: string }).id
 
-async function reflectionsOn(date: string, cookie = joshua) {
+async function reflectionOn(date: string, cookie = joshua) {
   const res = await app.get(
     `/api/plan-runs/${runId}/reading?today=${date}`,
     cookie,
   )
-  return ((await res.json()) as { reflections: object[] }).reflections
+  return ((await res.json()) as { reflection: object | null }).reflection
 }
 
-it("come with the reading they were written about, oldest first", async () => {
+it("come with the reading they were written about", async () => {
   expect((await add({ body: "  First\n\nMore  " })).status).toBe(201)
-  await add({ body: "Second" })
 
-  expect(await reflectionsOn("2027-01-05")).toEqual([
-    { id: expect.any(String), body: "First\n\nMore", visibility: "private" },
-    { id: expect.any(String), body: "Second", visibility: "private" },
-  ])
-  expect(await reflectionsOn("2027-01-06")).toEqual([])
+  expect(await reflectionOn("2027-01-05")).toEqual({
+    id: expect.any(String),
+    body: "First\n\nMore",
+    visibility: "private",
+  })
+  expect(await reflectionOn("2027-01-06")).toBeNull()
 })
 
 const sharedOn = (date: string, cookie: string) =>
   app.get(`/api/plan-runs/${runId}/shared-reflections?date=${date}`, cookie)
 
 it("are only seen by others in the run once shared", async () => {
-  await add({ body: "Private" })
-  await add({ body: "Shared", visibility: "shared" })
+  const id = await addAndGetId()
+  expect(await (await sharedOn("2027-01-05", grace)).json()).toEqual([])
 
-  expect(await reflectionsOn("2027-01-05", grace)).toEqual([])
+  await app.post(
+    `/api/reflections/${id}`,
+    { body: "Shared", visibility: "shared" },
+    joshua,
+  )
+
+  expect(await reflectionOn("2027-01-05", grace)).toBeNull()
   expect(await (await sharedOn("2027-01-05", grace)).json()).toEqual([
     { id: expect.any(String), author: "Joshua", body: "Shared" },
   ])
@@ -166,7 +172,7 @@ it("stay with their reading when its date changes", async () => {
     joshua,
   )
 
-  expect(await reflectionsOn("2027-01-11")).toHaveLength(1)
+  expect(await reflectionOn("2027-01-11")).not.toBeNull()
 })
 
 it("can be edited by their author", async () => {
@@ -189,14 +195,23 @@ it("can be edited by their author", async () => {
   ])
 })
 
-it("can be deleted by their author", async () => {
+it("are kept to one for each person and day", async () => {
+  await add({ body: "First" })
+
+  expect((await add({ body: "Second" })).status).toBe(409)
+  expect(await reflectionOn("2027-01-05")).toMatchObject({ body: "First" })
+  expect((await add({ date: "2027-01-06" })).status).toBe(201)
+  expect((await add({}, grace)).status).toBe(201)
+})
+
+it("can be deleted by their author, who can then write another", async () => {
   const id = await addAndGetId()
-  await add({ body: "Another" })
 
   const res = await app.post(`/api/reflections/${id}/delete`, {}, joshua)
 
   expect(res.status).toBe(200)
-  expect(await reflectionsOn("2027-01-05")).toMatchObject([{ body: "Another" }])
+  expect(await reflectionOn("2027-01-05")).toBeNull()
+  expect((await add({ body: "Another" })).status).toBe(201)
 })
 
 it("cannot be changed by anyone else", async () => {
@@ -209,9 +224,9 @@ it("cannot be changed by anyone else", async () => {
   expect(await statusOf(`/api/reflections/${id}/delete`, grace)).toBe(404)
   expect(await statusOf(`/api/reflections/${id}`, "")).toBe(401)
   expect(await statusOf("/api/reflections/nonsense", joshua)).toBe(404)
-  expect(await reflectionsOn("2027-01-05")).toMatchObject([
-    { body: "Lord, teach me to repent." },
-  ])
+  expect(await reflectionOn("2027-01-05")).toMatchObject({
+    body: "Lord, teach me to repent.",
+  })
 })
 
 it.each([
@@ -243,5 +258,5 @@ it("cannot be emptied by an edit", async () => {
   )
 
   expect(res.status).toBe(400)
-  expect(await reflectionsOn("2027-01-05")).toHaveLength(1)
+  expect(await reflectionOn("2027-01-05")).not.toBeNull()
 })

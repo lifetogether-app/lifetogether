@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { ConfirmButton } from "@/confirm-button"
 import {
+  type ApiError,
   addReflection,
   deleteReflection,
   editReflection,
@@ -21,17 +22,19 @@ export function YourNotes({
 }: {
   planRunId: string
   date: string
-  initial: Reflection[]
+  /** What they have already written, if anything. */
+  initial: Reflection | null
   /** Whether there is anyone to share with. */
   hasOthers: boolean
   /** Called with whether there is writing that has not been saved. */
   onUnsavedChange: (unsaved: boolean) => void
 }) {
-  const [notes, setNotes] = useState(initial)
+  const [note, setNote] = useState(initial)
+  /** What is being written, for a new note or an edit. */
   const [draft, setDraft] = useState(emptyNote)
-  const [editing, setEditing] = useState<Reflection>()
+  const [editing, setEditing] = useState(false)
 
-  const unsaved = draft.body.trim() !== "" || editing !== undefined
+  const unsaved = note ? editing : draft.body.trim() !== ""
   useEffect(() => onUnsavedChange(unsaved), [unsaved, onUnsavedChange])
 
   return (
@@ -39,83 +42,70 @@ export function YourNotes({
       <h2 className="font-heading text-[28px] leading-tight tracking-[-0.02em] md:text-3xl">
         Your notes
       </h2>
-      <ul>
-        {notes.map((note) => (
-          <li key={note.id} className="border-b py-4">
-            {editing?.id === note.id ? (
-              <NoteForm
-                label="Edit your note"
-                note={editing}
-                canShare={hasOthers || note.visibility === "shared"}
-                onChange={(content) => setEditing({ ...note, ...content })}
-                onCancel={() => setEditing(undefined)}
-                onSave={async () => {
-                  const saved = await editReflection(note.id, editing)
-                  setNotes((current) =>
-                    current.map((other) =>
-                      other.id === saved.id ? saved : other,
-                    ),
-                  )
-                  setEditing(undefined)
-                }}
-              />
-            ) : (
-              <>
-                <p className="whitespace-pre-wrap break-words text-[17px] leading-relaxed">
-                  {note.body}
-                </p>
-                {note.visibility === "shared" && (
-                  <p className="mt-1 text-muted-foreground">
-                    Shared with others
-                  </p>
-                )}
-                {!editing && (
-                  <div className="mt-1 flex gap-6">
-                    <button
-                      type="button"
-                      onClick={() => setEditing(note)}
-                      className={noteAction}
-                    >
-                      Edit
-                    </button>
-                    <ConfirmButton
-                      trigger={
-                        <button type="button" className={noteAction}>
-                          Delete
-                        </button>
-                      }
-                      title="Delete this note?"
-                      description="You won't be able to get it back."
-                      confirmLabel="Delete note"
-                      cancelLabel="Keep note"
-                      failedMessage="Couldn't delete the note. Please try again."
-                      onConfirm={async () => {
-                        await deleteReflection(note.id)
-                        setNotes((current) =>
-                          current.filter(({ id }) => id !== note.id),
-                        )
-                      }}
-                    />
-                  </div>
-                )}
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-      {/* One form at a time, so it is clear what Save will save. */}
-      {!editing && (
+      {!note && (
         <NoteForm
+          key="new"
           label="Write a note"
           note={draft}
           canShare={hasOthers}
           onChange={setDraft}
+          onSave={async () =>
+            setNote(await addReflection(planRunId, { date, ...draft }))
+          }
+        />
+      )}
+      {note && editing && (
+        <NoteForm
+          key="edit"
+          label="Edit your note"
+          note={draft}
+          canShare={hasOthers || note.visibility === "shared"}
+          onChange={setDraft}
+          onCancel={() => setEditing(false)}
           onSave={async () => {
-            const added = await addReflection(planRunId, { date, ...draft })
-            setNotes((current) => [...current, added])
-            setDraft(emptyNote)
+            setNote(await editReflection(note.id, draft))
+            setEditing(false)
           }}
         />
+      )}
+      {note && !editing && (
+        <div className="mt-4">
+          <p className="whitespace-pre-wrap break-words text-[17px] leading-relaxed">
+            {note.body}
+          </p>
+          {note.visibility === "shared" && (
+            <p className="mt-1 text-muted-foreground">Shared with others</p>
+          )}
+          <div className="mt-1 flex gap-6">
+            <button
+              type="button"
+              onClick={() => {
+                setDraft(note)
+                setEditing(true)
+              }}
+              className={noteAction}
+            >
+              Edit
+            </button>
+            <ConfirmButton
+              trigger={
+                <button type="button" className={noteAction}>
+                  Delete
+                </button>
+              }
+              title="Delete this note?"
+              description="You won't be able to get it back."
+              confirmLabel="Delete note"
+              cancelLabel="Keep note"
+              failedMessage="Couldn't delete the note. Please try again."
+              onConfirm={async () => {
+                await deleteReflection(note.id)
+                setDraft(emptyNote)
+                setNote(null)
+              }}
+            />
+          </div>
+        </div>
       )}
     </section>
   )
@@ -140,16 +130,20 @@ function NoteForm({
   onSave: () => Promise<void>
 }) {
   const [pending, setPending] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [problem, setProblem] = useState<string>()
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    setFailed(false)
+    setProblem(undefined)
     setPending(true)
     try {
       await onSave()
-    } catch {
-      setFailed(true)
+    } catch (error) {
+      setProblem(
+        (error as ApiError).status === 409
+          ? "You've already saved a note for this reading, perhaps on another device. Copy what you've written here, then reload the page to add it."
+          : "Couldn't save your note. Please try again.",
+      )
     }
     setPending(false)
   }
@@ -201,9 +195,9 @@ function NoteForm({
           </Button>
         )}
       </div>
-      {failed && (
+      {problem && (
         <p role="alert" className="mt-4">
-          Couldn't save your note. Please try again.
+          {problem}
         </p>
       )}
     </form>

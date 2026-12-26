@@ -42,7 +42,7 @@ it("shows today's passage, with the credit the ESV asks for", async () => {
     passages: [matthew3],
     finished: false,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   openPage()
 
@@ -63,7 +63,7 @@ it("links to ESV.org when the text could not be fetched", async () => {
     passages: [{ ...matthew3, text: null }],
     finished: false,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   openPage()
 
@@ -87,7 +87,7 @@ it("moves on to the new day when the app is reopened", async () => {
     passages: [matthew3],
     finished: false,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   openPage()
   await screen.findByRole("heading", { name: "Matthew 3" })
@@ -96,7 +96,7 @@ it("moves on to the new day when the app is reopened", async () => {
     passages: [{ ...matthew3, reference: "Matthew 4" }],
     finished: false,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   vi.setSystemTime(new Date(2027, 0, 6, 7))
   act(() => {
@@ -126,7 +126,7 @@ it("records the reading as finished, then leads home", async () => {
     passages: [matthew3],
     finished: false,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   vi.mocked(finishReading).mockResolvedValue({})
   openPage()
@@ -147,7 +147,7 @@ it("remembers that the reading was finished", async () => {
     passages: [matthew3],
     finished: true,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   openPage()
 
@@ -162,7 +162,7 @@ it("lets someone try again when finishing could not be saved", async () => {
     passages: [matthew3],
     finished: false,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   vi.mocked(finishReading).mockRejectedValueOnce(new Error("503"))
   openPage()
@@ -184,7 +184,7 @@ it("offers notes only once the reading is finished", async () => {
     passages: [matthew3],
     finished: false,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   vi.mocked(finishReading).mockResolvedValue({})
   openPage()
@@ -202,7 +202,7 @@ it("stays on the day while a note is unsaved, then moves on", async () => {
     passages: [matthew3],
     finished: true,
     hasOthers: false,
-    reflections: [],
+    reflection: null,
   })
   vi.mocked(addReflection).mockResolvedValue({
     id: "note",
@@ -232,7 +232,7 @@ it("stays on the day while a note is unsaved, then moves on", async () => {
 })
 
 it("leads to notes from others only when there are others", async () => {
-  const reading = { passages: [matthew3], finished: true, reflections: [] }
+  const reading = { passages: [matthew3], finished: true, reflection: null }
   vi.mocked(getReading).mockResolvedValue({ ...reading, hasOthers: false })
   openPage()
   await screen.findByRole("heading", { name: "Your notes" })

@@ -184,7 +184,7 @@ The app calls these "notes", since people may write a prayer or a question too.
   leaves the run.
 - Authors can switch between private and shared at any time. While a reflection
   is private, its reactions are hidden from everyone else.
-- A person can write several reflections on one day.
+- A person has one reflection for each day of a run.
 - When reading alone, the app doesn't offer to share.
 
 ### `reactions` (planned)

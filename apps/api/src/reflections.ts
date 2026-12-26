@@ -10,8 +10,8 @@ const shown = {
   visibility: reflections.visibility,
 }
 
-/** What this person wrote about one day of a run, oldest first. */
-export function listOwnReflections(
+/** What this person wrote about one day of a run, or null. */
+export async function findOwnReflection(
   db: Db,
   {
     planRunId,
@@ -19,7 +19,7 @@ export function listOwnReflections(
     userId,
   }: { planRunId: string; day: number; userId: string },
 ) {
-  return db
+  const [found] = await db
     .select(shown)
     .from(reflections)
     .where(
@@ -29,7 +29,7 @@ export function listOwnReflections(
         eq(reflections.authorId, userId),
       ),
     )
-    .orderBy(asc(reflections.createdAt))
+  return found ?? null
 }
 
 /**
@@ -63,7 +63,7 @@ export async function listSharedReflections(
 
 /**
  * Saves what this person wrote about the reading on `date`. Returns null if
- * there is no such reading.
+ * there is no such reading, and "taken" if they have already written about it.
  */
 export async function addReflection(
   db: Db,
@@ -80,8 +80,9 @@ export async function addReflection(
       body: run.body,
       visibility: run.visibility,
     })
+    .onConflictDoNothing()
     .returning(shown)
-  return added ?? null
+  return added ?? "taken"
 }
 
 /** Returns null if this person has no such reflection. */

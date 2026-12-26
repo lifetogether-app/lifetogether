@@ -18,7 +18,7 @@ import {
   addReflection,
   deleteReflection,
   editReflection,
-  listOwnReflections,
+  findOwnReflection,
   listSharedReflections,
 } from "./reflections.ts"
 
@@ -140,13 +140,13 @@ export function createApp({ db, auth, esv }: Dependencies) {
         text: await esv.getPassageText(reference),
       })),
     )
-    const reflections = await listOwnReflections(db, {
+    const reflection = await findOwnReflection(db, {
       planRunId: id.data,
       day: reading.day,
       userId: c.get("userId"),
     })
     const { finished, hasOthers } = reading
-    return c.json({ passages, finished, hasOthers, reflections })
+    return c.json({ passages, finished, hasOthers, reflection })
   })
 
   app.post("/api/plan-runs/:id/finish", async (c) => {
@@ -246,6 +246,7 @@ export function createApp({ db, auth, esv }: Dependencies) {
         id: id.data,
         userId: c.get("userId"),
       }))
+    if (added === "taken") return c.json({ error: "Already written" }, 409)
     return added
       ? c.json(added, 201)
       : c.json({ error: "No such reading" }, 404)
