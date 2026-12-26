@@ -2,7 +2,13 @@ import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { App } from "@/app"
-import { acceptInvite, getInvite, getPlanRuns, getPlans } from "@/lib/api"
+import {
+  acceptInvite,
+  createAppInvite,
+  getInvite,
+  getPlanRuns,
+  getPlans,
+} from "@/lib/api"
 import { authClient } from "@/lib/auth"
 import { renderWithQueries } from "@/test-utils"
 
@@ -137,4 +143,42 @@ it("joins the plan once signed in, then goes home", async () => {
     await screen.findByRole("heading", { name: "Choose a plan" }),
   ).toBeDefined()
   expect(acceptInvite).toHaveBeenCalledWith("code")
+})
+
+it("makes a link for a friend from the account menu", async () => {
+  givenSession({ data: { user: { name: "Joshua" } } })
+  vi.mocked(createAppInvite).mockResolvedValue({ code: "friend" })
+  renderApp()
+
+  fireEvent.click(screen.getByRole("button", { name: "Your account" }))
+  fireEvent.click(
+    await screen.findByRole("menuitem", { name: "Invite a friend" }),
+  )
+  fireEvent.click(await screen.findByRole("button", { name: "Get a link" }))
+
+  expect(await screen.findByLabelText("Invite link")).toHaveProperty(
+    "value",
+    `${window.location.origin}/join/friend`,
+  )
+})
+
+it("welcomes a friend who isn't signed in", async () => {
+  givenSession({})
+  vi.mocked(getInvite).mockResolvedValue({ invitedBy: "Mei", planName: null })
+  renderApp("/join/friend")
+
+  expect(await screen.findByText("Mei invited you to")).toBeDefined()
+  expect(
+    screen.getByRole("button", { name: "Sign in with Google" }),
+  ).toBeDefined()
+})
+
+it("takes a friend who is signed in to the plans", async () => {
+  givenSession({ data: { user: { name: "Joshua" } } })
+  vi.mocked(getInvite).mockResolvedValue({ invitedBy: "Mei", planName: null })
+  renderApp("/join/friend")
+
+  expect(
+    await screen.findByRole("heading", { name: "Choose a plan" }),
+  ).toBeDefined()
 })

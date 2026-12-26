@@ -55,6 +55,8 @@ _Life Together_.
   others" gives a link that works for 7 days. Anyone reading the plan can send
   one, and it shows who it is from before signing in. Someone who joins late
   starts from that day's reading.
+- "Invite a friend", in the account menu, gives a link to the app itself. The
+  friend chooses their own plan. It also works for 7 days.
 - "Your plans" names the others reading each plan.
 - Ending a plan archives it. Plan runs are never deleted, because notes belong to
   them. When others are reading it too, this is called leaving, and they carry

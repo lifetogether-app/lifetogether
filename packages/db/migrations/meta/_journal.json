@@ -92,6 +92,13 @@
       "when": 1798266573237,
       "tag": "0012_one_reflection_per_day",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798278310299,
+      "tag": "0013_create_app_invites",
+      "breakpoints": true
     }
   ]
 }

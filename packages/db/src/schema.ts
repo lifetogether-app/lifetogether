@@ -245,6 +245,20 @@ export const reflections = pgTable(
   (t) => [unique().on(t.planRunId, t.day, t.authorId), index().on(t.authorId)],
 )
 
+/** Links that let people into the app, without joining anyone's run. */
+export const appInvites = pgTable(
+  "app_invites",
+  {
+    code: text("code").primaryKey(),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt,
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index().on(t.createdBy)],
+)
+
 /** Links that let people join a run until they expire. */
 export const planRunInvites = pgTable(
   "plan_run_invites",

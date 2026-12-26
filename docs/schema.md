@@ -34,6 +34,7 @@ participants and reflections, and carries on if its group is deleted.
 | `plan_run_participants` | Who is following a run                  | Built   |
 | `completed_days`        | Which days each person has completed    | Built   |
 | `plan_run_invites`      | Links for joining a run                 | Built   |
+| `app_invites`           | Links to the app, without a run         | Built   |
 | `groups`                | Groups of people who read together      | Later   |
 | `group_members`         | Who is in each group                    | Later   |
 | `group_invites`         | Links for joining a group               | Later   |
@@ -96,6 +97,20 @@ Plans and Bible books are added by migrations.
   `ended_at`. Their completed days and reflections are still there.
 - These links are for runs without a group. A group's runs are joined through
   the group.
+
+## Inviting someone to the app
+
+### `app_invites`
+
+| Field        | Type        | Notes                                         |
+| ------------ | ----------- | --------------------------------------------- |
+| `code`       | text        | Key. Long and random, used in the invite link |
+| `created_by` | → users     |                                               |
+| `created_at` | timestamptz |                                               |
+| `expires_at` | timestamptz | 7 days after `created_at`                     |
+
+- Anyone with an account can create a link. It works like a run's link, except
+  that there is no run to join.
 
 ## Completed days
 
