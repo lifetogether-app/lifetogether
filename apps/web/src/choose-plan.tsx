@@ -20,22 +20,16 @@ export function ChoosePlan() {
           Couldn't load the plans. Please try again.
         </p>
       )}
-      <ul className="mt-5 grid gap-4 md:mt-7">
+      <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-7 md:mt-9 md:grid-cols-4 md:gap-12">
         {plans.map((plan) => (
           <li key={plan.id}>
-            <Link
-              to={`/plans/${plan.id}`}
-              className="flex gap-4.5 rounded-[14px] bg-card p-4.5 md:items-center md:gap-7 md:p-7"
-            >
-              <PlanCover name={plan.name} className="w-23 md:w-33" />
-              <div>
-                <h2 className="font-heading text-[25px] leading-tight tracking-[-0.02em] md:text-[34px]">
-                  {plan.name}
-                </h2>
-                <p className="mt-2 text-muted-foreground">
-                  {plan.days} readings
-                </p>
-              </div>
+            <Link to={`/plans/${plan.id}`} className="block">
+              <PlanCover name={plan.name} />
+              {/* The name can already be seen on the cover. */}
+              <h2 className="sr-only">{plan.name}</h2>
+              <p className="mt-2 font-medium md:text-lg">
+                {plan.days} readings
+              </p>
             </Link>
           </li>
         ))}
