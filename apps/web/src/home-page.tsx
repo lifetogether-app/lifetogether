@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { PageBody } from "@/components/page-body"
+import { TextLink } from "@/components/text-link"
 import { buttonVariants } from "@/components/ui/button"
 import type { ListedPlanRun } from "@/lib/api"
 import { planRunsQuery } from "@/lib/queries"
@@ -91,19 +92,9 @@ function NextReading({ run, today }: { run: ListedPlanRun; today: string }) {
               Back to {run.finishedToday.join(", ")}
             </Link>
           )}
-          <div className="mt-2 grid grid-cols-2 md:mt-0 md:flex md:gap-7">
-            <Link
-              to={`/calendar/${run.id}`}
-              className="flex min-h-11 items-center justify-center font-medium text-navy"
-            >
-              Calendar
-            </Link>
-            <Link
-              to="/your-plans"
-              className="flex min-h-11 items-center justify-center font-medium text-navy"
-            >
-              Your plans
-            </Link>
+          <div className="mt-2 grid grid-cols-2 justify-items-center md:mt-0 md:flex md:gap-7">
+            <TextLink to={`/calendar/${run.id}`}>Calendar</TextLink>
+            <TextLink to="/your-plans">Your plans</TextLink>
           </div>
         </div>
       </div>

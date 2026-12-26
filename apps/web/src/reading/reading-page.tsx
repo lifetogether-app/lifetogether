@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Link, useBeforeUnload, useBlocker, useParams } from "react-router"
 import { BackLink } from "@/components/back-link"
 import { ConfirmDialog } from "@/components/confirm-dialog"
+import { TextLink } from "@/components/text-link"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { finishReading, type Passage, undoFinishReading } from "@/lib/api"
 import { formatDate, isDate } from "@/lib/dates"
@@ -128,12 +129,12 @@ export function ReadingPage() {
                 onUnsavedChange={setHasUnsavedNote}
               />
               {reading.hasOthers && (
-                <Link
+                <TextLink
                   to={`/read/${id}/notes/${date}`}
-                  className="mt-6 flex min-h-11 w-fit items-center font-medium text-navy underline underline-offset-4"
+                  className="mt-6 flex w-fit"
                 >
                   Read others' notes
-                </Link>
+                </TextLink>
               )}
             </Finish>
           )}
@@ -157,10 +158,7 @@ function PassageSection({ reference, url, text }: Passage) {
       ) : (
         <p className="mb-4">The text can't be shown here right now.</p>
       )}
-      <a
-        href={url}
-        className="inline-flex min-h-11 items-center font-medium text-navy underline underline-offset-4"
-      >
+      <a href={url} className={buttonVariants({ variant: "link" })}>
         {text ? "Open on ESV.org" : "Read it on ESV.org"}
       </a>
     </section>
