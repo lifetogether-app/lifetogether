@@ -37,7 +37,7 @@ _Life Together_.
   reading. It is saved with a Save button, not by itself, and can be edited or
   deleted.
 - Notes are written straight onto the page, without a box. A saved note says who
-  can read it. Links on the page ask before leaving writing that isn't saved.
+  can read it. The page asks before leaving writing that isn't saved.
 - Notes are private unless "Share with others" is ticked. Shared notes are seen
   by everyone reading the plan.
 - Other people's notes are on their own page, which opens from "Read others'
