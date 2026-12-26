@@ -5,6 +5,7 @@ import {
   date,
   index,
   integer,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -220,6 +221,9 @@ export const completedDays = pgTable(
   ],
 )
 
+/** Whether others in the run can see a reflection. */
+export const visibility = pgEnum("visibility", ["private", "shared"])
+
 /** What someone writes about a day's reading. The app calls these notes. */
 export const reflections = pgTable(
   "reflections",
@@ -234,6 +238,7 @@ export const reflections = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     body: text("body").notNull(),
+    visibility: visibility("visibility").notNull().default("private"),
     createdAt,
     editedAt: timestamp("edited_at", { withTimezone: true }),
   },

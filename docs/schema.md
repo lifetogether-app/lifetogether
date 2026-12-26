@@ -166,25 +166,25 @@ The app calls these "notes", since people may write a prayer or a question too.
 
 ### `reflections`
 
-| Field         | Type                  | Notes                                               |
-| ------------- | --------------------- | --------------------------------------------------- |
-| `id`          | uuid                  | Key                                                 |
-| `plan_run_id` | → plan_runs           |                                                     |
-| `day`         | int                   | Must be a day in the run, which the API checks      |
-| `author_id`   | → users               | Must be a participant in the run                    |
-| `body`        | text                  |                                                     |
-| `visibility`  | enum                  | Planned. `private` or `shared`. Starts as `private` |
-| `created_at`  | timestamptz           |                                                     |
-| `edited_at`   | timestamptz, optional | Empty until edited                                  |
+| Field         | Type                  | Notes                                          |
+| ------------- | --------------------- | ---------------------------------------------- |
+| `id`          | uuid                  | Key                                            |
+| `plan_run_id` | → plan_runs           |                                                |
+| `day`         | int                   | Must be a day in the run, which the API checks |
+| `author_id`   | → users               | Must be a participant in the run               |
+| `body`        | text                  |                                                |
+| `visibility`  | enum                  | `private` or `shared`. Starts as `private`     |
+| `created_at`  | timestamptz           |                                                |
+| `edited_at`   | timestamptz, optional | Empty until edited                             |
 
-- Until `visibility` is built, only the author can see a reflection.
 - A reflection can be up to 10,000 characters long.
 - A shared reflection is visible to the run's participants, not the whole
-  group.
+  group. That includes people who join later, and it stays when its author
+  leaves the run.
 - Authors can switch between private and shared at any time. While a reflection
   is private, its reactions are hidden from everyone else.
 - A person can write several reflections on one day.
-- When reading alone, every reflection is private.
+- When reading alone, the app doesn't offer to share.
 
 ### `reactions` (planned)
 

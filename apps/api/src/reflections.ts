@@ -1,8 +1,14 @@
-import { type Db, reflections } from "@lifetogether/db"
-import { and, asc, eq } from "drizzle-orm"
+import { type Db, reflections, users } from "@lifetogether/db"
+import { and, asc, eq, ne } from "drizzle-orm"
 import { findDay } from "./plan-runs.ts"
 
-const shown = { id: reflections.id, body: reflections.body }
+type Content = { body: string; visibility: "private" | "shared" }
+
+const shown = {
+  id: reflections.id,
+  body: reflections.body,
+  visibility: reflections.visibility,
+}
 
 /** What this person wrote about one day of a run, oldest first. */
 export function listOwnReflections(
@@ -27,12 +33,41 @@ export function listOwnReflections(
 }
 
 /**
+ * What others have shared about the reading on `date`, oldest first. Returns
+ * null if there is no such reading.
+ */
+export async function listSharedReflections(
+  db: Db,
+  run: { id: string; userId: string; date: string },
+) {
+  const found = await findDay(db, run)
+  if (!found) return null
+  return db
+    .select({
+      id: reflections.id,
+      author: users.name,
+      body: reflections.body,
+    })
+    .from(reflections)
+    .innerJoin(users, eq(users.id, reflections.authorId))
+    .where(
+      and(
+        eq(reflections.planRunId, run.id),
+        eq(reflections.day, found.day),
+        ne(reflections.authorId, run.userId),
+        eq(reflections.visibility, "shared"),
+      ),
+    )
+    .orderBy(asc(reflections.createdAt))
+}
+
+/**
  * Saves what this person wrote about the reading on `date`. Returns null if
  * there is no such reading.
  */
 export async function addReflection(
   db: Db,
-  run: { id: string; userId: string; date: string; body: string },
+  run: Content & { id: string; userId: string; date: string },
 ) {
   const found = await findDay(db, run)
   if (!found) return null
@@ -43,6 +78,7 @@ export async function addReflection(
       day: found.day,
       authorId: run.userId,
       body: run.body,
+      visibility: run.visibility,
     })
     .returning(shown)
   return added ?? null
@@ -51,11 +87,11 @@ export async function addReflection(
 /** Returns null if this person has no such reflection. */
 export async function editReflection(
   db: Db,
-  { id, userId, body }: { id: string; userId: string; body: string },
+  { id, userId, body, visibility }: Content & { id: string; userId: string },
 ) {
   const [edited] = await db
     .update(reflections)
-    .set({ body, editedAt: new Date() })
+    .set({ body, visibility, editedAt: new Date() })
     .where(isOwn(id, userId))
     .returning(shown)
   return edited ?? null

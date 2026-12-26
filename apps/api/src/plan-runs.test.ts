@@ -192,6 +192,7 @@ describe("the reading", () => {
         },
       ],
       finished: false,
+      hasOthers: false,
       reflections: [],
     })
   })

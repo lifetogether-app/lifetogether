@@ -19,6 +19,7 @@ import {
   deleteReflection,
   editReflection,
   listOwnReflections,
+  listSharedReflections,
 } from "./reflections.ts"
 
 type Dependencies = {
@@ -47,7 +48,10 @@ const newDates = schedule
 
 const finishedReading = z.object({ date: calendarDate })
 
-const reflection = z.object({ body: z.string().trim().min(1).max(10_000) })
+const reflection = z.object({
+  body: z.string().trim().min(1).max(10_000),
+  visibility: z.enum(["private", "shared"]),
+})
 
 const newReflection = reflection.extend({ date: calendarDate })
 
@@ -141,7 +145,8 @@ export function createApp({ db, auth, esv }: Dependencies) {
       day: reading.day,
       userId: c.get("userId"),
     })
-    return c.json({ passages, finished: reading.finished, reflections })
+    const { finished, hasOthers } = reading
+    return c.json({ passages, finished, hasOthers, reflections })
   })
 
   app.post("/api/plan-runs/:id/finish", async (c) => {
@@ -215,6 +220,22 @@ export function createApp({ db, auth, esv }: Dependencies) {
       return c.json({ error: "This person has left the plan" }, 409)
     }
     return c.json({})
+  })
+
+  /** What others have shared about one day's reading. */
+  app.get("/api/plan-runs/:id/shared-reflections", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const date = calendarDate.safeParse(c.req.query("date"))
+    if (!date.success) return c.json({ error: "Invalid date" }, 400)
+
+    const shared =
+      id.success &&
+      (await listSharedReflections(db, {
+        id: id.data,
+        userId: c.get("userId"),
+        date: date.data,
+      }))
+    return shared ? c.json(shared) : c.json({ error: "No such reading" }, 404)
   })
 
   app.post("/api/plan-runs/:id/reflections", async (c) => {

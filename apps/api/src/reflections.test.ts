@@ -70,7 +70,12 @@ afterEach(async () => {
 const add = (change: object = {}, cookie = joshua, id = runId) =>
   app.post(
     `/api/plan-runs/${id}/reflections`,
-    { date: "2027-01-05", body: "Lord, teach me to repent.", ...change },
+    {
+      date: "2027-01-05",
+      body: "Lord, teach me to repent.",
+      visibility: "private",
+      ...change,
+    },
     cookie,
   )
 
@@ -90,16 +95,67 @@ it("come with the reading they were written about, oldest first", async () => {
   await add({ body: "Second" })
 
   expect(await reflectionsOn("2027-01-05")).toEqual([
-    { id: expect.any(String), body: "First\n\nMore" },
-    { id: expect.any(String), body: "Second" },
+    { id: expect.any(String), body: "First\n\nMore", visibility: "private" },
+    { id: expect.any(String), body: "Second", visibility: "private" },
   ])
   expect(await reflectionsOn("2027-01-06")).toEqual([])
 })
 
-it("are private, even from others in the run", async () => {
-  await add()
+const sharedOn = (date: string, cookie: string) =>
+  app.get(`/api/plan-runs/${runId}/shared-reflections?date=${date}`, cookie)
+
+it("are only seen by others in the run once shared", async () => {
+  await add({ body: "Private" })
+  await add({ body: "Shared", visibility: "shared" })
 
   expect(await reflectionsOn("2027-01-05", grace)).toEqual([])
+  expect(await (await sharedOn("2027-01-05", grace)).json()).toEqual([
+    { id: expect.any(String), author: "Joshua", body: "Shared" },
+  ])
+  expect(await (await sharedOn("2027-01-06", grace)).json()).toEqual([])
+  expect(await (await sharedOn("2027-01-05", joshua)).json()).toEqual([])
+})
+
+it("are hidden again when made private", async () => {
+  const res = await add({ visibility: "shared" })
+  const { id } = (await res.json()) as { id: string }
+  await app.post(
+    `/api/reflections/${id}`,
+    { body: "Changed", visibility: "private" },
+    joshua,
+  )
+
+  expect(await (await sharedOn("2027-01-05", grace)).json()).toEqual([])
+})
+
+it("are not shown to anyone outside the run", async () => {
+  await add({ visibility: "shared" })
+
+  const mei = await signInAs("Mei")
+  expect((await sharedOn("2027-01-05", mei)).status).toBe(404)
+  expect((await sharedOn("2027-01-05", "")).status).toBe(401)
+  expect((await sharedOn("soon", grace)).status).toBe(400)
+  await app.post(`/api/plan-runs/${runId}/end`, {}, grace)
+  expect((await sharedOn("2027-01-05", grace)).status).toBe(404)
+})
+
+it("stay shared after their author leaves", async () => {
+  await add({ visibility: "shared" })
+  await app.post(`/api/plan-runs/${runId}/end`, {}, joshua)
+
+  expect(await (await sharedOn("2027-01-05", grace)).json()).toHaveLength(1)
+})
+
+it("come with whether anyone else is reading", async () => {
+  const hasOthers = async () => {
+    const path = `/api/plan-runs/${runId}/reading?today=2027-01-05`
+    const res = await app.get(path, joshua)
+    return ((await res.json()) as { hasOthers: boolean }).hasOthers
+  }
+
+  expect(await hasOthers()).toBe(true)
+  await app.post(`/api/plan-runs/${runId}/end`, {}, grace)
+  expect(await hasOthers()).toBe(false)
 })
 
 it("stay with their reading when its date changes", async () => {
@@ -118,12 +174,16 @@ it("can be edited by their author", async () => {
 
   const res = await app.post(
     `/api/reflections/${id}`,
-    { body: "Changed" },
+    { body: "Changed", visibility: "shared" },
     joshua,
   )
 
   expect(res.status).toBe(200)
-  expect(await res.json()).toEqual({ id, body: "Changed" })
+  expect(await res.json()).toEqual({
+    id,
+    body: "Changed",
+    visibility: "shared",
+  })
   expect(await db.select().from(reflections)).toMatchObject([
     { body: "Changed", editedAt: expect.any(Date) },
   ])
@@ -142,7 +202,8 @@ it("can be deleted by their author", async () => {
 it("cannot be changed by anyone else", async () => {
   const id = await addAndGetId()
   const statusOf = async (path: string, cookie: string) =>
-    (await app.post(path, { body: "Changed" }, cookie)).status
+    (await app.post(path, { body: "Changed", visibility: "private" }, cookie))
+      .status
 
   expect(await statusOf(`/api/reflections/${id}`, grace)).toBe(404)
   expect(await statusOf(`/api/reflections/${id}/delete`, grace)).toBe(404)
@@ -156,6 +217,7 @@ it("cannot be changed by anyone else", async () => {
 it.each([
   ["nothing but spaces", { body: "  \n " }, 400],
   ["too much text", { body: "a".repeat(10_001) }, 400],
+  ["an unknown visibility", { visibility: "public" }, 400],
   ["a day that does not exist", { date: "soon" }, 400],
   ["a day without a reading", { date: "2027-01-02" }, 404],
 ])("cannot be saved with %s", async (_, change, status) => {
@@ -174,7 +236,11 @@ it("can only be written by someone following the plan", async () => {
 it("cannot be emptied by an edit", async () => {
   const id = await addAndGetId()
 
-  const res = await app.post(`/api/reflections/${id}`, { body: " " }, joshua)
+  const res = await app.post(
+    `/api/reflections/${id}`,
+    { body: " ", visibility: "private" },
+    joshua,
+  )
 
   expect(res.status).toBe(400)
   expect(await reflectionsOn("2027-01-05")).toHaveLength(1)
