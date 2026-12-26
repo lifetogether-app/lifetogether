@@ -29,6 +29,11 @@ _Life Together_.
   plan.
 - "Finish reading" is a button at the end of the chapter. It works on the day
   itself, and can't be undone from the reading page.
+- Once today's reading is finished, Home and "Your plans" link back to it until
+  the day is over.
+- After finishing, people can write under "Your notes", with the hint "A
+  reflection, a prayer, or a question". Notes are saved with a Save button, not
+  by themselves. They are private, and can be edited or deleted.
 - Starting a plan means choosing a start date and the weekdays to read on.
 - "Edit plan" moves the remaining readings to new dates. Past dates and finished
   readings stay.
@@ -42,9 +47,7 @@ Agreed, but not built:
 - **Calendar:** each person's own, showing the days they have read. Nobody else
   sees it. Unchecking a day belongs here.
 - **Past readings:** a way to go back to an earlier day.
-- **Notes:** after finishing, a box titled "Your notes" with the hint "A
-  reflection, a prayer, or a question". It has a "Share with others" checkbox
-  and a Save button, and doesn't save by itself.
+- **Sharing notes:** a "Share with others" checkbox on each note.
 - **Reading together:** someone invites others to their plan with a link, and
   everyone reads it on the same dates. Only the person who started the plan can
   change its dates.

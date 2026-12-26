@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import { ChoosePlan } from "@/choose-plan"
 import { buttonVariants } from "@/components/ui/button"
-import { getPlanRuns, type PlanRun } from "@/lib/api"
+import { getPlanRuns, type ListedPlanRun } from "@/lib/api"
 import { describeNextReading } from "@/lib/next-reading"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
@@ -12,7 +12,7 @@ import { PlanCover } from "@/plan-cover"
 /** Opens on one reading, however many plans someone has. */
 export function Home() {
   const today = useToday()
-  const [runs, setRuns] = useState<PlanRun[]>()
+  const [runs, setRuns] = useState<ListedPlanRun[]>()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -41,14 +41,14 @@ export function Home() {
 }
 
 /** The plan to read next. Of several on the same day, the newest. */
-function soonest(runs: PlanRun[]) {
+function soonest(runs: ListedPlanRun[]) {
   const [first] = runs
     .filter(({ next }) => next)
     .sort((a, b) => (a.next?.date ?? "").localeCompare(b.next?.date ?? ""))
   return first ?? runs[0]
 }
 
-function NextReading({ run, today }: { run: PlanRun; today: string }) {
+function NextReading({ run, today }: { run: ListedPlanRun; today: string }) {
   const isToday = run.next?.date === today
   const title = run.next?.references.join(", ") ?? run.planName
 
@@ -83,6 +83,17 @@ function NextReading({ run, today }: { run: PlanRun; today: string }) {
               className={cn(buttonVariants(), "h-14 w-full md:w-48")}
             >
               Read
+            </Link>
+          )}
+          {run.finishedToday && (
+            <Link
+              to={`/read/${run.id}`}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "h-14 w-full border-navy bg-card text-navy md:w-auto",
+              )}
+            >
+              Back to {run.finishedToday.join(", ")}
             </Link>
           )}
           <Link

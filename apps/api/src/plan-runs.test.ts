@@ -121,6 +121,7 @@ it.each([
       planName: "New Testament",
       hasStarted,
       next: { date, references: [reference] },
+      finishedToday: null,
     },
   ])
 })
@@ -167,6 +168,7 @@ describe("the reading", () => {
         },
       ],
       finished: false,
+      reflections: [],
     })
   })
 
@@ -249,6 +251,7 @@ describe("finishing a reading", () => {
       {
         hasStarted: true,
         next: { date: "2027-01-04", references: ["Matthew 2"] },
+        finishedToday: ["Matthew 1"],
       },
     ])
   })
@@ -269,7 +272,10 @@ describe("finishing a reading", () => {
 
     await finish(id, "2027-12-30")
 
-    expect(await plansOn("2027-12-30")).toMatchObject([{ next: null }])
+    expect(await plansOn("2027-12-30")).toMatchObject([
+      { next: null, finishedToday: ["Revelation 22"] },
+    ])
+    expect(await plansOn("2027-12-31")).toMatchObject([{ finishedToday: null }])
   })
 
   it("counts only for the person who finished, in that run", async () => {

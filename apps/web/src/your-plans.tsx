@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router"
 import { BackLink } from "@/back-link"
 import { buttonVariants } from "@/components/ui/button"
-import { getPlanRuns, type PlanRun } from "@/lib/api"
+import { getPlanRuns, type ListedPlanRun } from "@/lib/api"
 import { describeNextReading } from "@/lib/next-reading"
 import { useToday } from "@/lib/use-today"
 import { cn } from "@/lib/utils"
@@ -12,7 +12,7 @@ import { PlanCover } from "@/plan-cover"
 /** Every plan someone is following, to read, edit or add to. */
 export function YourPlans() {
   const today = useToday()
-  const [runs, setRuns] = useState<PlanRun[]>()
+  const [runs, setRuns] = useState<ListedPlanRun[]>()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export function YourPlans() {
   )
 }
 
-function PlanItem({ run, today }: { run: PlanRun; today: string }) {
+function PlanItem({ run, today }: { run: ListedPlanRun; today: string }) {
   const reference = run.next?.references.join(", ")
 
   return (
@@ -65,6 +65,14 @@ function PlanItem({ run, today }: { run: PlanRun; today: string }) {
           {describeNextReading(run, today)}
           {reference && `, ${reference}`}
         </p>
+        {run.finishedToday && (
+          <Link
+            to={`/read/${run.id}`}
+            className="mr-6 inline-flex min-h-11 items-center font-medium text-navy"
+          >
+            Back to {run.finishedToday.join(", ")}
+          </Link>
+        )}
         <Link
           to={`/edit/${run.id}`}
           aria-label={`Edit plan: ${run.planName}`}

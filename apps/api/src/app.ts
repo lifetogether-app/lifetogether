@@ -13,6 +13,12 @@ import {
   startPlanRun,
 } from "./plan-runs.ts"
 import { findPlan, listPlans } from "./plans.ts"
+import {
+  addReflection,
+  deleteReflection,
+  editReflection,
+  listOwnReflections,
+} from "./reflections.ts"
 
 type Dependencies = {
   db: Db
@@ -39,6 +45,10 @@ const newDates = schedule
   .refine(({ startDate, today }) => startDate >= today)
 
 const finishedReading = z.object({ date: calendarDate })
+
+const reflection = z.object({ body: z.string().trim().min(1).max(10_000) })
+
+const newReflection = reflection.extend({ date: calendarDate })
 
 export function createApp({ db, auth, esv }: Dependencies) {
   const app = new Hono<{ Variables: { userId: string } }>()
@@ -94,7 +104,10 @@ export function createApp({ db, auth, esv }: Dependencies) {
     return run ? c.json(run) : c.json({ error: "No such plan run" }, 404)
   })
 
-  /** Today's passages with their text, or null on a day without a reading. */
+  /**
+   * Today's passages with their text, and what the person wrote about them. Null
+   * on a day without a reading.
+   */
   app.get("/api/plan-runs/:id/reading", async (c) => {
     const id = z.uuid().safeParse(c.req.param("id"))
     const today = calendarDate.safeParse(c.req.query("today"))
@@ -116,7 +129,12 @@ export function createApp({ db, auth, esv }: Dependencies) {
         text: await esv.getPassageText(reference),
       })),
     )
-    return c.json({ passages, finished: reading.finished })
+    const reflections = await listOwnReflections(db, {
+      planRunId: id.data,
+      day: reading.day,
+      userId: c.get("userId"),
+    })
+    return c.json({ passages, finished: reading.finished, reflections })
   })
 
   app.post("/api/plan-runs/:id/finish", async (c) => {
@@ -168,6 +186,48 @@ export function createApp({ db, auth, esv }: Dependencies) {
       id.success &&
       (await endPlanRun(db, { id: id.data, userId: c.get("userId") }))
     return ended ? c.json({}) : c.json({ error: "No such plan run" }, 404)
+  })
+
+  app.post("/api/plan-runs/:id/reflections", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const body = newReflection.safeParse(await c.req.json().catch(() => null))
+    if (!body.success) return c.json({ error: "Invalid reflection" }, 400)
+
+    const added =
+      id.success &&
+      (await addReflection(db, {
+        ...body.data,
+        id: id.data,
+        userId: c.get("userId"),
+      }))
+    return added
+      ? c.json(added, 201)
+      : c.json({ error: "No such reading" }, 404)
+  })
+
+  app.post("/api/reflections/:id", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const body = reflection.safeParse(await c.req.json().catch(() => null))
+    if (!body.success) return c.json({ error: "Invalid reflection" }, 400)
+
+    const edited =
+      id.success &&
+      (await editReflection(db, {
+        ...body.data,
+        id: id.data,
+        userId: c.get("userId"),
+      }))
+    return edited
+      ? c.json(edited)
+      : c.json({ error: "No such reflection" }, 404)
+  })
+
+  app.post("/api/reflections/:id/delete", async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"))
+    const deleted =
+      id.success &&
+      (await deleteReflection(db, { id: id.data, userId: c.get("userId") }))
+    return deleted ? c.json({}) : c.json({ error: "No such reflection" }, 404)
   })
 
   return app

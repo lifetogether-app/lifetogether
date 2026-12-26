@@ -215,3 +215,23 @@ export const completedDays = pgTable(
     index().on(t.userId),
   ],
 )
+
+/** What someone writes about a day's reading. The app calls these notes. */
+export const reflections = pgTable(
+  "reflections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    planRunId: uuid("plan_run_id")
+      .notNull()
+      .references(() => planRuns.id, { onDelete: "cascade" }),
+    // Has no foreign key, for the same reason as in completed_days.
+    day: integer("day").notNull(),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt,
+    editedAt: timestamp("edited_at", { withTimezone: true }),
+  },
+  (t) => [index().on(t.planRunId, t.day), index().on(t.authorId)],
+)
