@@ -97,7 +97,7 @@ it("edits a note", async () => {
   vi.mocked(editReflection).mockResolvedValue({ ...note, body: "Changed" })
   show()
   expect(screen.queryByRole("textbox")).toBeNull()
-  click("Edit")
+  click("Edit note")
   write("Edit your note", "Changed")
   click("Save")
 
@@ -111,13 +111,13 @@ it("edits a note", async () => {
 
 it("leaves the note alone when an edit is cancelled", () => {
   show()
-  click("Edit")
+  click("Edit note")
   write("Edit your note", "Changed")
   click("Cancel")
 
   expect(screen.getByText(note.body)).toBeDefined()
   expect(editReflection).not.toHaveBeenCalled()
-  click("Edit")
+  click("Edit note")
   expect(screen.getByLabelText("Edit your note")).toHaveProperty(
     "value",
     note.body,
@@ -127,19 +127,23 @@ it("leaves the note alone when an edit is cancelled", () => {
 it("deletes a note once that is confirmed, leaving room for another", async () => {
   vi.mocked(deleteReflection).mockResolvedValue({})
   show()
+  click("Edit note")
   click("Delete")
   await screen.findByRole("alertdialog", { name: "Delete this note?" })
   expect(deleteReflection).not.toHaveBeenCalled()
   click("Delete note")
 
-  await waitFor(() => expect(screen.queryByText(note.body)).toBeNull())
+  await waitFor(() =>
+    expect(screen.getByLabelText("Write a note")).toHaveProperty("value", ""),
+  )
   expect(deleteReflection).toHaveBeenCalledWith("note")
-  expect(screen.getByLabelText("Write a note")).toHaveProperty("value", "")
+  expect(screen.queryByText(note.body)).toBeNull()
 })
 
 it("keeps a note that could not be deleted", async () => {
   vi.mocked(deleteReflection).mockRejectedValue(new Error("503"))
   show()
+  click("Edit note")
   click("Delete")
   await screen.findByRole("alertdialog")
   click("Delete note")
@@ -147,7 +151,10 @@ it("keeps a note that could not be deleted", async () => {
   expect((await screen.findByRole("alert")).textContent).toMatch(
     /Couldn't delete/,
   )
-  expect(screen.getByText(note.body)).toBeDefined()
+  click("Keep note")
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+  click("Cancel")
+  expect(screen.getByText(note.body, { selector: "p" })).toBeDefined()
 })
 
 const shareBox = () =>
@@ -178,13 +185,15 @@ it("shares a note only when asked", async () => {
 it("stops sharing a note", async () => {
   vi.mocked(editReflection).mockResolvedValue(note)
   show({ ...note, visibility: "shared" })
-  click("Edit")
+  expect(screen.queryByText("Only you can read this")).toBeNull()
+  click("Edit note")
   expect(shareBox()).toHaveProperty("checked", true)
   fireEvent.click(shareBox())
   click("Save")
 
-  await screen.findByRole("button", { name: "Edit" })
+  await screen.findByRole("button", { name: "Edit note" })
   expect(editReflection).toHaveBeenCalledWith("note", note)
+  expect(screen.getByText("Only you can read this")).toBeDefined()
   expect(screen.queryByText("Shared with others", { selector: "p" })).toBeNull()
 })
 

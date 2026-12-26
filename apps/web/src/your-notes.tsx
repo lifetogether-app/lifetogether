@@ -9,6 +9,7 @@ import {
   type Reflection,
   type ReflectionContent,
 } from "@/lib/api"
+import { cn } from "@/lib/utils"
 
 const emptyNote: ReflectionContent = { body: "", visibility: "private" }
 
@@ -66,44 +67,45 @@ export function YourNotes({
             setNote(await editReflection(note.id, draft))
             setEditing(false)
           }}
+          onDelete={async () => {
+            await deleteReflection(note.id)
+            setDraft(emptyNote)
+            setEditing(false)
+            setNote(null)
+          }}
         />
       )}
       {note && !editing && (
         <div className="mt-4">
-          <p className="whitespace-pre-wrap break-words text-[17px] leading-relaxed">
+          <p className={cn(noteText, "whitespace-pre-wrap break-words")}>
             {note.body}
           </p>
-          {note.visibility === "shared" && (
-            <p className="mt-1 text-muted-foreground">Shared with others</p>
-          )}
-          <div className="mt-1 flex gap-6">
+          <div className="mt-2 flex min-h-11 items-center justify-between text-muted-foreground">
+            <p className="flex items-center gap-2">
+              {note.visibility === "shared" ? (
+                <>
+                  <PeopleIcon />
+                  Shared with others
+                </>
+              ) : (
+                <>
+                  <LockIcon />
+                  Only you can read this
+                </>
+              )}
+            </p>
             <button
               type="button"
+              aria-label="Edit note"
               onClick={() => {
                 setDraft(note)
                 setEditing(true)
               }}
-              className={noteAction}
+              // Lines the pencil up with the edge of the text.
+              className="-mr-3 inline-flex size-11 cursor-pointer items-center justify-center rounded outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              Edit
+              <PencilIcon />
             </button>
-            <ConfirmButton
-              trigger={
-                <button type="button" className={noteAction}>
-                  Delete
-                </button>
-              }
-              title="Delete this note?"
-              description="You won't be able to get it back."
-              confirmLabel="Delete note"
-              cancelLabel="Keep note"
-              failedMessage="Couldn't delete the note. Please try again."
-              onConfirm={async () => {
-                await deleteReflection(note.id)
-                setDraft(emptyNote)
-                setNote(null)
-              }}
-            />
           </div>
         </div>
       )}
@@ -111,23 +113,28 @@ export function YourNotes({
   )
 }
 
+/** The same for writing and reading, so that saving doesn't move the words. */
+const noteText = "min-h-40 text-[17px] leading-relaxed"
+
 const noteAction =
-  "inline-flex min-h-11 cursor-pointer items-center rounded font-medium text-navy outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+  "inline-flex min-h-11 cursor-pointer items-center rounded font-medium text-navy outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
 
 function NoteForm({
   label,
   note,
   canShare,
   onChange,
-  onCancel,
   onSave,
+  onCancel,
+  onDelete,
 }: {
   label: string
   note: ReflectionContent
   canShare: boolean
   onChange: (note: ReflectionContent) => void
-  onCancel?: () => void
   onSave: () => Promise<void>
+  onCancel?: () => void
+  onDelete?: () => Promise<void>
 }) {
   const [pending, setPending] = useState(false)
   const [problem, setProblem] = useState<string>()
@@ -157,44 +164,62 @@ function NoteForm({
         onChange={(event) => onChange({ ...note, body: event.target.value })}
         readOnly={pending}
         maxLength={10_000}
-        className="field-sizing-content block min-h-32 w-full resize-none rounded-[10px] border border-field bg-card px-3.5 py-3 text-[17px] leading-relaxed outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className={cn(
+          noteText,
+          "field-sizing-content block w-full resize-none bg-transparent outline-none placeholder:text-muted-foreground focus-visible:shadow-[0_1px_0_var(--navy)]",
+        )}
       />
-      {canShare && (
-        <label className="mt-1 flex min-h-11 w-fit cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            checked={note.visibility === "shared"}
-            disabled={pending}
-            onChange={(event) =>
-              onChange({
-                ...note,
-                visibility: event.target.checked ? "shared" : "private",
-              })
-            }
-            className="size-5 accent-navy"
-          />
-          Share with others
-        </label>
-      )}
-      <div className="mt-3 flex gap-3">
+      <div className="mt-2 flex items-center justify-between gap-3">
+        {canShare && (
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={note.visibility === "shared"}
+              disabled={pending}
+              onChange={(event) =>
+                onChange({
+                  ...note,
+                  visibility: event.target.checked ? "shared" : "private",
+                })
+              }
+              className="size-5 accent-navy"
+            />
+            Share with others
+          </label>
+        )}
         <Button
           type="submit"
           disabled={!note.body.trim() || pending}
-          className="grow md:grow-0"
+          className="ml-auto h-11 px-5"
         >
           Save
         </Button>
-        {onCancel && (
-          <Button
-            variant="outline"
+      </div>
+      {onCancel && onDelete && (
+        <div className="mt-2 flex justify-between">
+          <button
+            type="button"
             onClick={onCancel}
             disabled={pending}
-            className="grow border-field md:grow-0"
+            className={noteAction}
           >
             Cancel
-          </Button>
-        )}
-      </div>
+          </button>
+          <ConfirmButton
+            trigger={
+              <button type="button" disabled={pending} className={noteAction}>
+                Delete
+              </button>
+            }
+            title="Delete this note?"
+            description="You won't be able to get it back."
+            confirmLabel="Delete note"
+            cancelLabel="Keep note"
+            failedMessage="Couldn't delete the note. Please try again."
+            onConfirm={onDelete}
+          />
+        </div>
+      )}
       {problem && (
         <p role="alert" className="mt-4">
           {problem}
@@ -203,3 +228,39 @@ function NoteForm({
     </form>
   )
 }
+
+function Icon({ children }: { children: React.ReactNode }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-5 shrink-0 fill-none stroke-[1.75] stroke-current"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  )
+}
+
+const LockIcon = () => (
+  <Icon>
+    <rect x="3" y="11" width="18" height="11" rx="2" />
+    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+  </Icon>
+)
+
+const PeopleIcon = () => (
+  <Icon>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+  </Icon>
+)
+
+const PencilIcon = () => (
+  <Icon>
+    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+    <path d="m15 5 4 4" />
+  </Icon>
+)
