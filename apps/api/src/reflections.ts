@@ -34,14 +34,14 @@ export async function findOwnReflection(
 
 /**
  * What others have shared about the reading on `date`, oldest first. Returns
- * null if there is no such reading.
+ * null if this person has no such reading, or has not finished it.
  */
 export async function listSharedReflections(
   db: Db,
   run: { id: string; userId: string; date: string },
 ) {
   const found = await findDay(db, run)
-  if (!found) return null
+  if (!found?.completedAt) return null
   return db
     .select({
       id: reflections.id,

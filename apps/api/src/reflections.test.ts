@@ -101,10 +101,16 @@ it("come with the reading they were written about", async () => {
   expect(await reflectionOn("2027-01-06")).toBeNull()
 })
 
+const finish = (date: string, cookie: string) =>
+  app.post(`/api/plan-runs/${runId}/finish`, { date }, cookie)
+
 const sharedOn = (date: string, cookie: string) =>
   app.get(`/api/plan-runs/${runId}/shared-reflections?date=${date}`, cookie)
 
 it("are only seen by others in the run once shared", async () => {
+  await finish("2027-01-05", grace)
+  await finish("2027-01-06", grace)
+  await finish("2027-01-05", joshua)
   const id = await addAndGetId()
   expect(await (await sharedOn("2027-01-05", grace)).json()).toEqual([])
 
@@ -122,7 +128,16 @@ it("are only seen by others in the run once shared", async () => {
   expect(await (await sharedOn("2027-01-05", joshua)).json()).toEqual([])
 })
 
+it("are not shown to someone who has not finished the reading", async () => {
+  await add({ visibility: "shared" })
+
+  expect((await sharedOn("2027-01-05", grace)).status).toBe(404)
+  await finish("2027-01-05", grace)
+  expect((await sharedOn("2027-01-05", grace)).status).toBe(200)
+})
+
 it("are hidden again when made private", async () => {
+  await finish("2027-01-05", grace)
   const res = await add({ visibility: "shared" })
   const { id } = (await res.json()) as { id: string }
   await app.post(
@@ -135,6 +150,7 @@ it("are hidden again when made private", async () => {
 })
 
 it("are not shown to anyone outside the run", async () => {
+  await finish("2027-01-05", grace)
   await add({ visibility: "shared" })
 
   const mei = await signInAs("Mei")
@@ -146,6 +162,7 @@ it("are not shown to anyone outside the run", async () => {
 })
 
 it("stay shared after their author leaves", async () => {
+  await finish("2027-01-05", grace)
   await add({ visibility: "shared" })
   await app.post(`/api/plan-runs/${runId}/end`, {}, joshua)
 
