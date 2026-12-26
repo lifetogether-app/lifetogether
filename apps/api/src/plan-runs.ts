@@ -315,6 +315,28 @@ export async function finishReading(
   return true
 }
 
+/**
+ * Marks the reading on `date` as unfinished again. Notes about it are kept.
+ * Returns false if there is no such reading.
+ */
+export async function undoFinishReading(
+  db: Db,
+  run: { id: string; userId: string; date: string },
+) {
+  const found = await findDay(db, run)
+  if (!found) return false
+  await db
+    .delete(completedDays)
+    .where(
+      and(
+        eq(completedDays.planRunId, run.id),
+        eq(completedDays.userId, run.userId),
+        eq(completedDays.day, found.day),
+      ),
+    )
+  return true
+}
+
 /** The day of a run that falls on `date`, if this person is following it. */
 export async function findDay(
   db: Db,

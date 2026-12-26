@@ -12,6 +12,7 @@ import { PlanPage } from "@/plan-page"
 import { ReadingPage } from "@/reading-page"
 import { SignIn } from "@/sign-in"
 import { StartPlan } from "@/start-plan"
+import { Toaster } from "@/toaster"
 import { YourPlans } from "@/your-plans"
 
 export function App() {
@@ -48,10 +49,12 @@ export function App() {
     )
   }
   return (
-    <Routes>
-      <Route path="/read/:id" element={<ReadingPage />} />
-      <Route path="*" element={<MainScreens user={session.user} />} />
-    </Routes>
+    <Toaster>
+      <Routes>
+        <Route path="/read/:id" element={<ReadingPage />} />
+        <Route path="*" element={<MainScreens user={session.user} />} />
+      </Routes>
+    </Toaster>
   )
 }
 

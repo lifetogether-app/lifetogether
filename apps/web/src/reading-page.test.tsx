@@ -7,9 +7,15 @@ import {
   waitFor,
 } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
-import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { addReflection, finishReading, getReading } from "@/lib/api"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import {
+  addReflection,
+  finishReading,
+  getReading,
+  undoFinishReading,
+} from "@/lib/api"
 import { ReadingPage } from "@/reading-page"
+import { Toaster } from "@/toaster"
 
 vi.mock("@/lib/api")
 
@@ -31,9 +37,12 @@ const matthew3 = {
 const openPage = () =>
   render(
     <MemoryRouter initialEntries={["/read/run"]}>
-      <Routes>
-        <Route path="/read/:id" element={<ReadingPage />} />
-      </Routes>
+      <Toaster>
+        <Routes>
+          <Route path="/read/:id" element={<ReadingPage />} />
+          <Route path="/" element={<p>The home page</p>} />
+        </Routes>
+      </Toaster>
     </MemoryRouter>,
   )
 
@@ -132,9 +141,7 @@ it("records the reading as finished, then leads home", async () => {
   openPage()
   await finish()
 
-  expect(
-    await screen.findByText("You've finished today's reading."),
-  ).toBeDefined()
+  expect(await screen.findByText("Marked as finished")).toBeDefined()
   expect(finishReading).toHaveBeenCalledWith("run", "2027-01-05")
   expect(screen.queryByRole("button", { name: "Finish reading" })).toBeNull()
   expect(
@@ -152,8 +159,9 @@ it("remembers that the reading was finished", async () => {
   openPage()
 
   expect(
-    await screen.findByText("You've finished today's reading."),
+    await screen.findByRole("heading", { name: "Your notes" }),
   ).toBeDefined()
+  expect(screen.queryByText("Marked as finished")).toBeNull()
   expect(screen.queryByRole("button", { name: "Finish reading" })).toBeNull()
 })
 
@@ -173,9 +181,7 @@ it("lets someone try again when finishing could not be saved", async () => {
   )
   vi.mocked(finishReading).mockResolvedValue({})
   await finish()
-  expect(
-    await screen.findByText("You've finished today's reading."),
-  ).toBeDefined()
+  expect(await screen.findByText("Marked as finished")).toBeDefined()
   expect(screen.queryByRole("alert")).toBeNull()
 })
 
@@ -244,4 +250,68 @@ it("leads to notes from others only when there are others", async () => {
   expect(
     await screen.findByRole("button", { name: "Read notes from others" }),
   ).toBeDefined()
+})
+
+describe("undoing a finished reading", () => {
+  beforeEach(async () => {
+    vi.mocked(getReading).mockResolvedValue({
+      passages: [matthew3],
+      finished: false,
+      hasOthers: false,
+      reflection: null,
+    })
+    vi.mocked(finishReading).mockResolvedValue({})
+    openPage()
+    await finish()
+    await screen.findByText("Marked as finished")
+  })
+
+  const undo = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }))
+
+  it("brings back the button and hides the notes", async () => {
+    vi.mocked(undoFinishReading).mockResolvedValue({})
+    undo()
+
+    expect(
+      await screen.findByRole("button", { name: "Finish reading" }),
+    ).toBeDefined()
+    expect(undoFinishReading).toHaveBeenCalledWith("run", "2027-01-05")
+    expect(screen.queryByRole("heading", { name: "Your notes" })).toBeNull()
+    await waitFor(() =>
+      expect(screen.queryByText("Marked as finished")).toBeNull(),
+    )
+  })
+
+  it("leaves the reading finished when it could not be undone", async () => {
+    vi.mocked(undoFinishReading).mockRejectedValue(new Error("503"))
+    undo()
+
+    expect(await screen.findByText(/Couldn't undo/)).toBeDefined()
+    expect(screen.getByRole("heading", { name: "Your notes" })).toBeDefined()
+    expect(screen.getByRole("button", { name: "Undo" })).toBeDefined()
+  })
+
+  it("is not offered after leaving the page", async () => {
+    fireEvent.click(screen.getByRole("link", { name: "Back to Home" }))
+
+    expect(await screen.findByText("The home page")).toBeDefined()
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Undo" })).toBeNull(),
+    )
+  })
+
+  it("is no longer offered once someone starts writing", async () => {
+    fireEvent.change(screen.getByLabelText("Write a note"), {
+      target: { value: "Amen" },
+    })
+
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Undo" })).toBeNull(),
+    )
+    expect(screen.getByLabelText("Write a note")).toHaveProperty(
+      "value",
+      "Amen",
+    )
+  })
 })

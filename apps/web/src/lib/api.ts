@@ -122,6 +122,9 @@ export const getReading = (planRunId: string, today: string) =>
 export const finishReading = (planRunId: string, date: string) =>
   post(`/api/plan-runs/${encodeURIComponent(planRunId)}/finish`, { date })
 
+export const undoFinishReading = (planRunId: string, date: string) =>
+  post(`/api/plan-runs/${encodeURIComponent(planRunId)}/undo-finish`, { date })
+
 /** Fails with 409 if they have already written about that day. */
 export const addReflection = (
   planRunId: string,

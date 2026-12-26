@@ -1,3 +1,4 @@
+import { Toast } from "@base-ui/react/toast"
 import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router"
 import { BackLink } from "@/back-link"
@@ -7,6 +8,7 @@ import {
   getReading,
   type Passage,
   type Reading,
+  undoFinishReading,
 } from "@/lib/api"
 import { formatDate } from "@/lib/dates"
 import { useToday } from "@/lib/use-today"
@@ -14,6 +16,10 @@ import { cn } from "@/lib/utils"
 import { OthersNotes } from "@/others-notes"
 import { PassageText } from "@/passage-text"
 import { YourNotes } from "@/your-notes"
+
+const finishedToast = "finished"
+/** Longer than usual, so there is time to read it and reach the button. */
+const undoTime = 10_000
 
 export function ReadingPage() {
   const { id = "" } = useParams()
@@ -32,6 +38,27 @@ export function ReadingPage() {
     setReading(undefined)
     getReading(id, date).then(setReading, () => setFailed(true))
   }, [id, date])
+
+  const { add, close, update } = Toast.useToastManager()
+  // Undoing hides the notes, so it is only offered until someone starts writing.
+  useEffect(() => {
+    if (hasUnsavedNote) close(finishedToast)
+  }, [hasUnsavedNote, close])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: closes it when the day or plan changes, and on leaving.
+  useEffect(() => () => close(finishedToast), [id, date, close])
+
+  async function undoFinish() {
+    try {
+      await undoFinishReading(id, date)
+      close(finishedToast)
+      setReading((current) => current && { ...current, finished: false })
+    } catch {
+      update(finishedToast, {
+        title: "Couldn't undo that. Please try again.",
+        timeout: undoTime,
+      })
+    }
+  }
 
   const hasText = reading?.passages.some(({ text }) => text)
 
@@ -67,6 +94,12 @@ export function ReadingPage() {
                     ? { ...reading, finished: true }
                     : current,
                 )
+                add({
+                  id: finishedToast,
+                  title: "Marked as finished",
+                  timeout: undoTime,
+                  actionProps: { children: "Undo", onClick: undoFinish },
+                })
               }}
             >
               <YourNotes
@@ -137,7 +170,6 @@ function Finish({
     <div className="mb-10 border-t pt-8">
       {finished ? (
         <>
-          <p role="status">You've finished today's reading.</p>
           {children}
           <Link
             to="/"

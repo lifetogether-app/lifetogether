@@ -334,6 +334,62 @@ describe("finishing a reading", () => {
   })
 })
 
+describe("undoing a finished reading", () => {
+  const undo = async (id: string, date: string, cookie = joshua) =>
+    (await post(`/api/plan-runs/${id}/undo-finish`, { date }, cookie)).status
+
+  it("brings the reading back, and keeps the note about it", async () => {
+    const id = await startAndGetId()
+    await finish(id, "2027-01-04")
+    await finish(id, "2027-01-05")
+    await post(
+      `/api/plan-runs/${id}/reflections`,
+      { date: "2027-01-05", body: "Amen", visibility: "private" },
+      joshua,
+    )
+
+    expect(await undo(id, "2027-01-05")).toBe(200)
+
+    expect(await plansOn("2027-01-05")).toMatchObject([
+      { next: { date: "2027-01-05" }, finishedToday: null },
+    ])
+    expect(await db.select().from(completedDays)).toMatchObject([{ day: 2 }])
+    const res = await get(
+      `/api/plan-runs/${id}/reading?today=2027-01-05`,
+      joshua,
+    )
+    expect(await res.json()).toMatchObject({
+      finished: false,
+      reflection: { body: "Amen" },
+    })
+  })
+
+  it("leaves everyone else's finished readings alone", async () => {
+    const id = await startAndGetId()
+    const grace = await signInAs("Grace")
+    const [other] = await db.select().from(users).where(eq(users.name, "Grace"))
+    await db
+      .insert(planRunParticipants)
+      .values({ planRunId: id, userId: other?.id ?? "" })
+    await finish(id, "2027-01-05")
+
+    expect(await undo(id, "2027-01-05", grace)).toBe(200)
+
+    expect(await db.$count(completedDays)).toBe(1)
+  })
+
+  it("needs a day with a reading, in a plan the person is following", async () => {
+    const id = await startAndGetId()
+    await finish(id, "2027-01-05")
+
+    expect(await undo(id, "2027-01-02")).toBe(404)
+    expect(await undo(id, "2027-01-05", await signInAs("Grace"))).toBe(404)
+    expect(await undo("nonsense", "2027-01-05")).toBe(404)
+    expect(await undo(id, "soon")).toBe(400)
+    expect(await db.$count(completedDays)).toBe(1)
+  })
+})
+
 describe("changing the dates", () => {
   const change = async (id: string, body: object = {}, cookie = joshua) =>
     (
