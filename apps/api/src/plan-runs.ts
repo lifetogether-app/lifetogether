@@ -294,6 +294,7 @@ export async function findReading(
     day: found.day,
     references: await findReferences(db, found.planId, found.day),
     finished: found.completedAt !== null,
+    hasOthers: (await findOthers(db, run)).length > 0,
   }
 }
 

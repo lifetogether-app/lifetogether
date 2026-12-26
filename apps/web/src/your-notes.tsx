@@ -6,26 +6,32 @@ import {
   deleteReflection,
   editReflection,
   type Reflection,
+  type ReflectionContent,
 } from "@/lib/api"
+
+const emptyNote: ReflectionContent = { body: "", visibility: "private" }
 
 /** Where someone writes about a reading, and sees what they have written. */
 export function YourNotes({
   planRunId,
   date,
   initial,
+  hasOthers,
   onUnsavedChange,
 }: {
   planRunId: string
   date: string
   initial: Reflection[]
+  /** Whether there is anyone to share with. */
+  hasOthers: boolean
   /** Called with whether there is writing that has not been saved. */
   onUnsavedChange: (unsaved: boolean) => void
 }) {
   const [notes, setNotes] = useState(initial)
-  const [draft, setDraft] = useState("")
+  const [draft, setDraft] = useState(emptyNote)
   const [editing, setEditing] = useState<Reflection>()
 
-  const unsaved = draft.trim() !== "" || editing !== undefined
+  const unsaved = draft.body.trim() !== "" || editing !== undefined
   useEffect(() => onUnsavedChange(unsaved), [unsaved, onUnsavedChange])
 
   return (
@@ -39,11 +45,12 @@ export function YourNotes({
             {editing?.id === note.id ? (
               <NoteForm
                 label="Edit your note"
-                body={editing.body}
-                onChange={(body) => setEditing({ ...note, body })}
+                note={editing}
+                canShare={hasOthers || note.visibility === "shared"}
+                onChange={(content) => setEditing({ ...note, ...content })}
                 onCancel={() => setEditing(undefined)}
                 onSave={async () => {
-                  const saved = await editReflection(note.id, editing.body)
+                  const saved = await editReflection(note.id, editing)
                   setNotes((current) =>
                     current.map((other) =>
                       other.id === saved.id ? saved : other,
@@ -57,6 +64,11 @@ export function YourNotes({
                 <p className="whitespace-pre-wrap break-words text-[17px] leading-relaxed">
                   {note.body}
                 </p>
+                {note.visibility === "shared" && (
+                  <p className="mt-1 text-muted-foreground">
+                    Shared with others
+                  </p>
+                )}
                 {!editing && (
                   <div className="mt-1 flex gap-6">
                     <button
@@ -95,12 +107,13 @@ export function YourNotes({
       {!editing && (
         <NoteForm
           label="Write a note"
-          body={draft}
+          note={draft}
+          canShare={hasOthers}
           onChange={setDraft}
           onSave={async () => {
-            const added = await addReflection(planRunId, { date, body: draft })
+            const added = await addReflection(planRunId, { date, ...draft })
             setNotes((current) => [...current, added])
-            setDraft("")
+            setDraft(emptyNote)
           }}
         />
       )}
@@ -113,14 +126,16 @@ const noteAction =
 
 function NoteForm({
   label,
-  body,
+  note,
+  canShare,
   onChange,
   onCancel,
   onSave,
 }: {
   label: string
-  body: string
-  onChange: (body: string) => void
+  note: ReflectionContent
+  canShare: boolean
+  onChange: (note: ReflectionContent) => void
   onCancel?: () => void
   onSave: () => Promise<void>
 }) {
@@ -144,16 +159,33 @@ function NoteForm({
       <textarea
         aria-label={label}
         placeholder="A reflection, a prayer, or a question"
-        value={body}
-        onChange={(event) => onChange(event.target.value)}
+        value={note.body}
+        onChange={(event) => onChange({ ...note, body: event.target.value })}
         readOnly={pending}
         maxLength={10_000}
         className="field-sizing-content block min-h-32 w-full resize-none rounded-[10px] border border-field bg-card px-3.5 py-3 text-[17px] leading-relaxed outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       />
+      {canShare && (
+        <label className="mt-1 flex min-h-11 w-fit cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            checked={note.visibility === "shared"}
+            disabled={pending}
+            onChange={(event) =>
+              onChange({
+                ...note,
+                visibility: event.target.checked ? "shared" : "private",
+              })
+            }
+            className="size-5 accent-navy"
+          />
+          Share with others
+        </label>
+      )}
       <div className="mt-3 flex gap-3">
         <Button
           type="submit"
-          disabled={!body.trim() || pending}
+          disabled={!note.body.trim() || pending}
           className="grow md:grow-0"
         >
           Save

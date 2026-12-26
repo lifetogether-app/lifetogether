@@ -33,7 +33,11 @@ _Life Together_.
   the day is over.
 - After finishing, people can write under "Your notes", with the hint "A
   reflection, a prayer, or a question". Notes are saved with a Save button, not
-  by themselves. They are private, and can be edited or deleted.
+  by themselves. They can be edited or deleted.
+- Notes are private unless "Share with others" is ticked. Shared notes are seen
+  by everyone reading the plan.
+- Other people's notes stay out of sight until someone finishes the reading and
+  opens "Read notes from others".
 - Starting a plan means choosing a start date and the weekdays to read on.
 - "Edit plan" moves the remaining readings to new dates. Past dates and finished
   readings stay. Only the person who started the plan can do this, because it
@@ -54,8 +58,6 @@ Agreed, but not built:
 - **Calendar:** each person's own, showing the days they have read. Nobody else
   sees it. Unchecking a day belongs here.
 - **Past readings:** a way to go back to an earlier day.
-- **Sharing notes:** a "Share with others" checkbox on each note.
-- **Other people's notes:** out of sight until opened from a link.
 - **Groups:** for people who read several plans together. They come after the
   first release, as a second section beside the plans. There are no tabs until
   groups exist.

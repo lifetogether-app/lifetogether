@@ -93,11 +93,22 @@ export type Passage = {
 }
 
 /** What someone wrote about a reading. The app calls these notes. */
-export type Reflection = { id: string; body: string }
+export type ReflectionContent = {
+  body: string
+  /** Shared ones are seen by everyone reading the plan. */
+  visibility: "private" | "shared"
+}
+
+export type Reflection = ReflectionContent & { id: string }
+
+/** Something another person has shared. */
+export type SharedReflection = { id: string; author: string; body: string }
 
 export type Reading = {
   passages: Passage[]
   finished: boolean
+  /** Whether anyone else is reading the plan. */
+  hasOthers: boolean
   /** The person's own, oldest first. */
   reflections: Reflection[]
 }
@@ -113,15 +124,26 @@ export const finishReading = (planRunId: string, date: string) =>
 
 export const addReflection = (
   planRunId: string,
-  reflection: { date: string; body: string },
+  reflection: ReflectionContent & { date: string },
 ) =>
   post<Reflection>(
     `/api/plan-runs/${encodeURIComponent(planRunId)}/reflections`,
     reflection,
   )
 
-export const editReflection = (id: string, body: string) =>
-  post<Reflection>(`/api/reflections/${encodeURIComponent(id)}`, { body })
+export const editReflection = (
+  id: string,
+  { body, visibility }: ReflectionContent,
+) =>
+  post<Reflection>(`/api/reflections/${encodeURIComponent(id)}`, {
+    body,
+    visibility,
+  })
+
+export const getSharedReflections = (planRunId: string, date: string) =>
+  request<SharedReflection[]>(
+    `/api/plan-runs/${encodeURIComponent(planRunId)}/shared-reflections?date=${date}`,
+  )
 
 export const deleteReflection = (id: string) =>
   post(`/api/reflections/${encodeURIComponent(id)}/delete`, {})
