@@ -72,7 +72,7 @@ export function ReadingPage() {
               <YourNotes
                 planRunId={id}
                 date={date}
-                initial={reading.reflections}
+                initial={reading.reflection}
                 hasOthers={reading.hasOthers}
                 onUnsavedChange={setHasUnsavedNote}
               />

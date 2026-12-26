@@ -32,8 +32,9 @@ _Life Together_.
 - Once today's reading is finished, Home and "Your plans" link back to it until
   the day is over.
 - After finishing, people can write under "Your notes", with the hint "A
-  reflection, a prayer, or a question". Notes are saved with a Save button, not
-  by themselves. They can be edited or deleted.
+  reflection, a prayer, or a question". Each person has one note for each
+  reading. It is saved with a Save button, not by itself, and can be edited or
+  deleted.
 - Notes are private unless "Share with others" is ticked. Shared notes are seen
   by everyone reading the plan.
 - Other people's notes stay out of sight until someone finishes the reading and

@@ -109,8 +109,8 @@ export type Reading = {
   finished: boolean
   /** Whether anyone else is reading the plan. */
   hasOthers: boolean
-  /** The person's own, oldest first. */
-  reflections: Reflection[]
+  /** The person's own, if they have written one. */
+  reflection: Reflection | null
 }
 
 /** Null on a day without a reading. */
@@ -122,6 +122,7 @@ export const getReading = (planRunId: string, today: string) =>
 export const finishReading = (planRunId: string, date: string) =>
   post(`/api/plan-runs/${encodeURIComponent(planRunId)}/finish`, { date })
 
+/** Fails with 409 if they have already written about that day. */
 export const addReflection = (
   planRunId: string,
   reflection: ReflectionContent & { date: string },

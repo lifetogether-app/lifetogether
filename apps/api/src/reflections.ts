@@ -10,8 +10,8 @@ const shown = {
   visibility: reflections.visibility,
 }
 
-/** What this person wrote about one day of a run, oldest first. */
-export function listOwnReflections(
+/** What this person wrote about one day of a run, or null. */
+export async function findOwnReflection(
   db: Db,
   {
     planRunId,
@@ -19,7 +19,7 @@ export function listOwnReflections(
     userId,
   }: { planRunId: string; day: number; userId: string },
 ) {
-  return db
+  const [found] = await db
     .select(shown)
     .from(reflections)
     .where(
@@ -29,7 +29,7 @@ export function listOwnReflections(
         eq(reflections.authorId, userId),
       ),
     )
-    .orderBy(asc(reflections.createdAt))
+  return found ?? null
 }
 
 /**
