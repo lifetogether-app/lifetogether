@@ -11,7 +11,7 @@ the first release.
 - A **plan** lists what to read on day 1, day 2 and so on. It has no dates.
 - A **plan run** is one time through a plan, by one person or several together.
   It gives every day of the plan a date.
-- People **take part** in a run and **complete** its days. Later they will also
+- People **take part** in a run and **complete** its days. They can also
   write **reflections** on them.
 
 For example, a family reads the New Testament on weekdays from 1 January 2027.
@@ -37,7 +37,7 @@ participants and reflections, and carries on if its group is deleted.
 | `groups`                | Groups of people who read together      | Later   |
 | `group_members`         | Who is in each group                    | Later   |
 | `group_invites`         | Links for joining a group               | Later   |
-| `reflections`           | What people write about a day's reading | Planned |
+| `reflections`           | What people write about a day's reading | Built   |
 | `reactions`             | Responses to other people's reflections | Planned |
 
 ## Plans
@@ -159,23 +159,25 @@ Being in a group does not sign someone up for its runs. They join each one.
 - An owner can cancel a link early, which deletes its row.
 - People who have already joined stay when a link expires.
 
-## Reflections (planned)
+## Reflections
 
 The app calls these "notes", since people may write a prayer or a question too.
 
 ### `reflections`
 
-| Field         | Type                  | Notes                                      |
-| ------------- | --------------------- | ------------------------------------------ |
-| `id`          | uuid                  | Key                                        |
-| `plan_run_id` | → plan_runs           |                                            |
-| `day`         | int                   | Must be a day in the run                   |
-| `author_id`   | → users               | Must be a participant in the run           |
-| `body`        | text                  |                                            |
-| `visibility`  | enum                  | `private` or `shared`. Starts as `private` |
-| `created_at`  | timestamptz           |                                            |
-| `edited_at`   | timestamptz, optional | Empty until edited                         |
+| Field         | Type                  | Notes                                               |
+| ------------- | --------------------- | --------------------------------------------------- |
+| `id`          | uuid                  | Key                                                 |
+| `plan_run_id` | → plan_runs           |                                                     |
+| `day`         | int                   | Must be a day in the run, which the API checks      |
+| `author_id`   | → users               | Must be a participant in the run                    |
+| `body`        | text                  |                                                     |
+| `visibility`  | enum                  | Planned. `private` or `shared`. Starts as `private` |
+| `created_at`  | timestamptz           |                                                     |
+| `edited_at`   | timestamptz, optional | Empty until edited                                  |
 
+- Until `visibility` is built, only the author can see a reflection.
+- A reflection can be up to 10,000 characters long.
 - A shared reflection is visible to the run's participants, not the whole
   group.
 - Authors can switch between private and shared at any time. While a reflection
@@ -183,7 +185,7 @@ The app calls these "notes", since people may write a prayer or a question too.
 - A person can write several reflections on one day.
 - When reading alone, every reflection is private.
 
-### `reactions`
+### `reactions` (planned)
 
 | Field           | Type          | Notes                        |
 | --------------- | ------------- | ---------------------------- |

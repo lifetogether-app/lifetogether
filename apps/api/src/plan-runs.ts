@@ -254,6 +254,7 @@ export async function findReading(
   const found = await findDay(db, run)
   if (!found) return null
   return {
+    day: found.day,
     references: await findReferences(db, found.planId, found.day),
     finished: found.completedAt !== null,
   }
@@ -276,7 +277,8 @@ export async function finishReading(
   return true
 }
 
-async function findDay(
+/** The day of a run that falls on `date`, if this person is following it. */
+export async function findDay(
   db: Db,
   run: { id: string; userId: string; date: string },
 ) {
