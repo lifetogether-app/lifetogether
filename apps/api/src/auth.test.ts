@@ -76,6 +76,26 @@ describe("signing in with Google", () => {
     expect(await db.$count(sessions)).toBe(2)
   })
 
+  it("tells visitors apart when requests come through Vercel", async () => {
+    stubGoogle(joshua)
+    const { googleUrl, cookie } = await startSignIn()
+    const state = googleUrl.searchParams.get("state") ?? ""
+
+    await app.request(
+      `${APP_URL}/api/auth/callback/google?code=test-code&state=${state}`,
+      {
+        headers: {
+          cookie,
+          "x-forwarded-for": "203.0.113.7, 198.51.100.1",
+          "x-vercel-forwarded-for": "203.0.113.7",
+        },
+      },
+    )
+
+    const [session] = await db.select().from(sessions)
+    expect(session?.ipAddress).toBe("203.0.113.7")
+  })
+
   it("returns to the app with an error when Google access is refused", async () => {
     const { googleUrl, cookie } = await startSignIn()
     const state = googleUrl.searchParams.get("state") ?? ""

@@ -43,6 +43,13 @@ export function createAuth(
         return { error: "invite_only" }
       },
     },
+    advanced: {
+      ipAddress: {
+        // Online, x-forwarded-for also names Vercel. Better Auth ignores it
+        // then, and would count everyone's sign-in attempts together.
+        ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for"],
+      },
+    },
     // A failed sign-in returns to the app with ?error=<code> in the address.
     onAPIError: { errorURL: appUrl },
   })
