@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { acceptInvite, getInvite } from "@/lib/api"
+import { ApiError } from "@/lib/api-error"
 import { JoinPage } from "@/plans/join-page"
 import { renderWithQueries } from "@/test-utils"
 
@@ -16,8 +17,6 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-const failure = (status: number) => Object.assign(new Error(), { status })
-
 const openPage = () =>
   renderWithQueries(
     <MemoryRouter initialEntries={["/join/code"]}>
@@ -31,7 +30,7 @@ it.each([
   [404, /has expired/],
   [503, /Couldn't load/],
 ])("says so when the invite answers %s", async (status, text) => {
-  vi.mocked(getInvite).mockRejectedValue(failure(status))
+  vi.mocked(getInvite).mockRejectedValue(new ApiError(status))
   openPage()
 
   expect((await screen.findByRole("alert")).textContent).toMatch(text)
@@ -42,7 +41,7 @@ it.each([
   [404, /has expired/],
   [503, /Couldn't join/],
 ])("says so when joining answers %s", async (status, text) => {
-  vi.mocked(acceptInvite).mockRejectedValue(failure(status))
+  vi.mocked(acceptInvite).mockRejectedValue(new ApiError(status))
   openPage()
   fireEvent.click(await screen.findByRole("button", { name: "Join" }))
 

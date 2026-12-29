@@ -12,7 +12,8 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "lint": "biome ci .",
+    "lint": "biome ci --error-on-warnings .",
+    "validate": "pnpm lint && turbo run typecheck test build",
     "format": "biome check --write .",
     "db:generate": "pnpm --filter @lifetogether/db generate",
     "db:migrate": "turbo run migrate --filter=@lifetogether/db"

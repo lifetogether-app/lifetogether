@@ -4,6 +4,7 @@ import { BackLink } from "@/components/back-link"
 import { LoadError } from "@/components/load-error"
 import { Loading } from "@/components/loading"
 import { PageTitle } from "@/components/page-title"
+import { hasStatus } from "@/lib/api-error"
 import { sharedReflectionsQuery } from "@/lib/queries"
 import { useToday } from "@/lib/use-today"
 import { ReadingLayout } from "@/reading/reading-layout"
@@ -22,7 +23,7 @@ export function OthersNotesPage() {
 
   const reading = date === today ? `/read/${id}` : `/read/${id}/${date}`
   // They haven't finished the reading yet.
-  if (error?.status === 404) return <Navigate to={reading} replace />
+  if (hasStatus(error, 404)) return <Navigate to={reading} replace />
 
   return (
     <ReadingLayout>

@@ -2,6 +2,7 @@ import { cleanup, screen } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { getSharedReflections } from "@/lib/api"
+import { ApiError } from "@/lib/api-error"
 import { OthersNotesPage } from "@/reading/others-notes-page"
 import { renderWithQueries } from "@/test-utils"
 
@@ -68,9 +69,7 @@ it("says so when nobody has shared anything", async () => {
 })
 
 it("goes to the reading when it is not finished", async () => {
-  vi.mocked(getSharedReflections).mockRejectedValue(
-    Object.assign(new Error("404"), { status: 404 }),
-  )
+  vi.mocked(getSharedReflections).mockRejectedValue(new ApiError(404))
   openPage()
   expect(await screen.findByText("The reading")).toBeDefined()
   cleanup()

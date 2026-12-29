@@ -17,8 +17,8 @@ changed, update the document in the same branch.
 
 - `pnpm run dev` starts Postgres, runs migrations, and starts the API and web app
 - `pnpm format` fixes formatting
-- `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build` are what CI runs.
-  The tests need Docker
+- `pnpm validate` runs `lint`, `typecheck`, `test` and `build`, as CI does. The
+  tests need Docker
 - `pnpm db:generate` creates a migration after a change to
   `packages/db/src/schema.ts`. Never edit a migration that has been merged
 
@@ -29,6 +29,8 @@ changed, update the document in the same branch.
   push until asked.
 - Don't use `gh` or open pull requests. Hand over a title and a description that
   follows `.github/pull_request_template.md`, with the checklist left unticked.
+- Run `pnpm validate` before calling work done. If it fails, fix the cause.
+  Don't weaken types, lint rules or tests to make it pass.
 - Fold review fixes into the commit they belong to.
 
 ## Code and docs

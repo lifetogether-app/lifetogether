@@ -8,7 +8,8 @@ import { LoadError } from "@/components/load-error"
 import { Loading } from "@/components/loading"
 import { PageTitle } from "@/components/page-title"
 import { Button } from "@/components/ui/button"
-import { type ApiError, acceptInvite } from "@/lib/api"
+import { acceptInvite } from "@/lib/api"
+import { hasStatus } from "@/lib/api-error"
 import { forgetPlanRuns, inviteQuery } from "@/lib/queries"
 import { PlanCover } from "@/plans/plan-cover"
 
@@ -26,7 +27,7 @@ export function JoinPage({ signedIn }: { signedIn: boolean }) {
   } = useQuery(inviteQuery(code))
 
   if (isLoadingError) {
-    if (error.status === 404) return <ErrorMessage>{expired}</ErrorMessage>
+    if (hasStatus(error, 404)) return <ErrorMessage>{expired}</ErrorMessage>
     return <LoadError onRetry={refetch}>Couldn't load this invite.</LoadError>
   }
   if (!invite) return <Loading />
@@ -79,9 +80,10 @@ function Join({ code }: { code: string }) {
       forgetPlanRuns(queryClient)
       navigate("/")
     } catch (error) {
-      const { status } = error as ApiError
       setProblem(
-        status === 404 ? expired : "Couldn't join the plan. Please try again.",
+        hasStatus(error, 404)
+          ? expired
+          : "Couldn't join the plan. Please try again.",
       )
       setPending(false)
     }

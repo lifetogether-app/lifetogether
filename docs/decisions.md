@@ -133,7 +133,8 @@ and screenshots. Don't give ESV text to AI tools.
 
 - A pnpm and Turborepo monorepo in TypeScript.
 - `apps/web`: React, Vite, Tailwind, React Router and TanStack Query.
-- `apps/api`: Hono and Better Auth.
+- `apps/api`: Hono and Better Auth. The web app takes the types of requests and
+  answers from its routes, through Hono's client, and never declares them again.
 - `packages/db`: Postgres with Drizzle.
 - Code is grouped by feature, such as `plans` and `reading`. In `apps/web`, what
   several features share goes in `components` if it draws something, and in `lib`
