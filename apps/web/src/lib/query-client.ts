@@ -1,14 +1,9 @@
 import { QueryClient } from "@tanstack/react-query"
-import type { ApiError } from "@/lib/api"
-
-declare module "@tanstack/react-query" {
-  interface Register {
-    defaultError: ApiError
-  }
-}
+import { ApiError } from "@/lib/api-error"
 
 /** Trying again won't change an answer such as "not found". */
-const mayPass = ({ status }: ApiError) => status === undefined || status >= 500
+const mayPass = (error: Error) =>
+  !(error instanceof ApiError) || error.status >= 500
 
 export const createQueryClient = () =>
   new QueryClient({

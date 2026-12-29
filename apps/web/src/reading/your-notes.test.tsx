@@ -12,6 +12,7 @@ import {
   editReflection,
   type Reflection,
 } from "@/lib/api"
+import { ApiError } from "@/lib/api-error"
 import { YourNotes } from "@/reading/your-notes"
 
 vi.mock("@/lib/api")
@@ -80,9 +81,7 @@ it("keeps the writing when it could not be saved", async () => {
 })
 
 it("keeps the writing when a note was already saved elsewhere", async () => {
-  vi.mocked(addReflection).mockRejectedValue(
-    Object.assign(new Error("409"), { status: 409 }),
-  )
+  vi.mocked(addReflection).mockRejectedValue(new ApiError(409))
   show(null)
   write("Write a note", "Amen")
   click("Save")

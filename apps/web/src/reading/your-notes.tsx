@@ -8,13 +8,13 @@ import {
   VisibilityIcon,
 } from "@/components/visibility-icon"
 import {
-  type ApiError,
   addReflection,
   deleteReflection,
   editReflection,
   type Reflection,
   type ReflectionContent,
 } from "@/lib/api"
+import { hasStatus } from "@/lib/api-error"
 import { cn } from "@/lib/utils"
 
 const emptyNote: ReflectionContent = { body: "", visibility: "private" }
@@ -140,7 +140,7 @@ function NoteForm({
       await onSave()
     } catch (error) {
       setProblem(
-        (error as ApiError).status === 409
+        hasStatus(error, 409)
           ? "You've already saved a note for this reading, perhaps on another device. Copy what you've written here, then reload the page to add it."
           : "Couldn't save your note. Please try again.",
       )
